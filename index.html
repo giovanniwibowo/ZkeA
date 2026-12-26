@@ -735,7 +735,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 .choice-btn.say{border-color:#e07b00;background:#ffe9c7;transform:scale(1.04);}
 #utSetup input{min-height:44px;}.theme-chip{min-height:44px;}
 .ut-fact-event.ev-ladder{color:#1c6b2c;}
+@media(max-height:680px) and (orientation:portrait){#utGame .ut-turn-banner{padding:6px 12px;}#utGame .ut-turn-sub{display:none;}#utGame .ut-action-area{padding:8px 12px;gap:6px;}#utGame .ut-players-bar{padding:6px 12px;}}
 @media(max-height:480px) and (orientation:landscape){
+  .ut-fact-overlay{padding:8px;}.ut-fact-card{max-width:620px;padding:10px 18px;}.ut-fact-emoji{font-size:32px;margin-bottom:2px;display:inline-block;}.ut-fact-zone-badge{margin-bottom:4px;}.ut-fact-body{margin-bottom:8px;line-height:1.35;}.ut-fact-title{margin-bottom:4px;}.ut-fact-event{padding:5px 12px;margin-bottom:6px;}.ut-fact-tts{margin-bottom:6px;}.ut-fact-continue{padding:10px;}#utGame .ut-roll-btn{min-height:46px;}
   #utGame .ut-game-body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 10px;padding:4px 10px;}
   #utGame .ut-board-wrap{grid-row:1/3;width:auto;height:calc(100dvh - 72px);padding:4px;margin:0;}
   #utGame .ut-board{height:100%;width:auto;}
@@ -2956,7 +2958,7 @@ const BIGKID_LEVELS = [
     hard:[
       {q:'Ibu kota provinsi Sulawesi Barat adalah...',emoji:'🌊',desc:'Provinsi muda yang berdiri tahun 2004!',correct:'Mamuju',choices:['Majene','Polewali','Pasangkayu','Mamuju']},
       {q:'Provinsi Kalimantan Selatan terkenal penghasil...',emoji:'💎',desc:'Sumber daya alam yang sangat berharga!',correct:'Batu Bara',choices:['Minyak Bumi','Batu Bara','Gas Alam','Nikel']},
-      {q:'Provinsi di Papua yang ibu kotanya Sorong adalah...',emoji:'🏝️',desc:'Provinsi ini berdiri tahun 2022!',correct:'Papua Barat Daya',choices:['Papua Barat Daya','Gorontalo','Banten','Maluku Utara']},
+      {q:'Provinsi yang ibu kotanya Sofifi adalah...',emoji:'🏝️',desc:'Kota Ternate juga ada di provinsi ini!',correct:'Maluku Utara',choices:['Maluku Utara','Gorontalo','Banten','Papua Selatan']},
       {q:'Ibu kota provinsi Papua Selatan adalah...',emoji:'🌅',desc:'Kota di ujung timur Indonesia!',correct:'Merauke',choices:['Sorong','Nabire','Merauke','Ambon']},
       {q:'Bahasa daerah dengan penutur terbanyak di Indonesia adalah...',emoji:'🗣️',desc:'Bahasa ibu jutaan orang Indonesia!',correct:'Jawa',choices:['Sunda','Batak','Minang','Jawa']},
       {q:'Satu-satunya provinsi di Indonesia yang tidak memiliki laut adalah...',emoji:'🗺️',desc:'Dikelilingi provinsi lain!',correct:'Papua Pegunungan',choices:['Papua Pegunungan','Jawa Tengah','Sumatera Selatan','Kalimantan Tengah']},
@@ -3080,22 +3082,32 @@ function updateAllStarBadges() {
 // ── SCREEN MANAGEMENT ──
 let quizTimer = null, quizSpeakTimer = null;
 function showScreen(id) {
+  const before = activeScreen();
   stopTour(); quizRead++;
   clearTimeout(quizTimer); clearTimeout(quizSpeakTimer); clearTimeout(memTimer); clearTimeout(whoTimer); clearTimeout(bldTimer); bldDrag = null; stopRkt(); endFlyUi(); labStop(); wrgStop();
   stopStory();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   stopTTS();
-  if (id !== 'home' && id !== 'splash' && !backGuard) { backGuard = true; try { history.pushState({zkea: 1}, ''); } catch(e) {} }
+  // Setiap layar baru menambah satu langkah riwayat supaya tombol Back tidak keluar dari situs
+  if (id !== 'home' && id !== 'splash' && id !== before && !backing) backPush();
 }
-let backGuard = false;
+let backing = false, backDepth = 0;
+function backPush() { try { history.pushState({zkea: 1}, ''); backDepth++; } catch(e) {} }
+const activeScreen = () => (document.querySelector('.screen.active') || {}).id;
 window.addEventListener('popstate', () => {
-  if (!backGuard) return;
-  backGuard = false;
-  const now = document.querySelector('.screen.active');
-  if (!now || now.id === 'home' || now.id === 'splash') { history.back(); return; }
-  const fact = document.querySelector('.ut-fact-overlay'); if (fact) { fact.remove(); }
-  const b = now.querySelector('.back-btn'); if (b) b.click(); else showHome();
+  backDepth = Math.max(0, backDepth - 1);
+  const now = activeScreen();
+  if (!now || now === 'home' || now === 'splash') { history.back(); return; }
+  const card = document.querySelector('.ut-fact-overlay .ut-fact-continue');
+  if (card) card.click();                       // kartu fakta: sama dengan menekan tombol lanjut
+  else {
+    backing = true;
+    const b = document.querySelector('.screen.active .back-btn');
+    if (b) b.click(); else showHome();
+    backing = false;
+  }
+  if (backDepth === 0 && activeScreen() !== 'home') backPush();
 })
 function backToCategories() { showCategoryScreen(state.age); }
 
@@ -3414,7 +3426,7 @@ function updateMuteButtons() {
 function toggleMute() {
   muted = !muted;
   try { localStorage.setItem('zkea_muted', muted ? '1' : '0'); } catch(e) {}
-  if (muted) { stopTour(); stopTTS(); stopStory(); }
+  if (muted) { stopTour(); stopTTS(); stopStory(); quizRead++; document.querySelectorAll('.choice-btn.say').forEach(b => b.classList.remove('say')); }
   updateMuteButtons();
   showToast(muted ? '🔇 Suara dimatikan' : '🔊 Suara dinyalakan', 1400);
 }
@@ -5103,7 +5115,7 @@ function startWrg() {
   wrgBuyer();
 }
 function wrgBuyer() {
-  Object.assign(wrg, wrgMakeOrder(wrg.lv, wrg.shelf, wrg.price), {cart:{}, tray:[], phase:'fill', miss:0, hadWrong:false});
+  Object.assign(wrg, wrgMakeOrder(wrg.lv, wrg.shelf, wrg.price), {cart:{}, tray:[], tried:[], phase:'fill', miss:0, hadWrong:false});
   wrgLock();
   document.getElementById('wrgGame').classList.remove('quiz');
   const k = wrg.buyers[wrg.day], b = document.getElementById('wrgBuyer');
@@ -5269,9 +5281,11 @@ function wrgAskPanel() {
   wrg.phase = 'ask';
   document.getElementById('wrgGame').classList.add('quiz');
   const ans = wrg.lv === 0 ? wrgCount() : wrg.total, step = wrg.lv === 0 ? 1 : 1000;
-  const near = [-2, -1, 1, 2].map(d => ans + d * step).filter(v => v > 0);
+  // Jawaban bisa menjadi angka terkecil, tengah, atau terbesar supaya tidak bisa ditebak dari polanya
+  const rank = ans - 2 * step > 0 ? wrgInt(0, 2) : Math.random() < .65 || ans - step <= 0 ? 0 : 1;
+  const near = [[1, wrgInt(2, 3)], [-1, wrgInt(1, 2)], [-1, -2]][rank].map(d => ans + d * step);
   wrg.answer = ans;
-  wrg.choices = shuffle([ans, ...shuffle(near).slice(0, 2)]);
+  wrg.choices = shuffle([ans, ...near]);
   const q = wrg.lv === 0 ? 'Ada berapa semuanya?' : 'Berapa harganya?';
   wrgMsg(q);
   wrgAskRender();
@@ -5687,6 +5701,8 @@ function labPoint(e) {
 }
 // o: {start(e), move(e), end(e, tap), cancel()}
 function labDraggable(el, o) {
+  // tanpa ini geseran dianggap usapan layar, sehingga ketukan sesudahnya hilang
+  el.addEventListener('touchmove', e => e.preventDefault(), {passive:false});
   el.addEventListener('pointerdown', e => {
     if (labDrag || e.button > 0 || !labReady()) return;
     e.preventDefault();
@@ -5751,7 +5767,6 @@ function labFloatStart() {
     labTag(salt ? 263 : 297, 273, salt ? 'Air garam pekat' : 'Air biasa', '#fff', '#1d3557', 15) +
     `<g id="labFx"></g><g id="labOver">${labTag(200, 14, name, '#fff')}</g>`;
   labPos('labObj', LAB_HOME.x, LAB_HOME.y);
-  if (lab.wrong >= 2) labFloatHint(id);
   labCtl(`<div class="lab-row"><button class="lab-btn lab-up" onclick="labGuess(true)">${LAB_UPDOWN(true)}Terapung</button><button class="lab-btn lab-down" onclick="labGuess(false)">${LAB_UPDOWN(false)}Tenggelam</button></div>`);
   const where = salt ? 'Sekarang di air garam pekat.' : id === 'telur' ? 'Di air biasa.' : id === 'kapal' ? 'Bentuknya berongga.' : '';
   labSay(`${labWho()}${name}. ${where ? where + ' ' : ''}Terapung atau tenggelam?`);
@@ -5759,7 +5774,7 @@ function labFloatStart() {
 // Bantuan gambar: timbangan benda lawan air seukurannya
 function labFloatHint(id) {
   const up = LAB_FLOAT[id][1], dy = up ? -9 : 9;
-  labEl('labFx').innerHTML = `<g transform="translate(200 196)"><g class="lab-pop"><rect x="-112" y="-50" width="224" height="112" rx="18" fill="#fff" opacity=".96"/>` +
+  labEl('labFx').innerHTML = `<g transform="translate(${up ? 148 : 200} ${up ? 228 : 158}) scale(${up ? .8 : 1})"><g class="lab-pop"><rect x="-112" y="-50" width="224" height="112" rx="18" fill="#fff" opacity=".96"/>` +
     `<path d="M-64 ${dy}L64 ${-dy}" stroke="#3b4a63" stroke-width="6" stroke-linecap="round"/><path d="M0 0L-14 24H14Z" fill="#f4b400"/>` +
     `<g transform="translate(-64 ${dy - 17}) scale(.5)">${LAB_ART[labFid(id)]}</g><rect x="50" y="${-dy - 31}" width="28" height="28" rx="5" fill="#3fb4ee" stroke="#3b4a63" stroke-width="2"/>` +
     `<text y="42" text-anchor="middle" font-size="14" fill="#1d3557">benda ⚖ air sebesar itu</text><text y="57" text-anchor="middle" font-size="12" fill="#48637d">yang berat turun</text></g></g>`;
@@ -5847,6 +5862,7 @@ function labResult(right, head, reason) {
   const lead = right ? 'Tebakanmu benar!' : 'Wah, ternyata beda!';
   labSay(`${lead} ${reason}`, `${lead} ${head}. ${reason}`);
   labCtl(labNextBtn(lab.i + 1 >= lab.total ? 'Selesai 🏁' : 'Lanjut ▶'));
+  if (lab.k === 0 && !right && lab.wrong >= 2) labFloatHint(lab.item);   // sebabnya dijelaskan lewat timbangan setelah hasilnya terlihat
 }
 function labFloatEnd(x) {
   const id = lab.item, [name, up, , why] = LAB_FLOAT[id];
@@ -5886,7 +5902,7 @@ function labMagStart() {
   labPos('labObj', pole ? 100 : 290, pole ? 200 : 228);
   labPos('labMag', pole ? 305 : 70, pole ? 200 : 228);
   if (lab.wrong >= 2) {
-    const hint = pole ? ['Beda huruf: tarik', 'Sama huruf: tolak'] : lab.lv === 2 ? ['Magnet suka besi', 'dan baja tertentu'] : [`Bahannya: ${LAB_MAG[id][2]}`, 'Magnet suka besi & baja'];
+    const hint = pole ? ['Beda huruf: tarik', 'Sama huruf: tolak'] : lab.lv === 2 ? ['Magnet suka besi', 'dan baja tertentu'] : ['Ingat: magnet menarik', 'besi dan baja!'];
     labEl('labFx').innerHTML = `<g transform="translate(200 108)"><g class="lab-pop"><rect x="-116" y="-34" width="232" height="66" rx="18" fill="#fff6cf" stroke="#d99a00" stroke-width="3"/><text y="-8" text-anchor="middle" font-size="16" fill="#1d3557">💡 ${hint[0]}</text><text y="18" text-anchor="middle" font-size="16" fill="#1d3557">${hint[1]}</text></g></g>`;
   }
   labCtl(`<div class="lab-row">${pole
@@ -6033,7 +6049,6 @@ function labColorStart() {
   labColorCtl();
   const more = lab.lv === 2 ? ' Atur banyak tetesnya.' : '';
   labSay(`${labWho()}Buat warna ${name}. Ketuk cat, lalu aduk.${more}`);
-  if (lab.wrong >= 2 && lab.lv < 2) labColorHint();
 }
 function labColorCtl() {
   const paints = lab.lv === 0 ? ['m','k','b'] : ['m','k','b','p','h'];
@@ -6143,7 +6158,7 @@ function labRetry() {
   labColorCtl();
   labSay('Ayo coba lagi! Ketuk cat, lalu aduk.');
   // Setelah dua kali salah, tunjukkan resepnya dengan gambar
-  if (lab.tries >= 2 || lab.wrong >= 3) labColorHint();
+  if (lab.tries >= 2) labColorHint();
 }
 function labColorHint() {
   const recipe = LAB_COLORS[lab.lv][lab.queue[lab.i]][1];
