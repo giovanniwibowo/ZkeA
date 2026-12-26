@@ -337,9 +337,47 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 .ut-podium-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;}
 .ut-podium-name{flex:1;font-size:14px;font-weight:700;color:var(--c-text);text-align:left;}
 .ut-podium-stars{font-size:13px;color:var(--c-gold);}
+/* ── v8: kuis bergambar, memori, siapa aku ── */
+.choice-btn.pic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:150px;padding:12px 8px;}
+#choicesGrid .pic-e{font-size:84px;}
+.pic-e{font-size:76px;line-height:1.15;}
+.question-text.big{font-size:26px;font-weight:900;}
+.pic-t{font-size:15px;color:var(--c-muted);}
+.ut-pc-btn.seg{font-size:16px;color:var(--c-text);font-family:inherit;}
+.ut-pc-btn.seg small{display:block;font-size:12px;font-weight:700;color:var(--c-muted);margin-top:2px;}
+.ut-card.mem{border-color:rgba(20,184,166,0.4);background:linear-gradient(135deg,rgba(20,184,166,0.16),rgba(79,195,247,0.06));}
+.ut-card.mem .ut-icon-wrap{background:rgba(20,184,166,0.2);}
+.ut-card.who{border-color:rgba(236,72,153,0.35);background:linear-gradient(135deg,rgba(236,72,153,0.14),rgba(245,200,66,0.08));}
+.ut-card.who .ut-icon-wrap{background:rgba(236,72,153,0.18);}
+#memSetup,#memGame,#whoSetup,#whoGame,#gameResult{background:var(--c-bg);}
+.gm-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.gm-chip{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:50px;border:2px solid var(--c-border);background:var(--c-card);font-size:16px;font-weight:800;color:var(--c-text);}
+.gm-chip.on{border-color:#fb923c;background:rgba(251,146,60,0.18);}
+.gm-turn{text-align:center;font-size:16px;font-weight:800;color:var(--c-text);}
+.mem-grid{display:grid;gap:8px;width:100%;margin:0 auto;}
+.mem-card{aspect-ratio:1;border-radius:14px;border:2px solid #0f766e;background:#0f766e;color:#fff;font-size:26px;font-family:inherit;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;overflow:hidden;min-width:0;}
+.mem-card.open,.mem-card.done{background:var(--c-card);color:var(--c-text);}
+.mem-card.done{border-color:var(--c-green);}
+.mem-card .e{font-size:clamp(28px,9vw,46px);line-height:1.15;}
+.mem-card .t{font-size:clamp(10px,2.9vw,14px);line-height:1.15;text-align:center;font-weight:800;}
+.gm-note{min-height:64px;background:var(--c-card);border:1px solid var(--c-border);border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.45;color:var(--c-text);text-align:center;font-weight:600;display:flex;align-items:center;justify-content:center;}
+.who-clue{background:var(--c-card);border:1px solid var(--c-border);border-radius:16px;padding:14px 16px;font-size:18px;line-height:1.45;font-weight:700;color:var(--c-text);}
+.who-clue b{color:#c2410c;margin-right:6px;}
+.who-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.who-grid .choice-btn.pic{min-height:104px;}
+.who-grid .pic-e{font-size:46px;}
+.who-ans{text-align:center;color:var(--c-text);}
+.who-ans .e{font-size:76px;line-height:1.15;}
+.who-ans .t{font-size:24px;font-weight:900;}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap;}
+.row-btns>*{flex:1;min-width:130px;}
+@media(prefers-color-scheme:dark){.who-clue b{color:#fdba74;}}
+[hidden]{display:none!important;}
+
 /* Layar pendek (HP mendatar): kartu tetap bisa digulir sampai tombolnya */
-#result,#utResult{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;}
-#result .result-card,#utResult .ut-result-card{margin:auto;flex-shrink:0;}
+#gameResult{padding:20px;text-align:center;}
+#result,#utResult,#gameResult{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+#result .result-card,#gameResult .result-card,#utResult .ut-result-card{margin:auto;flex-shrink:0;}
 .ut-fact-overlay{overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:flex-start;}
 .ut-fact-card{margin:auto;}
 </style>
@@ -403,8 +441,24 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
         <div class="ut-icon-wrap">🎲</div>
         <div class="ut-info">
           <div class="ut-label">Ular Tangga Pintar</div>
-          <div class="ut-desc">Fun fact seru tiap kotak · 1–4 pemain · Papan 100 kotak</div>
+          <div class="ut-desc">1–4 pemain · papan cepat atau panjang</div>
         </div>
+      </div>
+      <div class="ut-card mem" onclick="showMemSetup()">
+        <div class="ut-icon-wrap">🃏</div>
+        <div class="ut-info">
+          <div class="ut-label">Memori Nusantara</div>
+          <div class="ut-desc">Cari pasangan gambar · sendiri atau 2–4 pemain</div>
+        </div>
+        <div class="ut-badge">BARU</div>
+      </div>
+      <div class="ut-card who" onclick="showWhoSetup()">
+        <div class="ut-icon-wrap">🕵️</div>
+        <div class="ut-info">
+          <div class="ut-label">Siapa Aku?</div>
+          <div class="ut-desc">Tebak dari 3 petunjuk · sendiri atau bersama keluarga</div>
+        </div>
+        <div class="ut-badge">BARU</div>
       </div>
       <div class="ut-card story" onclick="showStories()">
         <div class="ut-icon-wrap">🌙</div>
@@ -412,7 +466,6 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
           <div class="ut-label">Dongeng Sebelum Tidur</div>
           <div class="ut-desc">3 cerita untuk dibaca bersama · bisa dibacakan</div>
         </div>
-        <div class="ut-badge">BARU</div>
       </div>
       <div class="section-label" style="margin-top:4px;">Belajar per Kelompok Usia</div>
       <div class="age-cards">
@@ -420,7 +473,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
           <div class="age-icon-wrap">🧸</div>
           <div class="age-info">
             <div class="age-label">2 – 3 Tahun</div>
-            <div class="age-desc">Warna · Bentuk · Hewan · Buah · Kendaraan</div>
+            <div class="age-desc">Pilih gambar yang benar, tanpa perlu membaca</div>
           </div>
           <div class="age-stars-badge" id="starsToddler">0 ⭐</div>
         </div>
@@ -463,6 +516,72 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
   <div class="scroll-body" id="storyScroll"><div class="page-inner" id="storyBody"></div></div>
 </div>
 
+<!-- ── MEMORI NUSANTARA ── -->
+<div id="memSetup" class="screen">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showHome()">←</button>
+    <div class="hdr-title">🃏 Memori Nusantara</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="scroll-body"><div class="page-inner">
+    <div class="ut-section-lbl">Berapa pemain?</div>
+    <div class="ut-player-count" id="memPlayers"></div>
+    <div class="ut-section-lbl">Berapa kartu?</div>
+    <div class="ut-player-count" id="memLevels"></div>
+    <div class="box"><p>Buka dua kartu. Kalau gambarnya sama, kartu tetap terbuka dan kamu boleh jalan lagi. Kalau berbeda, giliran berpindah.</p></div>
+    <button class="ut-start-btn" onclick="startMem()">🃏 Mulai Main!</button>
+  </div></div>
+</div>
+<div id="memGame" class="screen">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showMemSetup()">←</button>
+    <div class="hdr-title">🃏 Memori</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="scroll-body"><div class="page-inner">
+    <div class="gm-bar" id="memBar"></div>
+    <div class="mem-grid" id="memGrid"></div>
+    <div class="gm-note" id="memNote" aria-live="polite"></div>
+  </div></div>
+</div>
+
+<!-- ── SIAPA AKU? ── -->
+<div id="whoSetup" class="screen">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showHome()">←</button>
+    <div class="hdr-title">🕵️ Siapa Aku?</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="scroll-body"><div class="page-inner">
+    <div class="ut-section-lbl">Main dengan siapa?</div>
+    <div class="ut-player-count" id="whoPlayers"></div>
+    <div class="box"><p id="whoRule"></p></div>
+    <button class="ut-start-btn" onclick="startWho()">🕵️ Mulai Main!</button>
+  </div></div>
+</div>
+<div id="whoGame" class="screen">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showWhoSetup()">←</button>
+    <div class="hdr-title">🕵️ Siapa Aku?</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="scroll-body" id="whoScroll"><div class="page-inner" id="whoBody"></div></div>
+</div>
+
+<!-- ── HASIL GAME BARU ── -->
+<div id="gameResult" class="screen">
+  <div class="result-card">
+    <span class="result-emoji-big" id="grEmoji"></span>
+    <div class="result-title" id="grTitle"></div>
+    <div class="result-msg" id="grMsg"></div>
+    <div class="result-stars-row" id="grStars"></div>
+    <div class="result-btns">
+      <button class="result-btn primary" id="grAgain">🔄 Main Lagi</button>
+      <button class="result-btn secondary" onclick="showHome()">🏠 Kembali ke Menu</button>
+    </div>
+  </div>
+</div>
+
 <!-- ── UNTUK ORANG TUA ── -->
 <div id="parents" class="screen">
   <div class="hdr">
@@ -479,9 +598,10 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     <div class="box">
       <h3>💡 Cara memakai ZkeA</h3>
       <ul>
-        <li><b>2–3 tahun:</b> pangku anak, dengarkan soalnya, lalu tunjuk jawabannya bersama.</li>
+        <li><b>2–3 tahun:</b> pangku anak, dengarkan soalnya, lalu biarkan ia menyentuh gambarnya.</li>
         <li><b>4–6 tahun:</b> satu atau dua level, lalu cari bendanya di rumah.</li>
         <li><b>7 tahun ke atas:</b> main Ular Tangga dan minta anak menceritakan ulang satu fakta.</li>
+        <li><b>Bersama keluarga:</b> Memori Nusantara dan Siapa Aku? bisa dimainkan bergantian dengan satu HP.</li>
       </ul>
     </div>
     <div class="box">
@@ -494,7 +614,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
         <li>Situs ini disajikan oleh GitHub Pages, yang mencatat alamat IP pengunjung untuk keamanan.</li>
       </ul>
     </div>
-    <p class="hint" style="text-align:center;">Dari Z ke A · versi 7.0 (uji coba gratis)</p>
+    <p class="hint" style="text-align:center;">Dari Z ke A · versi 8.0 (uji coba gratis)</p>
   </div></div>
 </div>
 
@@ -602,7 +722,13 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     <div class="ut-setup-banner">
       <div style="font-size:40px;margin-bottom:8px;">🎲🐍🪜</div>
       <h2>Ular Tangga Pintar!</h2>
-      <p>Jelajahi 100 kotak penuh fun fact seru bersama teman!</p>
+      <p>Naik tangga, awas ular, dan temukan fakta seru!</p>
+    </div>
+
+    <div class="ut-section-lbl">Pilih papan</div>
+    <div class="ut-player-count">
+      <button class="ut-pc-btn seg active" id="utQuick" onclick="setUtMode('quick')">⚡ Cepat<small>48 kotak</small></button>
+      <button class="ut-pc-btn seg" id="utLong" onclick="setUtMode('long')">🗺️ Panjang<small>100 kotak</small></button>
     </div>
 
     <div class="ut-section-lbl">Berapa pemain?</div>
@@ -680,10 +806,28 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 // ═══════════════════════════════════════════════════════════
 
 // ── BOARD CONFIG ──
-const UT_SNAKES = {99:21, 87:24, 62:19, 54:34, 17:7};
-const UT_LADDERS = {4:14, 9:31, 20:38, 51:67, 63:81};
-const UT_STARS = [25, 50, 75];
-const UT_FINISH = 100;
+const UT_BOARDS = {
+  quick: {cols:8,  rows:6,  snakes:{46:31, 38:21, 27:12}, ladders:{3:14, 10:23, 24:40}, stars:[16, 32]},
+  long:  {cols:10, rows:10, snakes:{99:21, 87:24, 62:19, 54:34, 17:7}, ladders:{4:14, 9:31, 20:38, 51:67, 63:81}, stars:[25, 50, 75]}
+};
+let utMode = 'quick', utFactShift = 0;
+let UT_COLS, UT_ROWS, UT_SNAKES, UT_LADDERS, UT_STARS, UT_FINISH;
+function applyBoard() {
+  const b = UT_BOARDS[utMode];
+  UT_COLS = b.cols; UT_ROWS = b.rows; UT_SNAKES = b.snakes; UT_LADDERS = b.ladders; UT_STARS = b.stars;
+  UT_FINISH = b.cols * b.rows;
+}
+applyBoard();
+// Papan cepat memakai fakta dari seluruh 100 topik, bergantian tiap permainan
+function factIndex(cell) {
+  if (cell === UT_FINISH) return 100;
+  return utMode === 'long' ? cell : Math.floor(cell * 100 / UT_FINISH) - utFactShift;
+}
+function setUtMode(m) {
+  utMode = m; applyBoard();
+  document.getElementById('utQuick').classList.toggle('active', m === 'quick');
+  document.getElementById('utLong').classList.toggle('active', m === 'long');
+}
 
 // Pion colors per player
 const UT_COLORS = [
@@ -742,7 +886,7 @@ const UT_FACTS = {
   22:{zone:'Warna & Bentuk',emoji:'🔵',title:'Biru Warna Paling Sedikit di Alam!',body:'Warna biru alami sangat langka di alam! Sebagian besar bunga biru, burung biru, dan kupu-kupu biru sebenarnya menggunakan trik cahaya, bukan pigmen biru sejati. Hanya sedikit makhluk hidup yang benar-benar punya pigmen biru!'},
   23:{zone:'Warna & Bentuk',emoji:'⭕',title:'Lingkaran Adalah Bentuk Paling Efisien!',body:'Lingkaran adalah satu-satunya bentuk yang punya luas terbesar dengan keliling terkecil! Itulah kenapa banyak benda di alam berbentuk bulat — dari gelembung sabun, tetes air, hingga bulan — semuanya mencari bentuk paling efisien.'},
   24:{zone:'Warna & Bentuk',emoji:'🔺',title:'Segitiga Paling Kuat dari Semua Bentuk!',body:'Segitiga adalah bentuk yang paling kuat secara struktural! Itulah kenapa jembatan, menara Eiffel, dan atap rumah banyak menggunakan segitiga. Kalau didorong dari samping, segitiga tidak berubah bentuknya!'},
-  25:{zone:'Warna & Bentuk',emoji:'⭐',title:'⭐ KOTAK BINTANG! Angka 0 Ditemukan di India!',body:'Angka nol (0) adalah salah satu penemuan terbesar dalam sejarah matematika — dan ditemukan oleh matematikawan India sekitar tahun 500 Masehi! Sebelum ada nol, sangat sulit untuk menghitung angka besar atau melakukan kalkulus!'},
+  25:{zone:'Warna & Bentuk',emoji:'⭐',title:'Angka 0 Ditemukan di India!',body:'Angka nol (0) adalah salah satu penemuan terbesar dalam sejarah matematika — dan ditemukan oleh matematikawan India sekitar tahun 500 Masehi! Sebelum ada nol, sangat sulit untuk menghitung angka besar atau melakukan kalkulus!'},
   26:{zone:'Warna & Bentuk',emoji:'🟡',title:'Kuning Warna yang Mudah Terlihat!',body:'Warna kuning cerah mudah terlihat dari jauh! Itulah kenapa banyak rambu peringatan, bus sekolah, dan taksi di berbagai negara memakai warna kuning.'},
   27:{zone:'Warna & Bentuk',emoji:'🎨',title:'Campuran 3 Warna Bisa Jadi Jutaan Warna!',body:'Hanya dengan tiga warna dasar — merah, kuning, dan biru (atau merah, hijau, biru untuk layar digital) — kita bisa mencampur jutaan kombinasi warna berbeda! Layar HP kamu sebenarnya hanya menggunakan tiga warna titik-titik kecil.'},
   28:{zone:'Warna & Bentuk',emoji:'🔢',title:'Angka 1 Sampai 10 Cukup untuk Semua Angka!',body:'Sistem bilangan kita menggunakan hanya 10 digit (0–9) untuk membuat semua angka di dunia! Ini disebut sistem desimal. Ada juga sistem biner komputer yang hanya pakai 2 digit: 0 dan 1, untuk semua perhitungan digital!'},
@@ -769,7 +913,7 @@ const UT_FACTS = {
   47:{zone:'Alam & Cuaca',emoji:'☀️',title:'Indonesia Dapat Sinar Matahari Sepanjang Tahun!',body:'Karena terletak di garis khatulistiwa, Indonesia mendapat sinar matahari hampir sama sepanjang tahun — sekitar 12 jam sehari! Ini membuat Indonesia ideal untuk pertanian tropis dan tanaman seperti kelapa sawit, kakao, dan kopi.'},
   48:{zone:'Alam & Cuaca',emoji:'🌊',title:'Gunung Rinjani Punya Danau di Kawahnya!',body:'Gunung Rinjani di Lombok adalah gunung berapi tertinggi kedua di Indonesia (3.726 m), setelah Gunung Kerinci. Di kawahnya ada danau cantik bernama Segara Anak, dan di danau itu muncul gunung kecil bernama Gunung Barujari!'},
   49:{zone:'Alam & Cuaca',emoji:'🌙',title:'Bulan Selalu Menunjukkan Sisi yang Sama!',body:'Bulan berotasi dengan kecepatan yang sama persis dengan revolusinya mengelilingi Bumi — sehingga kita selalu melihat sisi yang sama! Sisi lain bulan yang tidak pernah terlihat dari Bumi disebut "sisi gelap bulan" dan baru difoto pertama kali tahun 1959.'},
-  50:{zone:'Alam & Cuaca',emoji:'⭐',title:'⭐ KOTAK BINTANG! Bumi Berputar dengan Kecepatan 1.670 km/jam!',body:'Bumi berputar pada sumbunya dengan kecepatan sekitar 1.670 km/jam di khatulistiwa — termasuk Indonesia! Tapi kita tidak merasakannya karena udara, benda-benda, dan kita sendiri bergerak bersama Bumi. Kalau Bumi tiba-tiba berhenti... bisa berbahaya!'},
+  50:{zone:'Alam & Cuaca',emoji:'⭐',title:'Bumi Berputar dengan Kecepatan 1.670 km/jam!',body:'Bumi berputar pada sumbunya dengan kecepatan sekitar 1.670 km/jam di khatulistiwa — termasuk Indonesia! Tapi kita tidak merasakannya karena udara, benda-benda, dan kita sendiri bergerak bersama Bumi. Kalau Bumi tiba-tiba berhenti... bisa berbahaya!'},
 
   51:{zone:'Kota Indonesia',emoji:'🏙️',title:'Jakarta, Kota Terbesar di Indonesia!',body:'Jakarta adalah kota terbesar di Indonesia. Luasnya sekitar 661 km² dengan lebih dari 10 juta penduduk. Kalau digabung dengan kota-kota di sekitarnya, jumlahnya menjadi puluhan juta orang!'},
   52:{zone:'Kota Indonesia',emoji:'🌺',title:'Bali Pulau Seribu Pura!',body:'Bali disebut "Pulau Seribu Pura" karena terdapat lebih dari 20.000 pura di seluruh pulau — rata-rata setiap desa punya beberapa pura! Bali adalah satu-satunya daerah di Indonesia dengan mayoritas penduduk beragama Hindu.'},
@@ -797,7 +941,7 @@ const UT_FACTS = {
   72:{zone:'Kuliner Nusantara',emoji:'🥜',title:'Kacang Indonesia Masuk di Berbagai Masakan!',body:'Kacang tanah adalah bahan kunci dalam banyak masakan Indonesia — dari bumbu satai, saus gado-gado, bumbu ketoprak, hingga pecel. Indonesia adalah salah satu produsen kacang tanah terbesar di Asia Tenggara!'},
   73:{zone:'Kuliner Nusantara',emoji:'🍚',title:'Nasi Tumpeng untuk Perayaan!',body:'Nasi Tumpeng adalah hidangan tradisional Jawa yang berbentuk kerucut (menggambarkan gunung suci) dikelilingi berbagai lauk pauk. Tradisi "potong tumpeng" paling umum di ulang tahun dan perayaan penting — potongan pertama diberikan kepada orang yang paling dihormati!'},
   74:{zone:'Kuliner Nusantara',emoji:'🌶️',title:'Sambal Ada Ratusan Jenisnya!',body:'Indonesia adalah surga sambal! Konon ada lebih dari 300 jenis sambal di seluruh Nusantara. Dari sambal terasi Jawa, sambal matah Bali, sambal dabu-dabu Manado, sampai sambal hijau Padang — setiap daerah punya sambal khasnya!'},
-  75:{zone:'Kuliner Nusantara',emoji:'⭐',title:'⭐ KOTAK BINTANG! Kopi Indonesia Terkenal Sedunia!',body:'Indonesia adalah produsen kopi terbesar ke-4 di dunia! Kopi Arabika Gayo dari Aceh, Kopi Toraja dari Sulawesi, Kopi Kintamani dari Bali, dan Kopi Java Preanger semuanya dihargai tinggi oleh pecinta kopi dunia. Kopi Luwak Indonesia bahkan jadi kopi termahal di dunia!'},
+  75:{zone:'Kuliner Nusantara',emoji:'⭐',title:'Kopi Indonesia Terkenal Sedunia!',body:'Indonesia adalah produsen kopi terbesar ke-4 di dunia! Kopi Arabika Gayo dari Aceh, Kopi Toraja dari Sulawesi, Kopi Kintamani dari Bali, dan Kopi Java Preanger semuanya dihargai tinggi oleh pecinta kopi dunia. Kopi Luwak Indonesia bahkan jadi kopi termahal di dunia!'},
   76:{zone:'Kuliner Nusantara',emoji:'🫓',title:'Roti Bakar Tradisi Malam di Indonesia!',body:'Roti bakar adalah camilan malam yang sangat populer di kota-kota Indonesia! Dari roti bakar klasik di warung pinggir jalan hingga versi premium di kafe kekinian, roti bakar selalu jadi teman ngobrol yang pas. Topping favoritnya: cokelat meises, keju, dan selai kacang!'},
   77:{zone:'Kuliner Nusantara',emoji:'🍡',title:'Klepon Camilan Khas Nusantara!',body:'Klepon adalah bola hijau kecil dari tepung ketan berisi gula merah, dibalut kelapa parut! Warna hijaunya berasal dari daun pandan alami. Klepon adalah salah satu jajanan pasar tradisional yang masih sangat digemari hingga kini.'},
   78:{zone:'Kuliner Nusantara',emoji:'🥘',title:'Rawon Sup Hitam Khas Jawa Timur!',body:'Rawon adalah sup daging sapi khas Surabaya dan Jawa Timur yang berwarna hitam pekat! Warna hitamnya bukan dari tinta cumi, melainkan dari bumbu keluak — biji hitam yang difermentasi. Rawon disajikan dengan nasi, tauge, dan kerupuk udang.'},
@@ -824,7 +968,7 @@ const UT_FACTS = {
   97:{zone:'Sejarah Indonesia',emoji:'🌟',title:'RA Kartini Pejuang Emansipasi Wanita!',body:'Raden Adjeng Kartini (1879–1904) adalah pahlawan nasional yang memperjuangkan kesetaraan hak perempuan Indonesia! Melalui surat-suratnya yang dikumpulkan dalam buku "Habis Gelap Terbitlah Terang", Kartini menginspirasi generasi demi generasi perempuan Indonesia.'},
   98:{zone:'Sejarah Indonesia',emoji:'🏅',title:'Indonesia di Olimpiade Sejak 1952!',body:'Indonesia pertama kali ikut Olimpiade pada 1952 di Helsinki, Finlandia. Medali emas Olimpiade pertama Indonesia diraih oleh Susi Susanti dan Alan Budikusuma pada Olimpiade Barcelona 1992 — keduanya di cabang bulu tangkis dan kemudian menikah!'},
   99:{zone:'Sejarah Indonesia',emoji:'🎓',title:'Ki Hajar Dewantara Bapak Pendidikan Indonesia!',body:'Ki Hajar Dewantara (nama asli: Raden Mas Soewardi Soerjaningrat) adalah pahlawan nasional dan Bapak Pendidikan Nasional Indonesia. Semboyannya yang terkenal: "Ing ngarso sung tulodo, ing madya mangun karso, tut wuri handayani" — di depan memberi contoh, di tengah memberi semangat, di belakang memberi dorongan. Tanggal lahirnya, 2 Mei, diperingati sebagai Hari Pendidikan Nasional!'},
-  100:{zone:'Sejarah Indonesia',emoji:'🏆',title:'🏆 FINISH! Indonesia Negeri yang Luar Biasa!',body:'Selamat! Kamu sudah menempuh perjalanan 100 kotak penuh fun fact! Indonesia adalah negara kepulauan terbesar di dunia dengan 17.000+ pulau, 270+ juta penduduk, 700+ bahasa daerah, dan kekayaan budaya yang tak ternilai. Bangga jadi anak Indonesia! 🇮🇩'}
+  100:{zone:'Sejarah Indonesia',emoji:'🏆',title:'🏆 FINISH! Indonesia Negeri yang Luar Biasa!',body:'Selamat! Kamu sudah menempuh perjalanan penuh fakta seru! Indonesia adalah negara kepulauan terbesar di dunia dengan 17.000+ pulau, 270+ juta penduduk, 700+ bahasa daerah, dan kekayaan budaya yang tak ternilai. Bangga jadi anak Indonesia! 🇮🇩'}
 };
 
 // Zone labels untuk display
@@ -855,6 +999,8 @@ const ZONE_ICONS = [
   '🔬','🔬','🔬','🔬','🔬','🔬','🔬','🔬','🔬','🔬',
   '🏛️','🏛️','🏛️','🏛️','🏛️','🏛️','🏛️','🏛️','🏛️','🏆'
 ];
+
+function zoneIcon(n) { return ZONE_ICONS[n] === '⭐' ? ZONE_ICONS[n - 1] : (ZONE_ICONS[n] || ''); }
 
 // ── UT GAME STATE ──
 let utState = {
@@ -923,6 +1069,7 @@ function startUtGame() {
   utState.rolling = false;
   utState.gameOver = false;
 
+  utFactShift = Math.random() < 0.5 ? 0 : 1;
   buildBoard();
   updatePlayersBar();
   updateTurnBanner();
@@ -940,16 +1087,17 @@ function buildBoard() {
   // ...
   // Row 1 (bottom) left-to-right: cells 1-10
   const displayOrder = [];
-  for (let row = 9; row >= 0; row--) {
-    const rowStart = row * 10 + 1;
+  board.style.gridTemplateColumns = `repeat(${UT_COLS},1fr)`;
+  for (let row = UT_ROWS - 1; row >= 0; row--) {
+    const rowStart = row * UT_COLS + 1;
     const rowCells = [];
-    for (let col = 0; col < 10; col++) {
+    for (let col = 0; col < UT_COLS; col++) {
       rowCells.push(rowStart + col);
     }
     // Even rows (0,2,4...) from bottom go left→right, odd rows right→left
     // Row 0 = cells 1-10 → left to right (display row index 9 from top)
     // Row 1 = cells 11-20 → right to left (display row index 8 from top)
-    const displayRowIdx = 9 - row; // 0 = top
+    const displayRowIdx = UT_ROWS - 1 - row; // 0 = top
     if (displayRowIdx % 2 === 1) rowCells.reverse(); // odd display rows go right→left
     displayOrder.push(...rowCells);
   }
@@ -964,9 +1112,9 @@ function buildBoard() {
     if (UT_LADDERS[cellNum] !== undefined) div.classList.add('has-ladder');
 
     // Snake/ladder cells now keep their zone icon — the snake/ladder is DRAWN on the board
-    const icon = cellNum === 100 ? '🏆' :
+    const icon = cellNum === UT_FINISH ? '🏆' :
                  UT_STARS.includes(cellNum) ? '⭐' :
-                 ZONE_ICONS[cellNum] || '';
+                 zoneIcon(factIndex(cellNum));
 
     div.innerHTML = `
       <div class="ut-cell-num">${cellNum}</div>
@@ -985,18 +1133,18 @@ function buildBoard() {
 // ── DRAW SNAKES & LADDERS (SVG overlay) ──
 // Map cell number (1-100) to its center in a 0-100 coordinate space
 function utCellCenter(n) {
-  const logicalRow = Math.floor((n - 1) / 10);      // 0 for 1-10 ... 9 for 91-100
-  const displayRowIdx = 9 - logicalRow;             // 0 = top row (91-100)
-  const posInRow = (n - 1) % 10;                     // 0-9
-  const gridCol = (displayRowIdx % 2 === 1) ? (9 - posInRow) : posInRow;
-  return { x: (gridCol + 0.5) * 10, y: (displayRowIdx + 0.5) * 10 };
+  const u = 100 / UT_COLS;
+  const displayRowIdx = UT_ROWS - 1 - Math.floor((n - 1) / UT_COLS); // 0 = baris atas
+  const posInRow = (n - 1) % UT_COLS;
+  const gridCol = (displayRowIdx % 2 === 1) ? (UT_COLS - 1 - posInRow) : posInRow;
+  return { x: (gridCol + 0.5) * u, y: (displayRowIdx + 0.5) * u };
 }
 
 function buildBoardConnectors() {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'ut-board-svg');
-  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('viewBox', `0 0 100 ${UT_ROWS * 100 / UT_COLS}`);
   svg.setAttribute('preserveAspectRatio', 'none');
 
   // Ladders first (drawn under snakes)
@@ -1116,7 +1264,7 @@ function makeSnake(head, tail, color) {
 
 function renderAllPions() {
   // Clear all pion containers
-  for (let i = 1; i <= 100; i++) {
+  for (let i = 1; i <= UT_FINISH; i++) {
     const el = document.getElementById('utPions'+i);
     if (el) el.innerHTML = '';
   }
@@ -1216,10 +1364,10 @@ function processMove(roll) {
   let target = startPos + roll;
   let bounced = false;
 
-  // Bounce back if over 100
-  if (target > 100) {
-    target = 100 - (target - 100);
-    bounced = true;
+  // Papan cepat: lewat dari kotak terakhir langsung sampai. Papan panjang: memantul
+  if (target > UT_FINISH) {
+    bounced = utMode === 'long';
+    target = bounced ? UT_FINISH - (target - UT_FINISH) : UT_FINISH;
   }
 
   // Animate the pion hopping one cell at a time
@@ -1231,7 +1379,7 @@ function processMove(roll) {
     if (bounced) showToast(`${player.emoji} ${player.name} memantul ke kotak ${target}!`, 2000);
 
     // Check win
-    if (target === 100) {
+    if (target === UT_FINISH) {
       setTimeout(() => showFactCard(target, 'finish'), 300);
       return;
     }
@@ -1251,10 +1399,10 @@ function animatePionWalk(player, startPos, target, roll, bounced, onDone) {
   const path = [];
   const forwardEnd = startPos + roll;
   // Walk forward up to 100
-  for (let c = startPos + 1; c <= Math.min(forwardEnd, 100); c++) path.push(c);
+  for (let c = startPos + 1; c <= Math.min(forwardEnd, UT_FINISH); c++) path.push(c);
   // If bounced, walk backward from 100 to target
   if (bounced) {
-    for (let c = 99; c >= target; c--) path.push(c);
+    for (let c = UT_FINISH - 1; c >= target; c--) path.push(c);
   }
   if (path.length === 0) { onDone(); return; }
 
@@ -1311,7 +1459,7 @@ function animatePionWalk(player, startPos, target, roll, bounced, onDone) {
 
 // ── FUN FACT CARD ──
 function showFactCard(cellNum, preEvent) {
-  const fact = UT_FACTS[cellNum] || {
+  const fact = UT_FACTS[factIndex(cellNum)] || {
     zone:'Info',emoji:'🎲',
     title:`Kotak ${cellNum}`,
     body:'Terus maju dan jelajahi lebih banyak kotak seru!'
@@ -1322,7 +1470,7 @@ function showFactCard(cellNum, preEvent) {
   const hasSnake = UT_SNAKES[cellNum] !== undefined;
   const hasLadder = UT_LADDERS[cellNum] !== undefined;
   const isStar = UT_STARS.includes(cellNum);
-  const isFinish = cellNum === 100;
+  const isFinish = cellNum === UT_FINISH;
 
   // Stars reward
   let starsEarned = 5; // base for reading fact
@@ -1344,7 +1492,9 @@ function showFactCard(cellNum, preEvent) {
   }
 
   // Build TTS text
-  const ttsText = `${fact.title}. ${fact.body}`;
+  const parts = fact.body.split(/(?<=[.!?])\s+(?=[A-Z0-9"])/);
+  const more = parts.slice(1).join(' ');
+  const ttsText = `${fact.title}. ${parts[0]}`;
   utFactText = ttsText;
 
   const overlay = document.createElement('div');
@@ -1352,10 +1502,11 @@ function showFactCard(cellNum, preEvent) {
   overlay.id = 'utFactOverlay';
   overlay.innerHTML = `
     <div class="ut-fact-card">
-      <div class="ut-fact-zone-badge">${getZoneLabel(cellNum)} · Kotak ${cellNum}</div>
+      <div class="ut-fact-zone-badge">${getZoneLabel(factIndex(cellNum))} · Kotak ${cellNum}</div>
       <span class="ut-fact-emoji">${fact.emoji}</span>
       <div class="ut-fact-title">${fact.title}</div>
-      <div class="ut-fact-body">${fact.body}</div>
+      <div class="ut-fact-body">${parts[0]}<span id="factMore" hidden> ${more}</span></div>
+      ${more ? `<button class="ut-fact-tts" id="factMoreBtn" onclick="showFactMore()">📖 Cerita lengkapnya</button><br>` : ''}
       ${eventHtml}
       <button class="ut-fact-tts" onclick="speakFact(utFactText, true)">🔊 Dengarkan</button>
       <button class="ut-fact-tts mute-inline" onclick="toggleMute()"></button><br>
@@ -1371,6 +1522,13 @@ function showFactCard(cellNum, preEvent) {
 }
 
 let utFactText = '';
+function showFactMore() {
+  const m = document.getElementById('factMore');
+  m.hidden = false;
+  document.getElementById('factMoreBtn').remove();
+  utFactText += m.textContent;
+  speakFact(m.textContent);
+}
 function speakFact(text, tapped) {
   if (!window.speechSynthesis) return;
   if (muted) { if (tapped) showToast('🔇 Suara sedang dimatikan'); return; }
@@ -1551,102 +1709,20 @@ const AGES = {
 };
 
 // ═══════ TODDLER LEVELS (2-3 th) ═══════
+// Anak memilih GAMBAR, bukan tulisan. Tiap benda: [nama, gambar]
+const tl = (id, cat, name, icon, ask, items) => ({id, cat, name, icon,
+  qs: items.map(([n]) => ({q: ask.replace('#', n.toLowerCase()), correct: n, pool: items, choices: items.map(x => x[0])}))});
 const TODDLER_LEVELS = [
-  // ── WARNA ──
-  {id:'t_warna1', cat:'warna', name:'Mengenal Warna 1', icon:'🎨',
-   qs:[
-    {q:'Ini warna apa?',emoji:'🔴',desc:'Warna buah tomat!',correct:'Merah',choices:['Merah','Biru','Kuning','Hijau']},
-    {q:'Ini warna apa?',emoji:'🔵',desc:'Warna langit siang!',correct:'Biru',choices:['Merah','Biru','Hijau','Putih']},
-    {q:'Ini warna apa?',emoji:'🟡',desc:'Warna matahari!',correct:'Kuning',choices:['Oranye','Merah','Kuning','Putih']},
-    {q:'Ini warna apa?',emoji:'🟢',desc:'Warna daun!',correct:'Hijau',choices:['Biru','Hijau','Merah','Kuning']},
-    {q:'Ini warna apa?',emoji:'🟠',desc:'Warna buah jeruk!',correct:'Oranye',choices:['Merah','Kuning','Oranye','Cokelat']},
-    {q:'Ini warna apa?',emoji:'⚫',desc:'Warna malam gelap!',correct:'Hitam',choices:['Abu-abu','Hitam','Cokelat','Biru']},
-  ]},
-  {id:'t_warna2', cat:'warna', name:'Mengenal Warna 2', icon:'🌈',
-   qs:[
-    {q:'Ini warna apa?',emoji:'⚪',desc:'Warna kapas!',correct:'Putih',choices:['Putih','Abu-abu','Kuning','Hijau']},
-    {q:'Ini warna apa?',emoji:'🟤',desc:'Warna tanah dan cokelat!',correct:'Cokelat',choices:['Merah','Oranye','Cokelat','Hitam']},
-    {q:'Ini warna apa?',emoji:'🟣',desc:'Warna terung!',correct:'Ungu',choices:['Biru','Ungu','Merah','Pink']},
-    {q:'Ini warna apa?',emoji:'🩷',desc:'Warna flamingo!',correct:'Pink',choices:['Merah','Ungu','Pink','Oranye']},
-    {q:'Langit saat sore hari berwarna...',emoji:'🌅',desc:'Indah sekali warnanya!',correct:'Oranye',choices:['Biru','Hitam','Oranye','Hijau']},
-    {q:'Warna bendera Indonesia yang di atas...',emoji:'🇮🇩',desc:'Merah dan Putih!',correct:'Merah',choices:['Putih','Merah','Biru','Hijau']},
-  ]},
-  // ── BENTUK ──
-  {id:'t_bentuk1', cat:'bentuk', name:'Mengenal Bentuk', icon:'⭕',
-   qs:[
-    {q:'Ini bentuk apa?',emoji:'⭕',desc:'Bulat seperti bola!',correct:'Lingkaran',choices:['Segitiga','Lingkaran','Kotak','Bintang']},
-    {q:'Ini bentuk apa?',emoji:'🔺',desc:'Seperti atap rumah!',correct:'Segitiga',choices:['Lingkaran','Kotak','Segitiga','Persegi Panjang']},
-    {q:'Ini bentuk apa?',emoji:'⬛',desc:'Semua sisinya sama!',correct:'Kotak',choices:['Kotak','Segitiga','Lingkaran','Bintang']},
-    {q:'Kartu ini bentuknya apa?',emoji:'💳',desc:'Dua sisinya panjang, dua sisinya pendek!',correct:'Persegi Panjang',choices:['Lingkaran','Persegi Panjang','Segitiga','Bintang']},
-    {q:'Ini bentuk apa?',emoji:'⭐',desc:'Seperti bintang di langit!',correct:'Bintang',choices:['Bintang','Lingkaran','Kotak','Hati']},
-    {q:'Ini bentuk apa?',emoji:'❤️',desc:'Lambang cinta!',correct:'Hati',choices:['Bintang','Lingkaran','Hati','Kotak']},
-  ]},
-  // ── HEWAN ──
-  {id:'t_hewan1', cat:'hewan', name:'Hewan Peliharaan', icon:'🐶',
-   qs:[
-    {q:'Hewan apa ini?',emoji:'🐶',desc:'Suka menggonggong, sahabat manusia!',correct:'Anjing',choices:['Kucing','Anjing','Kelinci','Hamster']},
-    {q:'Hewan apa ini?',emoji:'🐱',desc:'Suka mengeong dan manja!',correct:'Kucing',choices:['Anjing','Tikus','Kucing','Kelinci']},
-    {q:'Hewan apa ini?',emoji:'🐰',desc:'Telinganya panjang, suka wortel!',correct:'Kelinci',choices:['Tikus','Hamster','Kucing','Kelinci']},
-    {q:'Hewan apa ini?',emoji:'🐠',desc:'Berenang di dalam akuarium!',correct:'Ikan',choices:['Kura-kura','Ikan','Katak','Kepiting']},
-    {q:'Hewan apa ini?',emoji:'🐢',desc:'Rumahnya ada di punggungnya!',correct:'Kura-kura',choices:['Kura-kura','Buaya','Ikan','Katak']},
-    {q:'Hewan apa ini?',emoji:'🐹',desc:'Kecil berbulu, lucu sekali!',correct:'Hamster',choices:['Tikus','Kelinci','Hamster','Tupai']},
-  ]},
-  {id:'t_hewan2', cat:'hewan', name:'Hewan di Kebun Binatang', icon:'🦁',
-   qs:[
-    {q:'Hewan apa ini?',emoji:'🦁',desc:'Raja hutan yang gagah!',correct:'Singa',choices:['Harimau','Singa','Cheetah','Beruang']},
-    {q:'Hewan apa ini?',emoji:'🐘',desc:'Hidungnya panjang sekali!',correct:'Gajah',choices:['Badak','Kuda Nil','Gajah','Jerapah']},
-    {q:'Hewan apa ini?',emoji:'🦒',desc:'Lehernya sangat panjang!',correct:'Jerapah',choices:['Unta','Jerapah','Kuda','Zebra']},
-    {q:'Hewan apa ini?',emoji:'🦓',desc:'Warna hitam putih bergaris!',correct:'Zebra',choices:['Kuda','Zebra','Keledai','Sapi']},
-    {q:'Hewan apa ini?',emoji:'🐒',desc:'Suka berayun di pohon!',correct:'Monyet',choices:['Kelinci','Gajah','Monyet','Kucing']},
-    {q:'Hewan apa ini?',emoji:'🦏',desc:'Ada cula di hidungnya!',correct:'Badak',choices:['Badak','Gajah','Kuda Nil','Bison']},
-  ]},
-  {id:'t_hewan3', cat:'hewan', name:'Hewan Indonesia', icon:'🦅',
-   qs:[
-    {q:'Hewan khas Papua dengan bulu indah...',emoji:'🦜',desc:'Bulunya berwarna-warni, sangat cantik!',correct:'Cenderawasih',choices:['Merak','Cenderawasih','Kakatua','Beo']},
-    {q:'Hewan khas Komodo yang mirip naga...',emoji:'🦎',desc:'Hewan reptil raksasa dari Nusa Tenggara!',correct:'Komodo',choices:['Biawak','Iguana','Komodo','Buaya']},
-    {q:'Harimau yang ada di Pulau Sumatera...',emoji:'🐯',desc:'Harimau khas Indonesia, dilindungi!',correct:'Harimau Sumatera',choices:['Harimau Sumatera','Singa Afrika','Cheetah','Leopard']},
-    {q:'Orang Utan tinggal di hutan...',emoji:'🦧',desc:'Kera besar dengan rambut oranye, khas Kalimantan!',correct:'Kalimantan',choices:['Sulawesi','Jawa','Kalimantan','Papua']},
-    {q:'Badak bercula satu ada di...',emoji:'🦏',desc:'Badak paling langka di dunia!',correct:'Ujung Kulon',choices:['Ujung Kulon','Taman Safari','Raja Ampat','Bromo']},
-    {q:'Burung Garuda adalah lambang negara...',emoji:'🦅',desc:'Burung gagah yang jadi simbol Indonesia!',correct:'Indonesia',choices:['Malaysia','Brunei','Indonesia','Singapura']},
-  ]},
-  // ── BUAH ──
-  {id:'t_buah1', cat:'buah', name:'Mengenal Buah', icon:'🍎',
-   qs:[
-    {q:'Buah apa ini?',emoji:'🍎',desc:'Merah dan manis, enak sekali!',correct:'Apel',choices:['Pir','Apel','Persik','Ceri']},
-    {q:'Buah apa ini?',emoji:'🍌',desc:'Kuning dan melengkung!',correct:'Pisang',choices:['Mangga','Pisang','Pepaya','Durian']},
-    {q:'Buah apa ini?',emoji:'🍊',desc:'Rasanya segar dan asam manis!',correct:'Jeruk',choices:['Lemon','Jeruk','Jeruk Bali','Limau']},
-    {q:'Buah apa ini?',emoji:'🍇',desc:'Bulat kecil dan tumbuh bergerombol!',correct:'Anggur',choices:['Ceri','Blueberry','Anggur','Kismis']},
-    {q:'Buah apa ini?',emoji:'🍓',desc:'Merah berbintik, manis asam!',correct:'Stroberi',choices:['Stroberi','Raspberry','Ceri','Apel merah']},
-    {q:'Buah apa ini?',emoji:'🍉',desc:'Hijau di luar, merah di dalam!',correct:'Semangka',choices:['Semangka','Melon','Labu','Pir']},
-  ]},
-  {id:'t_buah2', cat:'buah', name:'Buah Tropis Indonesia', icon:'🥭',
-   qs:[
-    {q:'Buah apa ini?',emoji:'🥭',desc:'Kuning manis, raja buah tropis!',correct:'Mangga',choices:['Pepaya','Jambu','Mangga','Nanas']},
-    {q:'Buah berduri yang baunya kuat...',emoji:'👑',desc:'Orang bilang raja buah, tapi baunya kuat!',correct:'Durian',choices:['Nangka','Cempedak','Durian','Salak']},
-    {q:'Buah apa ini?',emoji:'🍍',desc:'Berkulit bersisik kuning, rasanya manis segar!',correct:'Nanas',choices:['Nanas','Kelapa','Pepaya','Rambutan']},
-    {q:'Buah kecil berambut merah namanya...',emoji:'🌳',desc:'Kulitnya berambut merah, dalamnya putih!',correct:'Rambutan',choices:['Leci','Rambutan','Langsat','Manggis']},
-    {q:'Buah apa ini?',emoji:'🥥',desc:'Air dan dagingnya enak, tumbuh di pantai!',correct:'Kelapa',choices:['Kelapa','Salak','Durian','Nangka']},
-    {q:'Buah oranye dengan banyak biji hitam kecil...',emoji:'🧡',desc:'Daging buahnya lembut dan manis!',correct:'Pepaya',choices:['Pepaya','Mangga','Pisang','Jeruk']},
-  ]},
-  // ── KENDARAAN ──
-  {id:'t_kend1', cat:'kendaraan', name:'Kendaraan Darat', icon:'🚗',
-   qs:[
-    {q:'Kendaraan apa ini?',emoji:'🚗',desc:'Punya 4 roda, bisa angkut keluarga!',correct:'Mobil',choices:['Motor','Mobil','Bus','Truk']},
-    {q:'Kendaraan apa ini?',emoji:'🏍️',desc:'Punya 2 roda, lebih kecil dari mobil!',correct:'Motor',choices:['Sepeda','Motor','Mobil','Becak']},
-    {q:'Kendaraan apa ini?',emoji:'🚌',desc:'Besar, bisa angkut banyak penumpang!',correct:'Bus',choices:['Truk','Kereta','Bus','Van']},
-    {q:'Kendaraan apa ini?',emoji:'🚲',desc:'Dikayuh dengan kaki, tidak pakai bensin!',correct:'Sepeda',choices:['Sepeda','Motor','Skuter','Sepeda Roda Tiga']},
-    {q:'Kendaraan apa ini?',emoji:'🚂',desc:'Berjalan di atas rel, panjang sekali!',correct:'Kereta',choices:['Bus','Truk','Kereta','Trem']},
-    {q:'Kendaraan apa ini?',emoji:'🚛',desc:'Besar dan kuat, angkut barang berat!',correct:'Truk',choices:['Bus','Truk','Traktor','Van']},
-  ]},
-  {id:'t_kend2', cat:'kendaraan', name:'Kendaraan Udara & Air', icon:'✈️',
-   qs:[
-    {q:'Kendaraan apa ini?',emoji:'✈️',desc:'Terbang tinggi di langit!',correct:'Pesawat',choices:['Helikopter','Pesawat','Balon Udara','Roket']},
-    {q:'Kendaraan apa ini?',emoji:'🚀',desc:'Melesat ke luar angkasa!',correct:'Roket',choices:['Roket','Pesawat','Rudal','Helikopter']},
-    {q:'Kendaraan apa ini?',emoji:'🚁',desc:'Bisa naik turun di tempat sempit!',correct:'Helikopter',choices:['Pesawat','Helikopter','Drone','Parasut']},
-    {q:'Kendaraan apa ini?',emoji:'🚢',desc:'Berlayar di laut, besar sekali!',correct:'Kapal',choices:['Perahu','Kapal','Sampan','Feri']},
-    {q:'Kendaraan apa ini?',emoji:'⛵',desc:'Kecil, layarnya tiup angin!',correct:'Perahu Layar',choices:['Perahu Layar','Kapal','Kano','Jet Ski']},
-    {q:'Kendaraan apa ini?',emoji:'🛸',desc:'Hanya ada di cerita fiksi ilmiah!',correct:'UFO',choices:['Satelit','UFO','Drone','Helikopter']},
-  ]},
+  tl('t_warna1','warna','Mengenal Warna 1','🎨','Mana warna #?',[['Merah','🔴'],['Biru','🔵'],['Kuning','🟡'],['Hijau','🟢'],['Oranye','🟠'],['Hitam','⚫']]),
+  tl('t_warna2','warna','Mengenal Warna 2','🌈','Mana yang warnanya #?',[['Merah','🍎'],['Biru','🐳'],['Kuning','🍌'],['Hijau','🐸'],['Ungu','🍇'],['Cokelat','🐻']]),
+  tl('t_bentuk1','bentuk','Mengenal Bentuk','⭕','Mana bentuk #?',[['Lingkaran','🔵'],['Segitiga','🔺'],['Kotak','🟦'],['Bintang','⭐'],['Hati','❤️'],['Bulan sabit','🌙']]),
+  tl('t_hewan1','hewan','Hewan di Sekitar Kita','🐶','Mana yang #?',[['Anjing','🐶'],['Kucing','🐱'],['Kelinci','🐰'],['Ikan','🐟'],['Ayam','🐔'],['Sapi','🐮']]),
+  tl('t_hewan2','hewan','Hewan di Kebun Binatang','🦁','Mana yang #?',[['Singa','🦁'],['Gajah','🐘'],['Jerapah','🦒'],['Zebra','🦓'],['Monyet','🐵'],['Buaya','🐊']]),
+  tl('t_hewan3','hewan','Hewan Kecil dan Laut','🦋','Mana yang #?',[['Kupu-kupu','🦋'],['Lebah','🐝'],['Kura-kura','🐢'],['Gurita','🐙'],['Kepiting','🦀'],['Burung','🐦']]),
+  tl('t_buah1','buah','Mengenal Buah','🍎','Mana yang #?',[['Apel','🍎'],['Pisang','🍌'],['Jeruk','🍊'],['Anggur','🍇'],['Stroberi','🍓'],['Semangka','🍉']]),
+  tl('t_buah2','buah','Buah dan Sayur','🥭','Mana yang #?',[['Mangga','🥭'],['Nanas','🍍'],['Kelapa','🥥'],['Wortel','🥕'],['Jagung','🌽'],['Terong','🍆']]),
+  tl('t_kend1','kendaraan','Kendaraan Darat','🚗','Mana yang #?',[['Mobil','🚗'],['Motor','🏍️'],['Bus','🚌'],['Sepeda','🚲'],['Kereta','🚂'],['Traktor','🚜']]),
+  tl('t_kend2','kendaraan','Kendaraan Udara dan Air','✈️','Mana yang #?',[['Pesawat','✈️'],['Roket','🚀'],['Helikopter','🚁'],['Kapal besar','🚢'],['Perahu layar','⛵'],['Kapal cepat','🚤']]),
 ];
 
 // ═══════ KID LEVELS (4-6 th) ═══════
@@ -2154,7 +2230,8 @@ function totalStarsForAge(age) {
   return levels.reduce((s, lv) => s + getStars(lv.id), 0);
 }
 function totalStarsAll() {
-  return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid') + (Number(state.progress.ut_total_stars) || 0);
+  return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid') + (Number(state.progress.ut_total_stars) || 0)
+    + ['mem_easy','mem_mid','mem_hard','siapa_solo'].reduce((t, k) => t + getStars(k), 0);
 }
 function updateAllStarBadges() {
   const el = (id) => document.getElementById(id);
@@ -2172,7 +2249,7 @@ function updateAllStarBadges() {
 // ── SCREEN MANAGEMENT ──
 let quizTimer = null, quizSpeakTimer = null;
 function showScreen(id) {
-  clearTimeout(quizTimer); clearTimeout(quizSpeakTimer);
+  clearTimeout(quizTimer); clearTimeout(quizSpeakTimer); clearTimeout(memTimer); clearTimeout(whoTimer);
   stopStory();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -2338,10 +2415,6 @@ const MASCOT_CORRECT = [
   'Benar sekali! 🎉', 'Pintar! ✨', 'Luar biasa! 🌟',
   'Kamu hebat! 👏', 'Mantap! 🔥', 'Tepat! 💯'
 ];
-const MASCOT_WRONG = [
-  'Hampir! Coba lagi ya 😊', 'Jangan menyerah! 💪',
-  'Tenang, belajar itu proses 😄', 'Yuk coba lagi! 🌈'
-];
 const MASCOT_INTRO = [
   'Siap petualangan baru! 🧭', 'Yuk, kita mulai! 😊',
   'Konsentrasi ya! 🎯', 'Aku percaya kamu bisa! ⭐'
@@ -2371,6 +2444,7 @@ function renderQuestion() {
   }
 
   document.getElementById('qText').textContent = q.q;
+  document.getElementById('qText').classList.toggle('big', !!q.pool);
   document.getElementById('qDesc').textContent = q.desc || '';
 
   // Mascot
@@ -2381,11 +2455,19 @@ function renderQuestion() {
   const grid = document.getElementById('choicesGrid');
   grid.innerHTML = '';
   // Shuffle choices
-  const choices = [...q.choices].sort(() => Math.random() - .5);
+  let choices = [...q.choices].sort(() => Math.random() - .5);
+  if (q.pool) { // 2-3 tahun: dua gambar saja
+    choices = [q.correct, choices.find(c => c !== q.correct)].sort(() => Math.random() - .5);
+  }
+  state.tries = 0;
   choices.forEach(c => {
     const btn = document.createElement('button');
     btn.className = 'choice-btn';
-    btn.textContent = c;
+    btn.dataset.v = c;
+    if (q.pool) {
+      btn.classList.add('pic');
+      btn.innerHTML = `<span class="pic-e">${q.pool.find(x => x[0] === c)[1]}</span><span class="pic-t">${c}</span>`;
+    } else btn.textContent = c;
     btn.onclick = () => answerQ(c, q.correct, btn);
     grid.appendChild(btn);
   });
@@ -2399,41 +2481,40 @@ function renderQuestion() {
 
 // ── ANSWER ──
 function answerQ(chosen, correct, btn) {
-  if (state.answered) return;
-  state.answered = true;
-  stopTTS();
-
-  const isCorrect = chosen === correct;
-  if (isCorrect) {
-    state.correct++;
-    btn.classList.add('correct');
-    document.getElementById('mascotMsg').textContent =
-      MASCOT_CORRECT[Math.floor(Math.random()*MASCOT_CORRECT.length)];
-    playSound('correct');
-  } else {
-    btn.classList.add('wrong');
-    // Highlight correct
-    document.querySelectorAll('.choice-btn').forEach(b => {
-      if (b.textContent === correct) b.classList.add('correct');
-    });
-    document.getElementById('mascotMsg').textContent =
-      MASCOT_WRONG[Math.floor(Math.random()*MASCOT_WRONG.length)];
-    playSound('wrong');
-  }
-
-  // Disable all
-  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
-
-  // Next after delay
+  if (state.answered || btn.disabled) return;
   clearTimeout(quizSpeakTimer);
+  stopTTS();
+  const say = document.getElementById('mascotMsg');
+  const little = state.age !== 'bigkid';
+  const isCorrect = chosen === correct;
+  btn.disabled = true;
+
+  if (!isCorrect) {
+    state.tries++;
+    btn.classList.add('wrong');
+    playSound('wrong');
+    if (state.tries < 2) { // masih boleh mencoba sekali lagi
+      say.textContent = little && state.age === 'toddler' ? `Itu ${chosen.toLowerCase()}. Coba lagi, yuk! 😊` : 'Hampir! Coba sekali lagi ya 😊';
+      if (little) speakFact(say.textContent.replace('😊', ''));
+      return;
+    }
+    say.textContent = `Jawabannya ${correct}. Sekarang kamu tahu! 💡`;
+  } else {
+    if (state.tries === 0) state.correct++;
+    say.textContent = state.age === 'toddler' ? `Betul, ${correct.toLowerCase()}! 🎉` : MASCOT_CORRECT[Math.floor(Math.random()*MASCOT_CORRECT.length)];
+    playSound('correct');
+    if (state.age === 'toddler') speakFact(`Betul, ${correct.toLowerCase()}!`);
+  }
+  state.answered = true;
+  document.querySelectorAll('.choice-btn').forEach(b => {
+    if (b.dataset.v === correct) b.classList.add('correct');
+    b.disabled = true;
+  });
   quizTimer = setTimeout(() => {
     state.qi++;
-    if (state.qi < state.questions.length) {
-      renderQuestion();
-    } else {
-      showResult();
-    }
-  }, isCorrect ? 1000 : 1600);
+    if (state.qi < state.questions.length) renderQuestion();
+    else showResult();
+  }, isCorrect ? (state.age === 'toddler' ? 1900 : 1000) : 2400);
 }
 
 // ── RESULT ──
@@ -2441,6 +2522,7 @@ function showResult() {
   const total = state.questions.length;
   const pct = state.correct / total;
   let stars = pct >= 0.85 ? 3 : pct >= 0.6 ? 2 : pct >= 0.3 ? 1 : 0;
+  if (state.age === 'toddler') stars = Math.max(1, stars); // balita selalu dapat bintang
 
   setStars(state.lvlId, stars);
   updateAllStarBadges();
@@ -2457,7 +2539,7 @@ function showResult() {
   document.getElementById('resultTitle').textContent = msg.t;
   document.getElementById('resultMsg').textContent = msg.m;
   document.getElementById('resultStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
-  document.getElementById('resultScore').textContent = `${state.correct} dari ${total} benar`;
+  document.getElementById('resultScore').textContent = `${state.correct} dari ${total} benar di percobaan pertama`;
 
   // Next level button
   const levels = state.age === 'toddler' ? TODDLER_LEVELS : state.age === 'kid' ? KID_LEVELS : BIGKID_LEVELS;
@@ -2598,6 +2680,255 @@ function stopStory() {
   document.querySelectorAll('.story-p.on').forEach(e => e.classList.remove('on'));
   const b = document.getElementById('storyBtn');
   if (b) b.textContent = '🔊 Bacakan untukku';
+}
+
+// ── BERSAMA UNTUK GAME BARU ──
+let memTimer = null, whoTimer = null;
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pion = i => UT_PION_ICONS[utAvatars[i]];
+function segButtons(id, opts, cur, fn) {
+  document.getElementById(id).innerHTML = opts.map(([v, t, sub]) =>
+    `<button class="ut-pc-btn seg${v === cur ? ' active' : ''}" onclick="${fn}(${typeof v === 'string' ? `'${v}'` : v})">${t}${sub ? `<small>${sub}</small>` : ''}</button>`).join('');
+}
+function scoreBar(id, scores, turn) {
+  document.getElementById(id).innerHTML = scores.map((n, i) => `<div class="gm-chip${i === turn ? ' on' : ''}">${pion(i)} ${n}</div>`).join('');
+}
+function showGameResult(o) {
+  document.getElementById('grEmoji').textContent = o.emoji;
+  document.getElementById('grTitle').textContent = o.title;
+  document.getElementById('grMsg').textContent = o.msg;
+  document.getElementById('grStars').textContent = o.stars ? '⭐'.repeat(o.stars) + '☆'.repeat(3 - o.stars) : '';
+  document.getElementById('grAgain').onclick = o.again;
+  updateAllStarBadges();
+  showScreen('gameResult');
+  confetti(); playSound('win');
+}
+function winners(scores) {
+  const top = Math.max(...scores);
+  const w = scores.map((n, i) => n === top ? pion(i) : null).filter(Boolean);
+  if (top === 0) return {title:'Seru! Main lagi, yuk!', emoji:'🎉'};
+  return w.length > 1 ? {title:`Seri! ${w.join(' ')}`, emoji:'🤝'} : {title:`${w[0]} Menang!`, emoji:'🏆'};
+}
+
+// ── MEMORI NUSANTARA ── [nama, gambar, fakta singkat]
+const MEM_ITEMS = [
+  ['Komodo','🦎','Komodo adalah kadal terbesar di dunia.'],
+  ['Orang utan','🦧','Orang utan hidup di hutan Sumatra dan Kalimantan.'],
+  ['Harimau','🐯','Harimau Sumatra pandai berenang.'],
+  ['Gajah','🐘','Gajah memakai belalainya untuk minum dan mengambil makanan.'],
+  ['Badak','🦏','Badak Jawa hidup di Ujung Kulon.'],
+  ['Penyu','🐢','Penyu bertelur di pasir pantai.'],
+  ['Kelapa','🥥','Air kelapa muda segar diminum.'],
+  ['Mangga','🥭','Mangga muda biasanya asam, mangga matang manis.'],
+  ['Pisang','🍌','Pisang tumbuh bergerombol dalam satu tandan.'],
+  ['Nanas','🍍','Nanas punya mahkota daun di atasnya.'],
+  ['Gunung api','🌋','Indonesia punya lebih dari 120 gunung api aktif.'],
+  ['Layang-layang','🪁','Layang-layang terbang karena didorong angin.'],
+  ['Sate','🍢','Sate dibakar di atas arang.'],
+  ['Nasi','🍚','Nasi berasal dari padi yang ditanam petani.'],
+  ['Perahu','⛵','Perahu layar bergerak dengan bantuan angin.'],
+  ['Burung nuri','🦜','Burung nuri punya bulu berwarna cerah.'],
+  ['Kembang sepatu','🌺','Kembang sepatu mekar dengan kelopak yang lebar.'],
+  ['Topeng','🎭','Ada tari topeng dari Cirebon.'],
+  ['Udang','🦐','Udang bisa berenang mundur dengan cepat.'],
+  ['Kupu-kupu','🦋','Kupu-kupu berasal dari ulat.']
+];
+const MEM_LV = {easy:{pairs:6, cols:3, name:'12 kartu', id:'mem_easy'}, mid:{pairs:8, cols:4, name:'16 kartu', id:'mem_mid'}, hard:{pairs:10, cols:4, name:'20 kartu', id:'mem_hard'}};
+let mem = {n:1, lv:'easy'};
+function showMemSetup() {
+  segButtons('memPlayers', [[1,'1','sendiri'],[2,'2'],[3,'3'],[4,'4']], mem.n, 'setMemN');
+  segButtons('memLevels', [['easy','Mudah','12 kartu'],['mid','Sedang','16 kartu'],['hard','Sulit','20 kartu']], mem.lv, 'setMemLv');
+  showScreen('memSetup');
+}
+function setMemN(n) { mem.n = n; showMemSetup(); }
+function setMemLv(l) { mem.lv = l; showMemSetup(); }
+function startMem() {
+  const L = MEM_LV[mem.lv];
+  const items = shuffle(MEM_ITEMS).slice(0, L.pairs);
+  Object.assign(mem, {cards: shuffle([...items, ...items]), open: [], done: new Set(), lock: false, moves: 0, turn: 0, scores: Array(mem.n).fill(0)});
+  const g = document.getElementById('memGrid'), rows = L.pairs * 2 / L.cols;
+  g.style.gridTemplateColumns = `repeat(${L.cols},1fr)`;
+  g.style.maxWidth = `max(240px, min(560px, calc((100dvh - 250px) * ${L.cols / rows})))`;
+  g.innerHTML = mem.cards.map((c, i) => `<button class="mem-card" id="mc${i}" aria-label="Kartu ${i + 1}, tertutup" onclick="flipMem(${i})">?</button>`).join('');
+  document.getElementById('memNote').textContent = mem.n === 1 ? 'Buka dua kartu yang sama!' : `Giliran ${pion(0)}. Buka dua kartu!`;
+  memBar();
+  showScreen('memGame');
+}
+function memBar() {
+  if (mem.n > 1) scoreBar('memBar', mem.scores, mem.turn);
+  else document.getElementById('memBar').innerHTML = `<div class="gm-chip">Langkah: ${mem.moves}</div><div class="gm-chip">Pasangan: ${mem.done.size / 2}/${MEM_LV[mem.lv].pairs}</div>`;
+}
+function memFace(i, up) {
+  const el = document.getElementById('mc' + i), c = mem.cards[i];
+  el.classList.toggle('open', up);
+  el.innerHTML = up ? `<span class="e">${c[1]}</span><span class="t">${c[0]}</span>` : '?';
+  el.setAttribute('aria-label', up ? c[0] : `Kartu ${i + 1}, tertutup`);
+}
+function flipMem(i) {
+  if (mem.lock || mem.done.has(i) || mem.open.includes(i)) return;
+  memFace(i, true); playSound('step');
+  mem.open.push(i);
+  if (mem.open.length < 2) return;
+  const [a, b] = mem.open, note = document.getElementById('memNote');
+  mem.moves++; mem.lock = true;
+  if (mem.cards[a][0] === mem.cards[b][0]) {
+    [a, b].forEach(k => { mem.done.add(k); document.getElementById('mc' + k).classList.add('done'); });
+    mem.scores[mem.turn]++; mem.open = []; mem.lock = false;
+    playSound('correct');
+    note.textContent = `${mem.cards[a][1]} ${mem.cards[a][2]}`;
+    speakFact(mem.cards[a][2]);
+    memBar();
+    if (mem.done.size === mem.cards.length) { mem.lock = true; memTimer = setTimeout(endMem, 2600); }
+  } else {
+    memBar();
+    memTimer = setTimeout(() => {
+      memFace(a, false); memFace(b, false);
+      mem.open = []; mem.lock = false;
+      mem.turn = (mem.turn + 1) % mem.n;
+      note.textContent = mem.n === 1 ? 'Belum sama. Ingat tempatnya, ya!' : `Sekarang giliran ${pion(mem.turn)}`;
+      memBar();
+    }, 1400);
+  }
+}
+function endMem() {
+  const L = MEM_LV[mem.lv];
+  if (mem.n === 1) {
+    const stars = mem.moves <= L.pairs * 1.7 ? 3 : mem.moves <= L.pairs * 2.5 ? 2 : 1;
+    setStars(L.id, stars);
+    showGameResult({emoji:'🌟', title:'Semua ketemu!', msg:`Kamu menemukan ${L.pairs} pasangan dalam ${mem.moves} langkah.`, stars, again:startMem});
+  } else {
+    showGameResult({...winners(mem.scores), msg: mem.scores.map((n, i) => `${pion(i)} ${n} pasangan`).join('  ·  '), again:startMem});
+  }
+}
+
+// ── SIAPA AKU? ── [nama, gambar, kelompok, 3 petunjuk dari sulit ke mudah]
+const WHO = [
+  ['Gajah','🐘','hewan',['Aku besar dan makan tumbuhan.','Telingaku lebar seperti kipas.','Aku punya belalai panjang.']],
+  ['Jerapah','🦒','hewan',['Aku makan daun di pohon.','Tubuhku bermotif bercak cokelat.','Leherku paling panjang.']],
+  ['Kucing','🐱','hewan',['Aku sering tidur di rumah manusia.','Aku punya kumis dan suka mengejar tikus.','Suaraku meong.']],
+  ['Ayam','🐔','hewan',['Aku punya sayap, tetapi tidak terbang jauh.','Aku bertelur dan suka mematuk jagung.','Yang jantan berkokok di pagi hari.']],
+  ['Lebah','🐝','hewan',['Aku kecil dan suka bunga.','Aku tinggal bersama banyak teman di sarang.','Aku membuat madu.']],
+  ['Kupu-kupu','🦋','hewan',['Dulu aku merayap di daun.','Aku pernah tidur di dalam kepompong.','Sekarang sayapku berwarna-warni.']],
+  ['Penyu','🐢','hewan',['Aku pandai berenang di laut.','Aku bertelur di pasir pantai.','Aku membawa tempurung di punggungku.']],
+  ['Gurita','🐙','hewan',['Aku tinggal di laut dan tubuhku lunak.','Aku bisa menyemburkan tinta.','Lenganku ada delapan.']],
+  ['Zebra','🦓','hewan',['Aku mirip kuda.','Aku tinggal di padang rumput Afrika.','Tubuhku belang hitam putih.']],
+  ['Singa','🦁','hewan',['Aku makan daging.','Aku hidup berkelompok dan suaraku mengaum.','Yang jantan punya surai lebat di kepalanya.']],
+  ['Pisang','🍌','buah',['Aku tumbuh bergerombol.','Aku lembut dan sering digoreng.','Kulitku kuning dan bentukku melengkung.']],
+  ['Semangka','🍉','buah',['Aku besar dan banyak airnya.','Kulitku hijau.','Bagian dalamku merah dengan biji hitam.']],
+  ['Kelapa','🥥','buah',['Pohonku tinggi dan sering ada di pantai.','Kulitku sangat keras.','Airku segar diminum, dagingku bisa jadi santan.']],
+  ['Nanas','🍍','buah',['Rasaku manis dan sedikit asam.','Kulitku kasar dan bersisik.','Aku punya mahkota daun di atas kepala.']],
+  ['Anggur','🍇','buah',['Aku kecil dan bulat.','Aku tumbuh bergerombol di satu tangkai.','Warnaku sering ungu, dan aku bisa jadi kismis.']],
+  ['Jeruk','🍊','buah',['Aku bulat dan segar.','Aku mengandung vitamin C dan bisa diperas.','Warna dan namaku dalam bahasa Inggris sama: orange.']],
+  ['Dokter','👩‍⚕️','orang',['Aku bekerja membantu orang.','Aku sering memakai jas putih.','Aku memeriksa orang yang sakit.']],
+  ['Guru','👩‍🏫','orang',['Aku bertemu banyak anak setiap hari.','Aku sering menulis di papan tulis.','Aku mengajar di sekolah.']],
+  ['Petani','👨‍🌾','orang',['Aku bangun pagi dan bekerja di luar rumah.','Aku sering memakai topi lebar.','Aku menanam padi dan sayur.']],
+  ['Pemadam kebakaran','👨‍🚒','orang',['Aku siap menolong kapan saja.','Aku naik mobil besar yang ada sirenenya.','Aku menyemprotkan air untuk memadamkan api.']],
+  ['Koki','👨‍🍳','orang',['Aku bekerja di tempat yang harum.','Aku memakai topi putih.','Aku memasak makanan yang lezat.']],
+  ['Astronot','👨‍🚀','orang',['Aku memakai baju dan helm khusus.','Aku pergi sangat jauh dari rumah.','Aku naik roket ke luar angkasa.']],
+  ['Payung','☂️','benda',['Aku bisa dibuka dan ditutup.','Orang memegangku di atas kepala.','Aku melindungimu dari hujan.']],
+  ['Buku','📖','benda',['Aku punya banyak lembar.','Aku bisa bercerita tanpa bersuara.','Kamu membacaku.']],
+  ['Jam','⏰','benda',['Aku punya angka 1 sampai 12.','Jarumku terus bergerak.','Aku memberi tahu waktu.']],
+  ['Sepeda','🚲','benda',['Aku membawamu jalan-jalan tanpa bensin.','Rodaku ada dua.','Kamu harus mengayuh pedalku.']],
+  ['Kunci','🔑','benda',['Aku kecil dan sering digantung.','Kalau aku hilang, orang jadi bingung.','Aku membuka pintu yang terkunci.']],
+  ['Balon','🎈','benda',['Aku ringan dan berwarna-warni.','Aku sering ada di pesta ulang tahun.','Aku diisi udara dan bisa meletus.']],
+  ['Sikat gigi','🪥','benda',['Kamu memakaiku pagi dan malam.','Aku tinggal di kamar mandi.','Aku membersihkan gigimu.']],
+  ['Layang-layang','🪁','benda',['Aku suka angin.','Aku terbang, tetapi tidak punya mesin.','Aku diikat benang supaya tidak hilang.']],
+  ['Matahari','☀️','alam',['Aku ada di langit.','Aku membuat jemuran cepat kering.','Aku bersinar di siang hari.']],
+  ['Bulan','🌙','alam',['Aku ada di langit.','Bentukku tampak berubah-ubah.','Aku sering terlihat di malam hari, dan aku bukan bintang.']],
+  ['Pelangi','🌈','alam',['Aku muncul sebentar, lalu hilang.','Aku kadang datang setelah hujan.','Aku melengkung dan berwarna-warni.']],
+  ['Hujan','🌧️','alam',['Aku datang dari awan.','Aku membuat tanaman senang.','Aku berupa tetes air yang jatuh dari langit.']],
+  ['Gunung api','🌋','alam',['Aku tinggi dan besar.','Aku punya kawah di puncak.','Aku bisa mengeluarkan lava panas.']],
+  ['Laut','🌊','alam',['Aku sangat luas.','Banyak ikan tinggal di dalamku.','Airku asin dan aku punya ombak.']]
+];
+const WHO_ROUNDS = 6;
+let who = {n:1};
+function showWhoSetup() {
+  segButtons('whoPlayers', [[1,'Sendiri'],[2,'2'],[3,'3'],[4,'4 penebak']], who.n, 'setWhoN');
+  document.getElementById('whoRule').textContent = who.n === 1
+    ? 'Dengarkan petunjuknya, lalu sentuh gambar yang cocok. Makin sedikit petunjuk, makin tinggi nilainya!'
+    : `Satu orang memegang HP dan membacakan petunjuk. ${who.n} penebak lain berebut menjawab. Pembaca boleh bergantian. Tebak dari 1 petunjuk dapat 3 poin, 2 petunjuk 2 poin, 3 petunjuk 1 poin.`;
+  showScreen('whoSetup');
+}
+function setWhoN(n) { who.n = n; showWhoSetup(); }
+function startWho() {
+  Object.assign(who, {list: shuffle(WHO).slice(0, WHO_ROUNDS), k: 0, scores: Array(who.n).fill(0)});
+  showScreen('whoGame');
+  nextWho();
+}
+function nextWho() {
+  who.item = who.list[who.k]; who.clues = 1; who.over = false; who.gone = []; who.peek = false;
+  const near = shuffle(WHO.filter(w => w[2] === who.item[2] && w !== who.item)).slice(0, 2);
+  const far = shuffle(WHO.filter(w => w[2] !== who.item[2])).slice(0, 1);
+  who.opts = shuffle([who.item, ...near, ...far]);
+  drawWho();
+  if (who.n === 1) whoTimer = setTimeout(readClue, 500);
+}
+function readClue() { speakFact('Siapa aku? ' + who.item[3][who.clues - 1], true); }
+function drawWho() {
+  const it = who.item, solo = who.n === 1;
+  const clues = it[3].slice(0, who.over ? 3 : who.clues).map((c, i) => `<div class="who-clue"><b>${i + 1}.</b>${c}</div>`).join('');
+  const head = `<div class="gm-bar">${solo ? `<div class="gm-chip">⭐ ${who.scores[0]} poin</div>` : who.scores.map((n, i) => `<div class="gm-chip">${pion(i)} ${n}</div>`).join('')}<div class="gm-chip">Tebakan ${who.k + 1}/${WHO_ROUNDS}</div></div>`;
+  let act = '';
+  const answer = `<div class="who-ans"><div class="e">${it[1]}</div><div class="t">${it[0]}</div></div>`;
+  const nextBtn = `<button class="big-btn" onclick="advanceWho()">${who.k + 1 < WHO_ROUNDS ? 'Tebakan berikutnya ➜' : 'Lihat hasil 🏆'}</button>`;
+  const more = who.clues < 3 ? `<button class="link-btn" onclick="moreClue()">💡 Petunjuk lagi</button>` : '';
+  if (solo) {
+    act = who.over
+      ? `<div class="gm-turn">${who.msg}</div>${answer}${nextBtn}`
+      : `<div class="row-btns"><button class="link-btn" onclick="readClue()">🔊 Dengarkan</button>${more}</div>
+         <div class="who-grid">${who.opts.map((o, i) => `<button class="choice-btn pic${who.gone.includes(i) ? ' wrong' : ''}" ${who.gone.includes(i) ? 'disabled' : ''} onclick="guessWho(${i})"><span class="pic-e">${o[1]}</span><span class="pic-t">${o[0]}</span></button>`).join('')}</div>`;
+  } else if (who.over) {
+    act = answer + (who.given
+      ? `<div class="gm-turn">${who.msg}</div>${nextBtn}`
+      : `<div class="gm-turn">Siapa yang menebak dengan benar?</div><div class="row-btns">${who.scores.map((_, i) => `<button class="link-btn" style="font-size:28px;min-width:64px" aria-label="Pemain ${i + 1}" onclick="giveWho(${i})">${pion(i)}</button>`).join('')}</div>
+         <button class="link-btn" onclick="giveWho(-1)">Belum ada yang benar</button>`);
+  } else {
+    act = `<div class="row-btns">${more}<button class="link-btn" onclick="readClue()">🔊 Bacakan</button></div>
+      <button class="link-btn" onclick="who.peek=!who.peek;drawWho()">${who.peek ? `🙈 Sembunyikan: ${it[1]} ${it[0]}` : '👀 Intip jawaban (khusus pembaca)'}</button>
+      <button class="big-btn" onclick="who.over=true;who.given=false;drawWho()">Ada yang benar / buka jawaban</button>`;
+  }
+  document.getElementById('whoBody').innerHTML = `${head}<div class="gm-turn">Siapa aku?</div>${clues}${act}`;
+}
+function moreClue() { who.clues++; drawWho(); if (who.n === 1) readQuiet(); }
+function readQuiet() { speakFact(who.item[3][who.clues - 1]); }
+function guessWho(i) {
+  if (who.over || who.gone.includes(i)) return;
+  clearTimeout(whoTimer); stopTTS();
+  if (who.opts[i] === who.item) {
+    const pts = 4 - who.clues;
+    who.scores[0] += pts; who.over = true;
+    who.msg = `Betul! +${pts} poin 🎉`;
+    playSound('correct'); speakFact(`Betul! Aku ${who.item[0]}.`);
+  } else {
+    who.gone.push(i); playSound('wrong');
+    if (who.clues < 3) {
+      who.clues++;
+      speakFact(`Bukan. Petunjuk lagi: ${who.item[3][who.clues - 1]}`);
+    } else {
+      who.over = true; who.msg = 'Belum tepat. Sekarang kamu tahu! 💡';
+      speakFact(`Aku ${who.item[0]}.`);
+    }
+  }
+  drawWho();
+  document.getElementById('whoScroll').scrollTop = 0;
+}
+function giveWho(i) {
+  if (who.given) return;
+  who.given = true;
+  const pts = 4 - who.clues;
+  if (i >= 0) { who.scores[i] += pts; who.msg = `${pion(i)} dapat ${pts} poin! 🎉`; playSound('correct'); }
+  else who.msg = 'Tidak apa-apa, lanjut!';
+  drawWho();
+}
+function advanceWho() {
+  stopTTS();
+  who.k++; who.given = false;
+  if (who.k < WHO_ROUNDS) { nextWho(); document.getElementById('whoScroll').scrollTop = 0; return; }
+  if (who.n === 1) {
+    const p = who.scores[0], stars = p >= 14 ? 3 : p >= 9 ? 2 : 1;
+    setStars('siapa_solo', stars);
+    showGameResult({emoji:'🕵️', title:'Detektif hebat!', msg:`Nilaimu ${p} dari ${WHO_ROUNDS * 3} poin.`, stars, again:startWho});
+  } else showGameResult({...winners(who.scores), msg: who.scores.map((n, i) => `${pion(i)} ${n} poin`).join('  ·  '), again:startWho});
 }
 
 // ── TTS (Text-to-Speech) ──
@@ -2753,7 +3084,7 @@ window.addEventListener('load', () => {
 
 // Prevent iOS safari bounce
 document.addEventListener('touchmove', (e) => {
-  if (!e.target.closest('.scroll-body,.play-body,.ut-setup-body,.ut-game-body,.ut-fact-overlay,#result,#utResult')) e.preventDefault();
+  if (!e.target.closest('.scroll-body,.play-body,.ut-setup-body,.ut-game-body,.ut-fact-overlay,#result,#utResult,#gameResult')) e.preventDefault();
 }, {passive: false});
 </script>
 </body></html>
