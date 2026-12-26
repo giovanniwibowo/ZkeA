@@ -376,6 +376,34 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 @media(prefers-color-scheme:dark){.who-clue b{color:#fdba74;}}
 [hidden]{display:none!important;}
 
+/* ── v9: tukang bangun ── */
+.ut-card.bld{border-color:rgba(30,136,229,0.4);background:linear-gradient(135deg,rgba(30,136,229,0.16),rgba(251,192,45,0.12));}
+.ut-card.bld .ut-icon-wrap{background:rgba(30,136,229,0.2);}
+#bldMenu,#bldFamily,#bldGame,#bldPass{background:var(--c-bg);}
+#bldThemes .gm-chip{cursor:pointer;font-family:inherit;font-size:15px;min-height:42px;}
+.bld-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;}
+.bld-pick{background:var(--c-card);border:2px solid var(--c-border);border-radius:18px;padding:10px;font-family:inherit;color:var(--c-text);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bld-pick svg{width:100%;max-width:130px;}
+.bld-pick span{font-size:15px;font-weight:800;line-height:1.2;}
+.bld-pick small{font-size:14px;color:#b45309;}
+.bld-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 12px;}
+.bld-note{min-height:46px;width:100%;max-width:720px;padding:6px 14px;font-size:14px;line-height:1.3;}
+.bld-btns{width:100%;max-width:560px;flex-wrap:nowrap;}
+.bld-btns .link-btn,.bld-btns .big-btn{padding:10px;font-size:15px;}
+#bldSvg{width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;}
+.bld-board{fill:var(--c-card);stroke:var(--c-border);stroke-width:.8;}
+.bld-tray{fill:rgba(120,144,156,.16);stroke:var(--c-border);stroke-width:.8;}
+.bld-slot{stroke-width:.8;stroke-dasharray:2 1.4;}
+.bld-slot.mid{fill:rgba(120,144,156,.22);stroke:#607d8b;}
+.bld-slot.hard{fill:#607d8b;stroke:#607d8b;stroke-dasharray:none;}
+.bld-piece{cursor:grab;}
+.bld-done{stroke:rgba(255,255,255,.7);stroke-width:.5;}
+.bld-hint{animation:bldBlink .7s ease-in-out infinite alternate;}
+@keyframes bldBlink{from{opacity:1;}to{opacity:.25;}}
+.bld-won{width:170px;height:170px;display:block;margin:0 auto;}
+#bldPass{align-items:center;justify-content:center;padding:20px;text-align:center;}
+@media(max-height:430px){.bld-note{min-height:32px;padding:4px 14px;}.bld-body{padding:4px 12px;gap:4px;}.bld-btns .link-btn,.bld-btns .big-btn{padding:6px;}}
+
 /* Layar pendek (HP mendatar): kartu tetap bisa digulir sampai tombolnya */
 #gameResult{padding:20px;text-align:center;}
 #result,#utResult,#gameResult{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;}
@@ -446,13 +474,20 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
           <div class="ut-desc">1–4 pemain · papan cepat atau panjang</div>
         </div>
       </div>
+      <div class="ut-card bld" onclick="showBld()">
+        <div class="ut-icon-wrap">🧱</div>
+        <div class="ut-info">
+          <div class="ut-label">Tukang Bangun</div>
+          <div class="ut-desc">Susun 12 bentuk jadi 30 gambar · sendiri atau bersama</div>
+        </div>
+        <div class="ut-badge">BARU</div>
+      </div>
       <div class="ut-card mem" onclick="showMemSetup()">
         <div class="ut-icon-wrap">🃏</div>
         <div class="ut-info">
           <div class="ut-label">Memori Nusantara</div>
           <div class="ut-desc">Cari pasangan gambar · sendiri atau 2–4 pemain</div>
         </div>
-        <div class="ut-badge">BARU</div>
       </div>
       <div class="ut-card who" onclick="showWhoSetup()">
         <div class="ut-icon-wrap">🕵️</div>
@@ -460,7 +495,6 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
           <div class="ut-label">Siapa Aku?</div>
           <div class="ut-desc">Tebak dari 3 petunjuk · sendiri atau bersama keluarga</div>
         </div>
-        <div class="ut-badge">BARU</div>
       </div>
       <div class="ut-card story" onclick="showStories()">
         <div class="ut-icon-wrap">🌙</div>
@@ -547,6 +581,55 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
   </div></div>
 </div>
 
+<!-- ── TUKANG BANGUN ── -->
+<div id="bldMenu" class="screen">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showHome()">←</button>
+    <div class="hdr-title">🧱 Tukang Bangun</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="scroll-body"><div class="page-inner">
+    <div class="ut-player-count" id="bldLevels"></div>
+    <div class="gm-bar" id="bldThemes"></div>
+    <div class="bld-grid" id="bldGrid"></div>
+    <button class="big-btn" onclick="showBldFamily()">👨‍👩‍👧 Buat gambar untuk ditiru</button>
+  </div></div>
+</div>
+<div id="bldFamily" class="screen">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showBld()">←</button>
+    <div class="hdr-title">🧱 Buat dan Tiru</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="scroll-body"><div class="page-inner">
+    <div class="ut-section-lbl">Berapa pemain?</div>
+    <div class="ut-player-count" id="bldPlayers"></div>
+    <div class="ut-section-lbl">Seberapa sulit menirunya?</div>
+    <div class="ut-player-count" id="bldFamLevels"></div>
+    <div class="box"><p>Satu orang membuat gambar dari bentuk. Lalu HP diberikan ke pemain berikutnya untuk menirunya. Setelah itu bergantian.</p></div>
+    <button class="ut-start-btn" onclick="startMake()">🧱 Mulai Membuat!</button>
+  </div></div>
+</div>
+<div id="bldPass" class="screen">
+  <div class="result-card">
+    <span class="result-emoji-big">🤝</span>
+    <div class="result-title" id="bldPassMsg"></div>
+    <div class="result-btns"><button class="result-btn primary" onclick="solveCustom()">Siap!</button></div>
+  </div>
+</div>
+<div id="bldGame" class="screen">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="bld.mode==='solve'?showBld():showBldFamily()">←</button>
+    <div class="hdr-title" id="bldTitle"></div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="bld-body">
+    <div class="gm-note bld-note" id="bldNote" aria-live="polite"></div>
+    <svg id="bldSvg"></svg>
+    <div class="row-btns bld-btns" id="bldBtns"></div>
+  </div>
+</div>
+
 <!-- ── SIAPA AKU? ── -->
 <div id="whoSetup" class="screen">
   <div class="hdr">
@@ -579,6 +662,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     <div class="result-stars-row" id="grStars"></div>
     <div class="result-btns">
       <button class="result-btn primary" id="grAgain">🔄 Main Lagi</button>
+      <button class="result-btn secondary" id="grExtra" hidden></button>
       <button class="result-btn secondary" onclick="showHome()">🏠 Kembali ke Menu</button>
     </div>
   </div>
@@ -603,7 +687,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
         <li><b>2–3 tahun:</b> pangku anak, dengarkan soalnya, lalu biarkan ia menyentuh gambarnya.</li>
         <li><b>4–6 tahun:</b> satu atau dua level, lalu cari bendanya di rumah.</li>
         <li><b>7 tahun ke atas:</b> main Ular Tangga dan minta anak menceritakan ulang satu fakta.</li>
-        <li><b>Bersama keluarga:</b> Memori Nusantara dan Siapa Aku? bisa dimainkan bergantian dengan satu HP.</li>
+        <li><b>Bersama keluarga:</b> Tukang Bangun, Memori Nusantara, dan Siapa Aku? bisa dimainkan bergantian dengan satu HP.</li>
       </ul>
     </div>
     <div class="box">
@@ -616,7 +700,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
         <li>Situs ini disajikan oleh GitHub Pages, yang mencatat alamat IP pengunjung untuk keamanan.</li>
       </ul>
     </div>
-    <p class="hint" style="text-align:center;">Dari Z ke A · versi 8.0 (uji coba gratis)</p>
+    <p class="hint" style="text-align:center;">Dari Z ke A · versi 9.0 (uji coba gratis)</p>
   </div></div>
 </div>
 
@@ -2235,7 +2319,7 @@ function totalStarsForAge(age) {
 }
 function totalStarsAll() {
   return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid') + (Number(state.progress.ut_total_stars) || 0)
-    + ['mem_easy','mem_mid','mem_hard','siapa_solo'].reduce((t, k) => t + getStars(k), 0);
+    + ['mem_easy','mem_mid','mem_hard','siapa_solo', ...PATTERNS.map(p => 'bld_' + p.id)].reduce((t, k) => t + getStars(k), 0);
 }
 function updateAllStarBadges() {
   const el = (id) => document.getElementById(id);
@@ -2253,7 +2337,7 @@ function updateAllStarBadges() {
 // ── SCREEN MANAGEMENT ──
 let quizTimer = null, quizSpeakTimer = null;
 function showScreen(id) {
-  clearTimeout(quizTimer); clearTimeout(quizSpeakTimer); clearTimeout(memTimer); clearTimeout(whoTimer);
+  clearTimeout(quizTimer); clearTimeout(quizSpeakTimer); clearTimeout(memTimer); clearTimeout(whoTimer); clearTimeout(bldTimer); bldDrag = null;
   stopStory();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -2702,7 +2786,11 @@ function showGameResult(o) {
   document.getElementById('grTitle').textContent = o.title;
   document.getElementById('grMsg').textContent = o.msg;
   document.getElementById('grStars').textContent = o.stars ? '⭐'.repeat(o.stars) + '☆'.repeat(3 - o.stars) : '';
-  document.getElementById('grAgain').onclick = o.again;
+  const again = document.getElementById('grAgain'), extra = document.getElementById('grExtra');
+  again.onclick = o.again;
+  again.textContent = o.label || '🔄 Main Lagi';
+  extra.hidden = !o.extra;
+  if (o.extra) { extra.textContent = o.extra[0]; extra.onclick = o.extra[1]; }
   updateAllStarBadges();
   showScreen('gameResult');
   confetti(); playSound('win');
@@ -2803,6 +2891,298 @@ function endMem() {
   } else {
     showGameResult({...winners(mem.scores), msg: mem.scores.map((n, i) => `${pion(i)} ${n} pasangan`).join('  ·  '), again:startMem});
   }
+}
+
+// ── TUKANG BANGUN ──
+// 12 bentuk: [nama, fakta singkat, simetri putar (derajat)]
+const SHAPES = {
+  sq:['Persegi','Keempat sisinya sama panjang.',90],
+  re:['Persegi panjang','Dua sisinya panjang, dua sisinya pendek.',180],
+  ti:['Segitiga','Punya 3 sisi dan 3 sudut.',360],
+  ts:['Segitiga siku-siku','Salah satu sudutnya tegak seperti sudut buku.',360],
+  ci:['Lingkaran','Bulat dan tidak punya sudut.',1],
+  se:['Setengah lingkaran','Lingkaran yang dibagi dua.',360],
+  qc:['Seperempat lingkaran','Lingkaran yang dibagi empat.',360],
+  ov:['Oval','Bulat memanjang seperti telur.',180],
+  tr:['Trapesium','Punya sepasang sisi yang sejajar.',360],
+  jg:['Jajar genjang','Seperti persegi panjang yang miring.',180],
+  bk:['Belah ketupat','Keempat sisinya sama panjang, bentuknya seperti ketupat.',180],
+  hx:['Segi enam','Punya 6 sisi, seperti sarang lebah.',180]
+};
+function shapePath(s, w, h) {
+  const x = w / 2, y = h / 2;
+  const poly = p => 'M' + p.map(q => q.join(' ')).join('L') + 'Z';
+  switch (s) {
+    case 'sq': case 're': return poly([[-x,-y],[x,-y],[x,y],[-x,y]]);
+    case 'ti': return poly([[0,-y],[x,y],[-x,y]]);
+    case 'ts': return poly([[-x,-y],[x,y],[-x,y]]);
+    case 'ci': case 'ov': return `M${-x} 0A${x} ${y} 0 1 1 ${x} 0A${x} ${y} 0 1 1 ${-x} 0Z`;
+    case 'se': return `M${-x} ${y}A${x} ${h} 0 0 1 ${x} ${y}Z`;
+    case 'qc': return `M${-x} ${y}L${-x} ${-y}A${w} ${h} 0 0 1 ${x} ${y}Z`;
+    case 'tr': return poly([[-x/2,-y],[x/2,-y],[x,y],[-x,y]]);
+    case 'jg': return poly([[-x/2,-y],[x,-y],[x/2,y],[-x,y]]);
+    case 'bk': return poly([[0,-y],[x,0],[0,y],[-x,0]]);
+    case 'hx': return poly([[-x,0],[-x/2,-y],[x/2,-y],[x,0],[x/2,y],[-x/2,y]]);
+  }
+}
+const BC = {r:'#ef5350', o:'#fb8c00', y:'#fbc02d', g:'#43a047', t:'#26a69a', b:'#1e88e5', n:'#5c6bc0', p:'#ab47bc', k:'#ec407a', w:'#8d6e63', s:'#78909c', l:'#9ccc65', c:'#4dd0e1'};
+const BLD_THEMES = [['hewan','🐾','Hewan'],['dino','🦕','Dinosaurus'],['laut','🌊','Laut'],['kendaraan','🚗','Kendaraan'],['angkasa','🚀','Luar Angkasa'],['dunia','🌍','Keliling Dunia']];
+// Gambar: [id, tema, nama, fakta, kepingan [bentuk, x, y, lebar, tinggi, putar, warna], hiasan [x, y, jari-jari, warna]]
+const E0 = '#1a2e42', W0 = '#ffffff', Y0 = '#fff59d';
+const PATTERNS = [
+  ['kucing','hewan','Kucing','Kumis kucing membantunya merasakan benda di sekitarnya.',[['sq',50,36,36,36,0,'o'],['ti',40,11,16,14,0,'w'],['ti',60,11,16,14,0,'w'],['tr',50,71.2,44,34,0,'o'],['qc',82.2,80.2,16,16,0,'w']],[[42,33,3,E0],[58,33,3,E0],[50,42,2,'#ec407a']]],
+  ['burung','hewan','Burung','Tubuh burung tertutup bulu, dan semua burung bertelur.',[['ov',46,50,44,30,0,'b'],['ci',65,27.8,20,20,0,'b'],['ti',83.2,28,12,16,90,'o'],['tr',15,50,18,16,90,'n'],['re',46,72.8,8,15,0,'y'],['re',46,84.5,60,8,0,'w']],[[68,25,2.4,E0],[44,50,6,'#90caf9']]],
+  ['kura','hewan','Kura-kura','Tempurung kura-kura adalah bagian dari tubuhnya, jadi tidak bisa dilepas.',[['hx',50,52,44,38.1,0,'g'],['ci',50,24.6,16,16,0,'l'],['ov',75.5,34,20,10,315,'l'],['ov',24.5,34,20,10,45,'l'],['ov',75.5,70,20,10,45,'l'],['ov',24.5,70,20,10,315,'l'],['ti',50,76.4,10,10,180,'l']],[[47,22,1.6,E0],[53,22,1.6,E0],[50,52,7,'#a5d6a7']]],
+  ['kupu','hewan','Kupu-kupu','Kupu-kupu mencicipi rasa dengan kakinya.',[['re',50,48.4,8,57,0,'w'],['ci',50,13.6,12,12,0,'w'],['qc',30.8,34.8,30,30,270,'p'],['qc',69.2,34.8,30,30,0,'p'],['qc',34.8,61.4,22,22,180,'k'],['qc',65.2,61.4,22,22,90,'k']],[[34,38,4,Y0],[66,38,4,Y0],[37,59,3,Y0],[63,59,3,Y0]]],
+  ['gajah','hewan','Gajah','Gajah adalah hewan darat terbesar di dunia.',[['re',40,50,44,30,0,'s'],['ci',75.2,40,26,26,0,'s'],['re',84,63.6,8,26,0,'s'],['re',26,75.2,12,20,0,'n'],['re',54,75.2,12,20,0,'n'],['ti',13.4,45,8,14,180,'n']],[[79,37,2.2,E0],[67,40,5,'#b0bec5']]],
+  ['brachio','dino','Brachiosaurus','Lehernya yang panjang membantunya mencapai daun di pohon tinggi.',[['se',46,50,48,24,0,'g'],['re',75.4,42.5,10,39,0,'g'],['ov',84,17.6,20,10,0,'g'],['re',30,72.2,10,20,0,'t'],['re',62,72.2,10,20,0,'t'],['ts',13.8,55,14,16,270,'t']],[[86,16.5,1.6,E0],[38,53,2.5,'#a5d6a7'],[48,49,3,'#a5d6a7'],[57,54,2.5,'#a5d6a7']]],
+  ['trice','dino','Triceratops','Namanya berarti wajah bertanduk tiga.',[['ov',38,52,46,30,0,'o'],['se',70.4,48,36,18,270,'r'],['ti',87.8,50,26,16,90,'o'],['ti',85.5,31,8,14,0,'y'],['re',26,74.8,10,18,0,'w'],['re',50,74.8,10,18,0,'w'],['ti',9.8,52,12,10,270,'w']],[[84,48,2,E0],[92,44.5,1.8,Y0],[30,50,3,'#ffcc80'],[42,47,3,'#ffcc80']]],
+  ['trex','dino','Tyrannosaurus rex','Giginya besar dan kuat, tetapi lengannya pendek.',[['re',64,20,28,18,0,'r'],['tr',50,46.2,34,34,0,'r'],['re',68.2,44,12,8,0,'k'],['re',40,73.4,12,20,0,'k'],['re',60,73.4,12,20,0,'k'],['ts',18.8,55.2,16,28,270,'r']],[[68,16,2.2,E0],[62,27,1.6,W0],[67,27,1.6,W0],[72,27,1.6,W0]]],
+  ['stego','dino','Stegosaurus','Lempeng besar berjajar di punggungnya.',[['se',48,48,56,28,0,'t'],['bk',48,25.6,12,16,0,'y'],['ti',29,31,12,14,0,'o'],['ti',67,31,12,14,0,'o'],['ov',85.4,56,18,12,0,'t'],['sq',32,68.2,12,12,0,'g'],['sq',62,68.2,12,12,0,'g'],['ti',12.8,56,12,14,270,'g']],[[88,54.5,1.6,E0],[40,50,3,'#b2dfdb'],[54,48,3,'#b2dfdb']]],
+  ['ptera','dino','Pteranodon','Reptil terbang ini hidup di zaman dinosaurus, tetapi bukan dinosaurus.',[['bk',50,52,16,40,0,'n'],['ts',75.4,52,22,34,90,'p'],['ts',24.6,52,34,22,180,'p'],['ci',50,25.6,12,12,0,'n'],['ti',64.6,25.6,10,16,90,'o'],['ti',35.4,25.6,10,16,270,'r']],[[52,24.5,1.6,E0]]],
+  ['ikan','laut','Ikan','Ikan bernapas di air dengan insang.',[['ov',50,50,50,34,0,'o'],['ti',14.8,50,34,20,90,'r'],['se',50,27.2,22,11,0,'r'],['ti',50,73.4,16,12,180,'r'],['ci',88,28,10,10,0,'c']],[[64,46,3,E0],[46,50,5,'#ffcc80']]],
+  ['paus','laut','Paus','Paus bukan ikan. Paus bernapas dengan paru-paru.',[['se',46,52,60,30,0,'b'],['tr',46,73.2,60,12,180,'c'],['qc',83.4,60,14,14,0,'b'],['ti',86,46.6,22,12,180,'n'],['ov',46,29.6,8,14,0,'c']],[[28,59,2.4,E0]]],
+  ['selam','laut','Kapal selam','Kapal selam bisa tenggelam dan muncul lagi dengan mengatur air di tangkinya.',[['ov',46,60,72,34,0,'y'],['tr',44,35.6,24,14,0,'o'],['re',44,20.4,8,16,0,'s'],['sq',52.2,16.4,8,8,0,'s'],['ti',88.6,60,24,12,270,'r'],['ci',14,30,10,10,0,'c']],[[30,60,5,'#81d4fa'],[46,60,5,'#81d4fa'],[62,60,5,'#81d4fa']]],
+  ['kepiting','laut','Kepiting','Banyak kepiting berjalan ke samping.',[['ov',50,60,46,26,0,'r'],['re',24.4,46.6,16,8,45,'o'],['re',75.6,46.6,16,8,315,'o'],['ci',14.2,33.6,18,18,0,'r'],['ci',85.8,33.6,18,18,0,'r'],['ti',34,77.6,10,14,180,'o'],['ti',50,81.2,10,14,180,'o'],['ti',66,77.6,10,14,180,'o']],[[43,55,3,W0],[57,55,3,W0],[43,55,1.5,E0],[57,55,1.5,E0]]],
+  ['suar','laut','Mercusuar','Cahayanya membantu kapal menemukan arah di malam hari.',[['re',50,89.4,60,8,0,'s'],['tr',50,62.2,30,46,0,'r'],['re',50,35,24,8,0,'n'],['sq',50,23.8,14,14,0,'y'],['ti',50,11.6,20,10,0,'r'],['ti',70.6,23.8,18,26,270,'y']],[[50,50,2.6,W0],[50,62,2.6,W0],[50,74,2.6,W0]]],
+  ['mobil','kendaraan','Mobil','Roda berbentuk lingkaran supaya mudah menggelinding.',[['re',46,60,76,18,0,'r'],['tr',44,40.8,48,20,0,'c'],['ci',26,78.4,18,18,0,'s'],['ci',66,78.4,18,18,0,'s'],['sq',88.4,64.8,8,8,0,'o'],['ci',84,18,16,16,0,'y']],[[26,78.4,3.5,W0],[66,78.4,3.5,W0]]],
+  ['layar','kendaraan','Perahu layar','Angin mendorong layar sehingga perahu bergerak.',[['tr',50,76.2,70,18,180,'w'],['re',50,38,8,58,0,'o'],['ts',68.6,42,28,40,0,'b'],['ts',33.4,46,32,24,270,'c'],['ti',60.4,13,8,12,90,'r']],[[36,75,2.4,W0],[50,75,2.4,W0],[64,75,2.4,W0]]],
+  ['kereta','kendaraan','Kereta uap','Kereta uap bergerak dengan tenaga uap dari air yang dipanaskan.',[['re',58.2,56,44,24,0,'g'],['re',22,54,28,28,0,'r'],['re',22,35.8,34,8,0,'n'],['tr',70,35.8,10,16,0,'s'],['ci',76,17,14,14,0,'s'],['ts',87.6,60,14,16,0,'o'],['ci',20,76.4,16,16,0,'n'],['ci',44,76.4,16,16,0,'n'],['ci',68,76.4,16,16,0,'n']],[[22,50,5,'#b3e5fc'],[20,76.4,3,W0],[44,76.4,3,W0],[68,76.4,3,W0]]],
+  ['pesawat','kendaraan','Pesawat','Sayap pesawat membantunya terangkat ke udara.',[['re',48,50,56,16,0,'b'],['se',80.2,50,16,8,90,'c'],['ti',13.8,50,16,12,270,'b'],['ts',28,32.8,16,18,0,'r'],['jg',46,67.4,36,18,0,'r'],['ov',76,20,26,12,0,'s']],[[36,48,2.2,W0],[46,48,2.2,W0],[56,48,2.2,W0],[66,48,2.2,W0]]],
+  ['traktor','kendaraan','Traktor','Roda besar membantu traktor berjalan di tanah berlumpur.',[['ci',30,66.2,36,36,0,'s'],['ci',78,74.4,20,20,0,'s'],['re',70.2,55,40,18,0,'g'],['sq',37,34.8,26,26,0,'c'],['re',37,17.6,34,8,0,'g'],['re',80,37.8,8,16,0,'o']],[[30,66.2,7,'#fbc02d'],[78,74.4,4,'#fbc02d']]],
+  ['roket','angkasa','Roket','Roket mendorong gas ke bawah supaya bisa naik ke atas.',[['ti',50,16.8,26,20,0,'r'],['re',50,47,26,40,0,'c'],['ts',70.4,57,14,20,0,'r'],['ts',29.6,57,20,14,270,'r'],['tr',50,71.4,22,8,0,'s'],['ti',50,83.8,16,16,180,'o']],[[50,40,6,'#fff'],[50,40,4,'#1e88e5']]],
+  ['ufo','angkasa','Piring terbang','Ini benda khayalan. Sampai sekarang belum ada bukti makhluk luar angkasa.',[['se',50,34.8,36,18,0,'c'],['ov',50,54,76,20,0,'p'],['tr',50,76.6,36,24,0,'y'],['ci',24,68,10,10,0,'k'],['ci',76,68,10,10,0,'k'],['bk',86,22,10,16,0,'y']],[[44,37,1.8,E0],[56,37,1.8,E0],[32,54,2.4,Y0],[50,54,2.4,Y0],[68,54,2.4,Y0]]],
+  ['satelit','angkasa','Satelit','Satelit mengelilingi Bumi dan bisa membantu memotret cuaca.',[['sq',50,50,22,22,0,'s'],['re',25.8,50,26,16,0,'b'],['re',74.2,50,26,16,0,'b'],['se',50,32.2,26,13,180,'y'],['ci',50,21.4,8,8,0,'r'],['tr',50,66.4,16,10,0,'n']],[[50,50,4,'#cfd8dc']]],
+  ['astro','angkasa','Astronot','Baju astronot menyediakan udara untuk bernapas di luar angkasa.',[['ci',50,20.8,28,28,0,'c'],['re',50,49.2,30,28,0,'s'],['re',29.6,48,10,24,0,'n'],['re',70.4,48,10,24,0,'n'],['re',42,74.6,12,22,0,'s'],['re',58,74.6,12,22,0,'s'],['se',41.6,90,16,8,0,'r'],['se',58.4,90,16,8,0,'r']],[[50,21,9,'#0d47a1'],[53,18,2.4,W0],[44,47,2,'#ef5350'],[50,47,2,'#fbc02d']]],
+  ['rover','angkasa','Robot penjelajah','Robot seperti ini dikirim untuk mempelajari planet Mars.',[['re',48,54,52,16,0,'o'],['ci',28,70.4,16,16,0,'s'],['ci',48,70.4,16,16,0,'s'],['ci',68,70.4,16,16,0,'s'],['re',62,35.8,8,20,0,'s'],['hx',62,17.6,18,15.6,0,'r'],['jg',36,39.6,32,12,0,'b'],['qc',81.4,55,14,14,0,'y']],[[62,17.6,3.5,W0],[62,17.6,1.8,E0]]],
+  ['piramida','dunia','Piramida, Mesir','Piramida besar di Mesir dibangun lebih dari 4.000 tahun lalu.',[['ti',50,21.6,28,24,0,'y'],['tr',50,46,56,24,0,'o'],['re',50,70.4,56,24,0,'y'],['ts',85.4,70.4,14,24,0,'o'],['ts',14.6,70.4,24,14,270,'o'],['ci',84,20,14,14,0,'r']],[[50,76,4,'#8d6e63']]],
+  ['kastel','dunia','Kastel, Eropa','Tembok kastel yang tebal melindungi orang di dalamnya.',[['re',20,62,18,44,0,'s'],['re',80,62,18,44,0,'s'],['ti',20,29.6,24,20,0,'r'],['ti',80,29.6,24,20,0,'r'],['re',50,69.2,41,30,0,'n'],['sq',36,49,10,10,0,'n'],['sq',50,49,10,10,0,'n'],['sq',64,49,10,10,0,'n']],[[20,55,3,Y0],[80,55,3,Y0],[50,78,5.5,'#5d4037']]],
+  ['kuil','dunia','Kuil, Yunani','Tiang-tiang besar menahan atap kuil Yunani kuno.',[['ti',50,22.6,80,18,0,'o'],['re',50,36,76,8,0,'y'],['re',20,57.4,8,34,0,'s'],['re',40,57.4,8,34,0,'s'],['re',60,57.4,8,34,0,'s'],['re',80,57.4,8,34,0,'s'],['re',50,78.8,84,8,0,'y']],[[50,25,3.5,Y0]]],
+  ['eiffel','dunia','Menara Eiffel, Prancis','Menara Eiffel di Paris dibuat dari besi.',[['ti',50,19.6,12,26,0,'s'],['tr',50,43,24,20,0,'n'],['re',50,57.4,34,8,0,'s'],['ts',36.8,75.8,28,18,270,'n'],['ts',63.2,75.8,18,28,0,'n'],['ov',82,22,22,10,0,'c']],[[50,43,2.5,Y0]]],
+  ['kincir','dunia','Kincir angin, Belanda','Kincir angin memakai tenaga angin untuk menggiling biji atau memompa air.',[['tr',50,69.4,36,44,0,'w'],['se',50,42,20,10,0,'r'],['ci',50,31.6,10,10,0,'y'],['re',50,16,8,20,0,'c'],['re',33.6,31.6,22,8,0,'c'],['re',66.4,31.6,22,8,0,'c']],[[50,60,3,Y0],[50,82,5,'#5d4037']]]
+].map(([id, theme, name, fact, parts, deco]) => ({id, theme, name, fact, deco, parts: parts.map(normPart)}));
+// Bentuk yang simetris dibuat mendatar supaya dua keping yang tampak sama memang dianggap sama
+function normPart([s, x, y, w, h, r, c]) {
+  if (s === 're' && w === h) s = 'sq';
+  if ((s === 're' || s === 'ov' || s === 'bk') && h > w) { [w, h] = [h, w]; r += 90; }
+  return {s, x, y, w, h, r: ((r % 360) + 360) % 360, c: BC[c] || c};
+}
+const BLD_LV = [['mudah','Mudah','ikuti warna'],['sedang','Sedang','putar bentuk'],['sulit','Sulit','tebak bayangan']];
+const PALETTE = [['sq',20,20,'b'],['re',30,14,'r'],['ti',24,20,'y'],['ts',22,22,'g'],['ci',20,20,'o'],['se',28,14,'p'],['qc',18,18,'k'],['ov',28,16,'t'],['tr',28,16,'n'],['jg',30,16,'l'],['bk',26,18,'c'],['hx',24,20.8,'w']]
+  .map(([s, w, h, c]) => normPart([s, 0, 0, w, h, 0, c]));
+let bld = {theme:'hewan', lv:0, n:2, maker:0}, bldTimer = null, bldDrag = null;
+
+const partSvg = (p, x, y, r, extra = '', k = 1) => `<path d="${shapePath(p.s, p.w, p.h)}" transform="translate(${x} ${y}) rotate(${r}) scale(${k})" ${extra}/>`;
+function pictureSvg(parts, deco = [], cls = '') {
+  return `<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true">${parts.map(p => partSvg(p, p.x, p.y, p.r, `fill="${p.c}"`)).join('')}${deco.map(d => `<circle cx="${d[0]}" cy="${d[1]}" r="${d[2]}" fill="${d[3]}"/>`).join('')}</svg>`;
+}
+
+// Layar pilih gambar
+function showBld() {
+  segButtons('bldLevels', BLD_LV.map(([k, t, s], i) => [i, t, s]), bld.lv, 'setBldLv');
+  document.getElementById('bldThemes').innerHTML = BLD_THEMES.map(([k, e, t]) => `<button class="gm-chip${k === bld.theme ? ' on' : ''}" onclick="bld.theme='${k}';showBld()">${e} ${t}</button>`).join('');
+  document.getElementById('bldGrid').innerHTML = PATTERNS.map((p, i) => p.theme !== bld.theme ? '' : `
+    <button class="bld-pick" onclick="startBld(${i})">${pictureSvg(p.parts, p.deco)}<span>${p.name}</span><small>${'⭐'.repeat(getStars('bld_' + p.id))}${'☆'.repeat(3 - getStars('bld_' + p.id))}</small></button>`).join('');
+  showScreen('bldMenu');
+}
+function setBldLv(i) { bld.lv = i; showBld(); }
+function startBld(i) { bld.idx = i; bld.mode = 'solve'; openBld(PATTERNS[i]); }
+
+// Mode keluarga: satu orang membuat, orang berikutnya meniru
+function showBldFamily() {
+  segButtons('bldPlayers', [[2,'2'],[3,'3'],[4,'4']], bld.n, 'setBldN');
+  segButtons('bldFamLevels', BLD_LV.map(([k, t, s], i) => [i, t, s]), bld.lv, 'setBldFamLv');
+  showScreen('bldFamily');
+}
+function setBldN(n) { bld.n = n; bld.maker = 0; showBldFamily(); }
+function setBldFamLv(i) { bld.lv = i; showBldFamily(); }
+function startMake() {
+  bld.mode = 'make'; bld.over = false; bld.hint = -1; bld.pieces = []; bld.slots = []; bld.pat = null;
+  bldTitle(`${pion(bld.maker)} membuat`);
+  bldNote('Geser 2 sampai 8 bentuk ke papan. Ketuk untuk memutar.');
+  showScreen('bldGame'); drawBld();
+}
+function finishMake() {
+  if (bld.pieces.length < 2) { showToast('Pakai paling sedikit 2 bentuk, ya!'); return; }
+  bld.custom = {name:'Gambar buatanmu', fact:'', deco:[], parts: bld.pieces.map(p => normPart([p.s, p.x, p.y, p.w, p.h, p.r, p.c]))};
+  const next = (bld.maker + 1) % bld.n;
+  document.getElementById('bldPassMsg').textContent = `Berikan HP ke ${pion(next)}. Ayo tiru gambarnya!`;
+  showScreen('bldPass');
+}
+function solveCustom() { bld.mode = 'copy'; openBld(bld.custom); }
+
+function openBld(pat) {
+  bld.pat = pat;
+  bld.slots = pat.parts.map(p => ({...p, filled: null}));
+  const turn = bld.lv === 0 ? [0] : bld.lv === 1 ? [90, 180, 270] : [45, 90, 135, 180, 225, 270, 315];
+  bld.pieces = shuffle(pat.parts).map((p, i) => ({...p, home: i, x: 0, y: 0, tray: true, done: false,
+    r: (p.r + turn[Math.floor(Math.random() * turn.length)]) % 360}));
+  bld.over = false; bld.hint = -1;
+  bldTitle(pat.name);
+  bldNote(bld.lv === 0 ? 'Geser bentuk ke tempat yang cocok.' : 'Ketuk bentuk untuk memutar, lalu geser ke tempatnya.');
+  showScreen('bldGame'); drawBld();
+}
+function bldTitle(t) { document.getElementById('bldTitle').textContent = t; }
+function bldNote(t) { document.getElementById('bldNote').textContent = t; }
+
+// Tata letak: papan 100x100, baki di bawah (HP tegak) atau di kanan (layar mendatar)
+function bldLayout() {
+  const wide = window.innerWidth > window.innerHeight * 1.05;
+  const n = bld.mode === 'make' ? 12 : bld.slots.length;
+  if (wide) return {wide, W: 164, H: 100, cols: 3, cw: 20, ch: 25, x0: 104, y0: 0};
+  const cols = n > 10 ? 6 : 5;
+  return {wide, W: 100, H: 144, cols, cw: 100 / cols, ch: 20, x0: 0, y0: 104};
+}
+function trayPos(i) {
+  const L = bld.L;
+  return {x: L.x0 + (i % L.cols + 0.5) * L.cw, y: L.y0 + (Math.floor(i / L.cols) + 0.5) * L.ch};
+}
+const trayScale = p => Math.min(0.62, (Math.min(bld.L.cw, bld.L.ch) - 4) / Math.hypot(p.w, p.h));
+function drawBld() {
+  const L = bld.L = bldLayout(), svg = document.getElementById('bldSvg'), make = bld.mode === 'make';
+  svg.setAttribute('viewBox', `0 0 ${L.W} ${L.H}`);
+  svg.style.maxWidth = `calc((100dvh - ${L.wide ? 150 : 178}px) * ${L.W / L.H})`;
+  let h = `<rect x="0.5" y="0.5" width="99" height="99" rx="5" class="bld-board"/><rect x="${L.x0 + .5}" y="${L.y0 + .5}" width="${L.W - L.x0 - 1}" height="${L.H - L.y0 - 1}" rx="5" class="bld-tray"/>`;
+  bld.slots.forEach((s, i) => {
+    if (s.filled !== null) return;
+    const hint = bld.hint === i ? ' bld-hint' : '';
+    h += bld.lv === 0 ? partSvg(s, s.x, s.y, s.r, `class="bld-slot${hint}" fill="${s.c}" fill-opacity=".28" stroke="${s.c}"`)
+       : partSvg(s, s.x, s.y, s.r, `class="${bld.lv === 1 ? 'bld-slot mid' : 'bld-slot hard'}${hint}"`);
+  });
+  // Keping yang sudah pas digambar sesuai urutan gambar aslinya
+  bld.slots.forEach(s => { if (s.filled !== null) h += partSvg(s, s.x, s.y, s.r, `fill="${bld.pieces[s.filled].c}" class="bld-done"`); });
+  if (bld.over && bld.pat) h += bld.pat.deco.map(d => `<circle cx="${d[0]}" cy="${d[1]}" r="${d[2]}" fill="${d[3]}"/>`).join('');
+  if (make) PALETTE.forEach((p, i) => { h += pieceSvg({...p, tray: true, home: i}, 'n' + i); });
+  bld.pieces.forEach((p, i) => { if (!p.done) h += pieceSvg(p, i); });
+  svg.innerHTML = h;
+  document.getElementById('bldBtns').innerHTML = make
+    ? `<button class="link-btn" onclick="bld.pieces=[];drawBld()">🗑️ Kosongkan</button><button class="big-btn" onclick="finishMake()">Selesai ➜</button>`
+    : `<button class="link-btn" onclick="hintBld()">💡 Bantu aku</button>`;
+}
+function pieceSvg(p, key) {
+  const t = p.tray ? trayPos(p.home) : p, k = p.tray ? trayScale(p) : 1, L = bld.L;
+  const hit = p.tray ? `<rect x="${t.x - L.cw / 2}" y="${t.y - L.ch / 2}" width="${L.cw}" height="${L.ch}" fill="transparent"/>`
+    : `<circle cx="${t.x}" cy="${t.y}" r="8" fill="transparent"/>`;
+  return `<g data-p="${key}" class="bld-piece" role="img" aria-label="${SHAPES[p.s][0]}">${hit}${partSvg(p, t.x, t.y, p.r, `fill="${p.c}"`, k)}</g>`;
+}
+function bldPoint(e) {
+  const m = document.getElementById('bldSvg').getScreenCTM().inverse();
+  return {x: e.clientX * m.a + m.e, y: e.clientY * m.d + m.f};
+}
+function bldDown(e) {
+  if (bldDrag || bld.over) return;
+  const g = e.target.closest('[data-p]');
+  if (!g) return;
+  e.preventDefault();
+  let key = g.dataset.p, p;
+  const pt = bldPoint(e);
+  if (key[0] === 'n') {
+    if (bld.pieces.length >= 8) { showToast('Sudah 8 bentuk. Cukup, ya!'); return; }
+    p = {...PALETTE[+key.slice(1)], tray: true, home: +key.slice(1), fresh: true};
+    bld.pieces.push(p); key = bld.pieces.length - 1;
+  } else p = bld.pieces[+key];
+  const from = p.tray ? trayPos(p.home) : {x: p.x, y: p.y};
+  bldDrag = {p, id: e.pointerId, key: +key, sx: pt.x, sy: pt.y, dx: from.x - pt.x, dy: from.y - pt.y, moved: false, lift: e.pointerType === 'touch' ? 7 : 0, wasTray: p.tray};
+  document.getElementById('bldSvg').setPointerCapture(e.pointerId);
+}
+function bldMove(e) {
+  const d = bldDrag;
+  if (!d || e.pointerId !== d.id) return;
+  const pt = bldPoint(e);
+  if (!d.moved) {
+    if (Math.hypot(pt.x - d.sx, pt.y - d.sy) < 2.5) return;
+    d.moved = true; d.p.tray = false; bld.hint = -1;
+    if (d.wasTray) d.dx = d.dy = 0;
+    d.p.x = pt.x + d.dx; d.p.y = pt.y + d.dy - d.lift;
+    drawBld();
+    d.el = document.querySelector(`#bldSvg [data-p="${d.key}"]`);
+    d.el.parentNode.appendChild(d.el); // selalu di atas
+    d.x0 = d.p.x; d.y0 = d.p.y;
+  }
+  d.p.x = Math.max(2, Math.min(bld.L.W - 2, pt.x + d.dx));
+  d.p.y = Math.max(2, Math.min(bld.L.H - 2, pt.y + d.dy - d.lift));
+  d.el.setAttribute('transform', `translate(${d.p.x - d.x0} ${d.p.y - d.y0})`);
+}
+const sameShape = (a, b) => a.s === b.s && Math.abs(a.w - b.w) < .1 && Math.abs(a.h - b.h) < .1;
+const sameTurn = (a, b) => ((a.r - b.r) % SHAPES[a.s][2] + 360) % SHAPES[a.s][2] === 0;
+function bldUp(e) {
+  const d = bldDrag;
+  if (!d || e.pointerId !== d.id) return;
+  bldDrag = null;
+  const p = d.p, make = bld.mode === 'make';
+  if (e.type === 'pointercancel') {
+    if (p.fresh) bld.pieces.splice(d.key, 1); else if (d.moved) p.tray = !make;
+    drawBld(); return;
+  }
+  if (!d.moved) { // ketukan
+    if (p.fresh) { bld.pieces.splice(d.key, 1); sayShape(p); return; }
+    if (bld.lv > 0 || make) { p.r = (p.r + (bld.lv === 1 && !make ? 90 : 45)) % 360; playSound('step'); drawBld(); }
+    sayShape(p, bld.lv > 0 || make);
+    return;
+  }
+  p.fresh = false;
+  if (p.x > 100 || p.y > 100) { // kembali ke baki
+    if (make) bld.pieces.splice(d.key, 1); else p.tray = true;
+    drawBld(); return;
+  }
+  if (make) {
+    p.x = Math.max(8, Math.min(92, Math.round(p.x / 2) * 2)); p.y = Math.max(8, Math.min(92, Math.round(p.y / 2) * 2));
+    playSound('step'); drawBld(); return;
+  }
+  const near = bld.slots.filter(s => s.filled === null && sameShape(s, p))
+    .map(s => ({s, q: Math.hypot(s.x - p.x, s.y - p.y)})).filter(o => o.q < (bld.lv === 0 ? 14 : 10)).sort((a, b) => a.q - b.q);
+  const fit = bld.lv === 0 ? near[0] : near.find(o => sameTurn(o.s, p)); // Mudah: arah disesuaikan otomatis
+  if (fit) {
+    fit.s.filled = d.key; p.done = true;
+    playSound('correct'); drawBld();
+    bldNote(`${SHAPES[p.s][0]}: ${SHAPES[p.s][1]}`);
+    if (bld.slots.every(s => s.filled !== null)) winBld(); else speakFact(SHAPES[p.s][0]);
+  } else {
+    if (near.length) bldNote('Hampir! Ketuk bentuknya untuk memutar.');
+    else if (bld.lv === 0) { p.tray = true; bldNote('Belum cocok. Cari tempat yang bentuknya sama.'); }
+    drawBld();
+  }
+}
+function sayShape(p, quiet) {
+  bldNote(`${SHAPES[p.s][0]}: ${SHAPES[p.s][1]}`);
+  if (!quiet) speakFact(SHAPES[p.s][0]);
+}
+function hintBld() {
+  if (bld.over) return;
+  const p = bld.pieces.find(x => !x.done);
+  if (!p) return;
+  const i = bld.slots.findIndex(s => s.filled === null && sameShape(s, p));
+  p.r = bld.slots[i].r; p.tray = true; bld.hint = i;
+  bldNote(`${SHAPES[p.s][0]} ini cocok di tempat yang berkedip.`);
+  drawBld();
+  document.querySelector(`#bldSvg [data-p="${bld.pieces.indexOf(p)}"]`).classList.add('bld-hint');
+}
+function winBld() {
+  bld.over = true; drawBld();
+  const pat = bld.pat, copy = bld.mode === 'copy';
+  document.getElementById('bldBtns').innerHTML = '';
+  bldNote(copy ? 'Hore, sama persis!' : `${pat.name}! ${pat.fact}`);
+  speakFact(copy ? 'Hore, sama persis!' : `${pat.name}. ${pat.fact}`);
+  if (!copy) setStars('bld_' + pat.id, bld.lv + 1);
+  bldTimer = setTimeout(() => {
+    const next = (bld.maker + 1) % bld.n;
+    showGameResult(copy
+      ? {emoji:'', title:`${pion(next)} berhasil meniru!`, msg:`Sekarang giliran ${pion(next)} membuat gambar.`, again:() => { bld.maker = next; startMake(); }, label:'🧱 Buat gambar baru'}
+      : {emoji:'', title:pat.name, msg:pat.fact, stars:bld.lv + 1, again:() => startBld((bld.idx + 1) % PATTERNS.length), label:'Gambar berikutnya ➜', extra:['🧩 Pilih gambar', showBld]});
+    document.getElementById('grEmoji').innerHTML = pictureSvg(pat.parts, pat.deco, 'bld-won');
+  }, 2600);
+}
+function initBld() {
+  const svg = document.getElementById('bldSvg');
+  svg.addEventListener('pointerdown', bldDown);
+  svg.addEventListener('pointermove', bldMove);
+  svg.addEventListener('pointerup', bldUp);
+  svg.addEventListener('pointercancel', bldUp);
+  window.addEventListener('resize', () => {
+    if (!document.getElementById('bldGame').classList.contains('active') || bldDrag) return;
+    if (bld.mode !== 'make') bld.pieces.forEach(p => { if (!p.done) p.tray = true; });
+    drawBld();
+  });
 }
 
 // ── SIAPA AKU? ── [nama, gambar, kelompok, 3 petunjuk dari sulit ke mudah]
@@ -3068,6 +3448,7 @@ function showToast(msg, duration=2200) {
 // ── INIT ──
 window.addEventListener('load', () => {
   loadProgress();
+  initBld();
   updateMuteButtons();
   buildSplashStars();
   updateAllStarBadges();
