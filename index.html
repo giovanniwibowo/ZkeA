@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Dari Z ke A">
 <meta name="format-detection" content="telephone=no">
 <title>Dari Z ke A</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌍%3C/text%3E%3C/svg%3E">
 <style>
 @font-face{font-family:'Nunito';src:url('nunito.woff2') format('woff2');font-weight:200 1000;font-style:normal;font-display:swap;}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
@@ -336,6 +337,11 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 .ut-podium-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;}
 .ut-podium-name{flex:1;font-size:14px;font-weight:700;color:var(--c-text);text-align:left;}
 .ut-podium-stars{font-size:13px;color:var(--c-gold);}
+/* Layar pendek (HP mendatar): kartu tetap bisa digulir sampai tombolnya */
+#result,#utResult{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+#result .result-card,#utResult .ut-result-card{margin:auto;flex-shrink:0;}
+.ut-fact-overlay{overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:flex-start;}
+.ut-fact-card{margin:auto;}
 </style>
 <!-- ══════════════ HTML SCREENS ══════════════ -->
 <body>
@@ -716,7 +722,7 @@ const UT_FACTS = {
   4:{zone:'Hewan',emoji:'🐰',title:'Kelinci Tidak Bisa Muntah!',body:'Sistem pencernaan kelinci sangat unik — mereka tidak bisa muntah sama sekali! Makanya kelinci harus selalu diberi makanan yang sehat karena tidak bisa mengeluarkan makanan buruk dari perutnya.'},
   5:{zone:'Hewan',emoji:'🦁',title:'Singa Betina yang Berburu!',body:'Di alam liar, singa betinalah yang paling sering berburu makanan untuk keluarganya. Singa jantan dengan rambut lebat lebih bertugas menjaga wilayah dari singa lain!'},
   6:{zone:'Hewan',emoji:'🐘',title:'Gajah Tidak Lupa Temannya!',body:'Gajah punya ingatan yang luar biasa! Mereka bisa mengingat gajah lain yang pernah bertemu meski sudah bertahun-tahun berpisah. Gajah juga berkabung ketika salah satu kawanannya mati!'},
-  7:{zone:'Hewan',emoji:'🦒',title:'Jerapah Tidur Hanya 30 Menit!',body:'Jerapah adalah hewan yang paling sedikit tidur di dunia! Mereka hanya tidur sekitar 30 menit per hari, biasanya dalam potongan waktu kecil 5–10 menit karena harus waspada dari predator.'},
+  7:{zone:'Hewan',emoji:'🦒',title:'Jerapah Tidur Sangat Sebentar!',body:'Di alam liar, jerapah tidur sangat sebentar, sering kali hanya beberapa menit setiap kali! Mereka harus tetap waspada karena bisa ada pemangsa di sekitarnya.'},
   8:{zone:'Hewan',emoji:'🦓',title:'Garis Zebra Unik Seperti Sidik Jari!',body:'Tidak ada dua zebra yang garis-garisnya sama persis! Pola hitam-putih zebra sama uniknya dengan sidik jari manusia. Garis ini juga membantu mereka bersembunyi dari lalat yang mengganggu!'},
   9:{zone:'Hewan',emoji:'🐒',title:'Monyet Paham Aritmatika!',body:'Monyet Jepang dan beberapa primata lain bisa memahami konsep angka sederhana. Mereka bisa membedakan mana tumpukan yang lebih banyak dan bahkan bisa belajar menambah angka kecil!'},
   10:{zone:'Hewan',emoji:'🐯',title:'Harimau Sumatera Suka Berenang!',body:'Harimau Sumatera adalah perenang handal! Berbeda dengan kucing lain yang takut air, harimau sering berenang untuk mendinginkan badan atau mengejar mangsa di sungai. Ini salah satu keunikan mereka!'},
@@ -737,7 +743,7 @@ const UT_FACTS = {
   23:{zone:'Warna & Bentuk',emoji:'⭕',title:'Lingkaran Adalah Bentuk Paling Efisien!',body:'Lingkaran adalah satu-satunya bentuk yang punya luas terbesar dengan keliling terkecil! Itulah kenapa banyak benda di alam berbentuk bulat — dari gelembung sabun, tetes air, hingga bulan — semuanya mencari bentuk paling efisien.'},
   24:{zone:'Warna & Bentuk',emoji:'🔺',title:'Segitiga Paling Kuat dari Semua Bentuk!',body:'Segitiga adalah bentuk yang paling kuat secara struktural! Itulah kenapa jembatan, menara Eiffel, dan atap rumah banyak menggunakan segitiga. Kalau didorong dari samping, segitiga tidak berubah bentuknya!'},
   25:{zone:'Warna & Bentuk',emoji:'⭐',title:'⭐ KOTAK BINTANG! Angka 0 Ditemukan di India!',body:'Angka nol (0) adalah salah satu penemuan terbesar dalam sejarah matematika — dan ditemukan oleh matematikawan India sekitar tahun 500 Masehi! Sebelum ada nol, sangat sulit untuk menghitung angka besar atau melakukan kalkulus!'},
-  26:{zone:'Warna & Bentuk',emoji:'🟡',title:'Kuning Warna Paling Cepat Dilihat Mata!',body:'Warna kuning adalah warna yang paling pertama ditangkap oleh mata manusia! Itulah kenapa taksi di banyak kota berwarna kuning — agar mudah terlihat dari jauh. Tanda peringatan juga sering berwarna kuning karena alasan yang sama!'},
+  26:{zone:'Warna & Bentuk',emoji:'🟡',title:'Kuning Warna yang Mudah Terlihat!',body:'Warna kuning cerah mudah terlihat dari jauh! Itulah kenapa banyak rambu peringatan, bus sekolah, dan taksi di berbagai negara memakai warna kuning.'},
   27:{zone:'Warna & Bentuk',emoji:'🎨',title:'Campuran 3 Warna Bisa Jadi Jutaan Warna!',body:'Hanya dengan tiga warna dasar — merah, kuning, dan biru (atau merah, hijau, biru untuk layar digital) — kita bisa mencampur jutaan kombinasi warna berbeda! Layar HP kamu sebenarnya hanya menggunakan tiga warna titik-titik kecil.'},
   28:{zone:'Warna & Bentuk',emoji:'🔢',title:'Angka 1 Sampai 10 Cukup untuk Semua Angka!',body:'Sistem bilangan kita menggunakan hanya 10 digit (0–9) untuk membuat semua angka di dunia! Ini disebut sistem desimal. Ada juga sistem biner komputer yang hanya pakai 2 digit: 0 dan 1, untuk semua perhitungan digital!'},
   29:{zone:'Warna & Bentuk',emoji:'🟦',title:'Persegi Punya 4 Sisi yang Sama Panjang!',body:'Persegi adalah kasus khusus dari persegi panjang di mana semua sisinya sama panjang. Tapi tahukah kamu? Semua persegi adalah persegi panjang, tapi tidak semua persegi panjang adalah persegi!'},
@@ -745,7 +751,7 @@ const UT_FACTS = {
 
   31:{zone:'Profesi',emoji:'👨‍⚕️',title:'Dokter Dulu Juga Tukang Cukur!',body:'Di abad pertengahan Eropa, tukang cukur (barber) juga berfungsi sebagai dokter bedah! Mereka melakukan operasi kecil, cabut gigi, dan bahkan operasi darurat. Itulah kenapa tiang tukang cukur (barber pole) punya warna merah dan putih yang melambangkan darah dan perban!'},
   32:{zone:'Profesi',emoji:'👩‍🏫',title:'Guru Adalah Profesi Paling Berpengaruh!',body:'Setiap profesi di dunia pernah diajarkan oleh guru! Dokter, insinyur, pilot, ilmuwan — semua pernah belajar dari guru. Di Hari Guru Nasional Indonesia (25 November), kita merayakan jasa para pahlawan tanpa tanda jasa ini.'},
-  33:{zone:'Profesi',emoji:'👨‍🚒',title:'🎁 KOTAK HADIAH! Pemadam Kebakaran Dalmation!',body:'Pemadam kebakaran sering ditemani anjing jenis Dalmatian! Zaman dulu, Dalmatian bertugas berlari di depan kereta pemadam untuk membuka jalan. Kini mereka jadi maskot stasiun pemadam kebakaran di berbagai negara!'},
+  33:{zone:'Profesi',emoji:'👨‍🚒',title:'Dalmatian, Sahabat Pemadam Kebakaran!',body:'Pemadam kebakaran sering ditemani anjing jenis Dalmatian! Zaman dulu, Dalmatian bertugas berlari di depan kereta pemadam untuk membuka jalan. Kini mereka jadi maskot stasiun pemadam kebakaran di berbagai negara!'},
   34:{zone:'Profesi',emoji:'👨‍🍳',title:'Chef = Kepala Dapur dalam Bahasa Prancis!',body:'Kata "chef" berasal dari bahasa Prancis "chef de cuisine" yang berarti kepala dapur. Di dapur restoran besar, ada hierarki yang ketat: Executive Chef memimpin semua, diikuti Sous Chef, kemudian chef-chef spesialis untuk setiap bagian memasak.'},
   35:{zone:'Profesi',emoji:'👩‍🔬',title:'Ilmuwan Perempuan yang Mengubah Dunia!',body:'Rosalind Franklin adalah ilmuwan perempuan yang foto Sinar-X-nya menjadi kunci penemuan struktur DNA! Marie Curie adalah perempuan pertama yang memenangkan Nobel — bahkan dua kali, untuk Fisika dan Kimia. Perempuan banyak berperan dalam sains!'},
   36:{zone:'Profesi',emoji:'✈️',title:'Pilot Tidak Boleh Makan Makanan yang Sama!',body:'Di sebagian besar maskapai, pilot dan co-pilot tidak diizinkan memakan makanan yang sama di dalam pesawat! Ini aturan keselamatan — jika satu makanan menyebabkan keracunan, setidaknya satu pilot masih bisa menerbangkan pesawat!'},
@@ -758,7 +764,7 @@ const UT_FACTS = {
   42:{zone:'Alam & Cuaca',emoji:'🌧️',title:'Hujan Bisa Berbau Seperti Tanah!',body:'Bau khas tanah setelah hujan pertama disebut "petrichor" — dari kata Yunani untuk "batu" dan "darah dewa"! Bau ini sebenarnya berasal dari minyak yang dikeluarkan tumbuhan dan bakteri tanah yang bernama actinomycetes saat terkena air.'},
   43:{zone:'Alam & Cuaca',emoji:'⚡',title:'Petir Menyambar 100 Kali per Detik!',body:'Di seluruh dunia, petir menyambar Bumi sekitar 100 kali setiap detik! Dalam sehari, ada sekitar 8 juta sambaran petir. Suhu petir bisa mencapai 30.000°C — 5 kali lebih panas dari permukaan matahari!'},
   44:{zone:'Alam & Cuaca',emoji:'🌋',title:'Gunung Tertinggi Indonesia di Papua!',body:'Puncak Jaya (Carstensz Pyramid) di Papua adalah gunung tertinggi di Indonesia dengan ketinggian 4.884 meter! Yang unik, di puncaknya masih ada gletser es meski berada di daerah tropis dekat khatulistiwa — tapi es ini makin menyusut karena pemanasan global.'},
-  45:{zone:'Alam & Cuaca',emoji:'🌊',title:'Raja Ampat Punya Terumbu Karang Terkaya di Dunia!',body:'Raja Ampat di Papua Barat adalah salah satu kawasan dengan keanekaragaman hayati laut tertinggi di dunia! Terdapat lebih dari 1.500 spesies ikan, 700 jenis moluska, dan 75% spesies karang dunia ditemukan di sini.'},
+  45:{zone:'Alam & Cuaca',emoji:'🌊',title:'Raja Ampat Punya Terumbu Karang Terkaya di Dunia!',body:'Raja Ampat di Papua Barat Daya adalah salah satu kawasan dengan keanekaragaman hayati laut tertinggi di dunia! Terdapat lebih dari 1.500 spesies ikan, 700 jenis moluska, dan 75% spesies karang dunia ditemukan di sini.'},
   46:{zone:'Alam & Cuaca',emoji:'🌿',title:'Hutan Indonesia Paru-paru Dunia!',body:'Hutan hujan tropis Indonesia adalah yang terbesar ketiga di dunia setelah Amazon (Brasil) dan Kongo (Afrika). Hutan ini menghasilkan oksigen dan menyerap karbon dioksida untuk seluruh bumi, itulah kenapa disebut paru-paru dunia!'},
   47:{zone:'Alam & Cuaca',emoji:'☀️',title:'Indonesia Dapat Sinar Matahari Sepanjang Tahun!',body:'Karena terletak di garis khatulistiwa, Indonesia mendapat sinar matahari hampir sama sepanjang tahun — sekitar 12 jam sehari! Ini membuat Indonesia ideal untuk pertanian tropis dan tanaman seperti kelapa sawit, kakao, dan kopi.'},
   48:{zone:'Alam & Cuaca',emoji:'🌊',title:'Gunung Rinjani Punya Danau di Kawahnya!',body:'Gunung Rinjani di Lombok adalah gunung berapi tertinggi kedua di Indonesia (3.726 m), setelah Gunung Kerinci. Di kawahnya ada danau cantik bernama Segara Anak, dan di danau itu muncul gunung kecil bernama Gunung Barujari!'},
@@ -781,7 +787,7 @@ const UT_FACTS = {
   63:{zone:'Bendera & ASEAN',emoji:'🇲🇾',title:'Malaysia Punya Hubungan Erat dengan Indonesia!',body:'Indonesia dan Malaysia berbagi banyak kesamaan — bahasa Melayu dan Indonesia sangat mirip, budaya dan kuliner punya banyak kemiripan, bahkan ada beberapa lagu dan tarian yang sama! Ini karena keduanya berasal dari rumpun bangsa Melayu yang sama.'},
   64:{zone:'Bendera & ASEAN',emoji:'🇹🇭',title:'Thailand Satu-satunya di ASEAN yang Tidak Pernah Dijajah!',body:'Thailand (dulu Siam) adalah satu-satunya negara di Asia Tenggara yang tidak pernah dijajah oleh bangsa Eropa! Para raja Thailand sangat cerdas dalam diplomasi — mereka menjadikan Thailand sebagai "zona penyangga" antara koloni Inggris dan Prancis.'},
   65:{zone:'Bendera & ASEAN',emoji:'🇵🇭',title:'Filipina Punya 7.641 Pulau!',body:'Filipina terdiri dari 7.641 pulau — menjadikannya salah satu negara kepulauan terbanyak di dunia setelah Indonesia! Filipina juga merupakan salah satu negara dengan tingkat keanekaragaman bahasa tertinggi, dengan lebih dari 170 bahasa daerah!'},
-  66:{zone:'Bendera & ASEAN',emoji:'🇻🇳',title:'🎁 KOTAK HADIAH! Vietnam Bentuknya Seperti Huruf S!',body:'Jika dilihat di peta, Vietnam berbentuk seperti huruf S! Negara ini memanjang dari utara ke selatan sejauh 1.650 km tetapi di beberapa titik lebarnya hanya 50 km. Vietnam terkenal dengan Teluk Ha Long yang indah dan Phở — sup mie yang terkenal sedunia.'},
+  66:{zone:'Bendera & ASEAN',emoji:'🇻🇳',title:'Vietnam Bentuknya Seperti Huruf S!',body:'Jika dilihat di peta, Vietnam berbentuk seperti huruf S! Negara ini memanjang dari utara ke selatan sejauh 1.650 km tetapi di beberapa titik lebarnya hanya 50 km. Vietnam terkenal dengan Teluk Ha Long yang indah dan Phở — sup mie yang terkenal sedunia.'},
   67:{zone:'Bendera & ASEAN',emoji:'🇧🇳',title:'Brunei, Negara Kecil di Pulau Kalimantan!',body:'Brunei Darussalam adalah negara kecil di Pulau Kalimantan yang kaya minyak dan gas alam. Pulau Kalimantan istimewa karena dibagi oleh tiga negara: Indonesia, Malaysia, dan Brunei!'},
   68:{zone:'Bendera & ASEAN',emoji:'🇲🇲',title:'Myanmar Punya Ribu-an Kuil!',body:'Myanmar (Burma) terkenal dengan Bagan — kota kuno berisi lebih dari 2.000 candi dan pagoda yang tersebar di dataran luas! Pemandangan ribuan kuil saat matahari terbenam adalah salah satu yang paling indah di Asia Tenggara.'},
   69:{zone:'Bendera & ASEAN',emoji:'🇰🇭',title:'Angkor Wat Kuil Terbesar di Dunia!',body:'Angkor Wat di Kamboja adalah kompleks kuil agama terbesar di dunia, dibangun pada abad ke-12! Luasnya mencapai 162 hektar dan memiliki menara-menara ikonik yang kini jadi simbol Kamboja di bendera mereka.'},
@@ -1496,7 +1502,7 @@ function showUtResult() {
   });
 
   // Simpan ke progres yang sama dengan kuis supaya tidak saling menimpa
-  state.progress.ut_total_stars = (state.progress.ut_total_stars || 0) + utState.players.reduce((t,p) => t + p.stars, 0);
+  state.progress.ut_total_stars = (Number(state.progress.ut_total_stars) || 0) + utState.players.reduce((t,p) => t + p.stars, 0);
   saveProgress();
   updateAllStarBadges();
 
@@ -1571,9 +1577,9 @@ const TODDLER_LEVELS = [
     {q:'Ini bentuk apa?',emoji:'⭕',desc:'Bulat seperti bola!',correct:'Lingkaran',choices:['Segitiga','Lingkaran','Kotak','Bintang']},
     {q:'Ini bentuk apa?',emoji:'🔺',desc:'Seperti atap rumah!',correct:'Segitiga',choices:['Lingkaran','Kotak','Segitiga','Persegi Panjang']},
     {q:'Ini bentuk apa?',emoji:'⬛',desc:'Semua sisinya sama!',correct:'Kotak',choices:['Kotak','Segitiga','Lingkaran','Bintang']},
-    {q:'Ini bentuk apa?',emoji:'⬜',desc:'Panjang dan lebar!',correct:'Persegi Panjang',choices:['Kotak','Persegi Panjang','Segitiga','Oval']},
+    {q:'Kartu ini bentuknya apa?',emoji:'💳',desc:'Dua sisinya panjang, dua sisinya pendek!',correct:'Persegi Panjang',choices:['Kotak','Persegi Panjang','Segitiga','Oval']},
     {q:'Ini bentuk apa?',emoji:'⭐',desc:'Seperti bintang di langit!',correct:'Bintang',choices:['Bintang','Lingkaran','Kotak','Hati']},
-    {q:'Ini bentuk apa?',emoji:'🫀',desc:'Lambang cinta!',correct:'Hati',choices:['Bintang','Lingkaran','Hati','Kotak']},
+    {q:'Ini bentuk apa?',emoji:'❤️',desc:'Lambang cinta!',correct:'Hati',choices:['Bintang','Lingkaran','Hati','Kotak']},
   ]},
   // ── HEWAN ──
   {id:'t_hewan1', cat:'hewan', name:'Hewan Peliharaan', icon:'🐶',
@@ -1591,7 +1597,7 @@ const TODDLER_LEVELS = [
     {q:'Hewan apa ini?',emoji:'🐘',desc:'Hidungnya panjang sekali!',correct:'Gajah',choices:['Badak','Kuda Nil','Gajah','Jerapah']},
     {q:'Hewan apa ini?',emoji:'🦒',desc:'Lehernya sangat panjang!',correct:'Jerapah',choices:['Unta','Jerapah','Kuda','Zebra']},
     {q:'Hewan apa ini?',emoji:'🦓',desc:'Warna hitam putih bergaris!',correct:'Zebra',choices:['Kuda','Zebra','Keledai','Sapi']},
-    {q:'Hewan apa ini?',emoji:'🐒',desc:'Suka berayun di pohon!',correct:'Monyet',choices:['Gorila','Kera','Monyet','Orang Utan']},
+    {q:'Hewan apa ini?',emoji:'🐒',desc:'Suka berayun di pohon!',correct:'Monyet',choices:['Kelinci','Gajah','Monyet','Kucing']},
     {q:'Hewan apa ini?',emoji:'🦏',desc:'Ada cula di hidungnya!',correct:'Badak',choices:['Badak','Gajah','Kuda Nil','Bison']},
   ]},
   {id:'t_hewan3', cat:'hewan', name:'Hewan Indonesia', icon:'🦅',
@@ -1616,11 +1622,11 @@ const TODDLER_LEVELS = [
   {id:'t_buah2', cat:'buah', name:'Buah Tropis Indonesia', icon:'🥭',
    qs:[
     {q:'Buah apa ini?',emoji:'🥭',desc:'Kuning manis, raja buah tropis!',correct:'Mangga',choices:['Pepaya','Jambu','Mangga','Nanas']},
-    {q:'Buah berduri yang baunya kuat...',emoji:'🫐',desc:'Orang bilang raja buah, tapi baunya kuat!',correct:'Durian',choices:['Nangka','Cempedak','Durian','Salak']},
+    {q:'Buah berduri yang baunya kuat...',emoji:'👑',desc:'Orang bilang raja buah, tapi baunya kuat!',correct:'Durian',choices:['Nangka','Cempedak','Durian','Salak']},
     {q:'Buah apa ini?',emoji:'🍍',desc:'Berkulit bersisik kuning, rasanya manis segar!',correct:'Nanas',choices:['Nanas','Kelapa','Pepaya','Rambutan']},
-    {q:'Buah berbulu merah ini namanya...',emoji:'🍒',desc:'Kulitnya berambut merah, dalamnya putih!',correct:'Rambutan',choices:['Leci','Rambutan','Langsat','Manggis']},
+    {q:'Buah kecil berambut merah namanya...',emoji:'🌳',desc:'Kulitnya berambut merah, dalamnya putih!',correct:'Rambutan',choices:['Leci','Rambutan','Langsat','Manggis']},
     {q:'Buah apa ini?',emoji:'🥥',desc:'Air dan dagingnya enak, tumbuh di pantai!',correct:'Kelapa',choices:['Kelapa','Salak','Durian','Nangka']},
-    {q:'Buah oranye dengan banyak biji hitam kecil...',emoji:'🍈',desc:'Daging buahnya lembut dan manis!',correct:'Pepaya',choices:['Pepaya','Mangga','Pisang','Jeruk']},
+    {q:'Buah oranye dengan banyak biji hitam kecil...',emoji:'🧡',desc:'Daging buahnya lembut dan manis!',correct:'Pepaya',choices:['Pepaya','Mangga','Pisang','Jeruk']},
   ]},
   // ── KENDARAAN ──
   {id:'t_kend1', cat:'kendaraan', name:'Kendaraan Darat', icon:'🚗',
@@ -1736,7 +1742,7 @@ const KID_LEVELS = [
    qs:[
     {q:'Lawan kata dari "Besar" adalah...',emoji:'📦',desc:'Kalau besar lawannya...!',correct:'Kecil',choices:['Sedang','Kecil','Tipis','Pendek']},
     {q:'Lawan kata dari "Panas" adalah...',emoji:'🌡️',desc:'Kalau panas lawannya...!',correct:'Dingin',choices:['Hangat','Sejuk','Dingin','Lembap']},
-    {q:'Lawan kata dari "Tinggi" adalah...',emoji:'📏',desc:'Kalau tinggi lawannya...!',correct:'Pendek',choices:['Kecil','Pendek','Rendah','Datar']},
+    {q:'Lawan kata dari "Tinggi" adalah...',emoji:'📏',desc:'Kalau tinggi lawannya...!',correct:'Pendek',choices:['Panas','Pendek','Terang','Manis']},
     {q:'Lawan kata dari "Siang" adalah...',emoji:'🌓',desc:'Kalau siang lawannya...!',correct:'Malam',choices:['Sore','Pagi','Malam','Subuh']},
     {q:'Lawan kata dari "Cepat" adalah...',emoji:'⏱️',desc:'Kalau cepat lawannya...!',correct:'Lambat',choices:['Lambat','Kuat','Tinggi','Terang']},
     {q:'Lawan kata dari "Gelap" adalah...',emoji:'💡',desc:'Kalau gelap lawannya...!',correct:'Terang',choices:['Cerah','Terang','Bersinar','Siang']},
@@ -1795,7 +1801,7 @@ const BIGKID_LEVELS = [
     hard:[
       {q:'Bendera negara mana ini?',flag:'🇨🇭',desc:'Merah, salib putih — tapi bentuk KOTAK',correct:'Swiss',choices:['Austria','Swiss','Liechtenstein','Denmark']},
       {q:'Bendera negara mana ini?',flag:'🇲🇨',desc:'Merah putih, mirip Indonesia tapi lebih kecil',correct:'Monako',choices:['Polandia','Monako','Singapura','Kanada']},
-      {q:'Negara Eropa yang tidak punya laut (landlocked)...',emoji:'🗺️',desc:'Dikelilingi negara lain sepenuhnya',correct:'Semua benar',choices:['Swiss','Austria','Hungaria','Semua benar']},
+      {q:'Negara Eropa yang tidak punya laut...',emoji:'🗺️',desc:'Dikelilingi negara lain sepenuhnya',correct:'Swiss',choices:['Swiss','Italia','Spanyol','Yunani']},
       {q:'Ibu kota Portugal adalah...',emoji:'🇵🇹',desc:'Kota pelabuhan di tepi Samudra Atlantik',correct:'Lisbon',choices:['Porto','Madrid','Lisbon','Seville']},
       {q:'Negara terkecil di Eropa sekaligus dunia...',emoji:'🏛️',desc:'Ada di dalam kota Roma, Italia',correct:'Vatikan',choices:['Monako','San Marino','Vatikan','Liechtenstein']},
       {q:'Uni Eropa memiliki berapa negara anggota?',emoji:'🇪🇺',desc:'Per 2024, setelah Brexit',correct:'27',choices:['25','26','27','28']},
@@ -1825,7 +1831,7 @@ const BIGKID_LEVELS = [
       {q:'Bahasa resmi Brasil adalah...',emoji:'🇧🇷',desc:'Bukan Spanyol, tapi bahasa Eropa lainnya!',correct:'Portugis',choices:['Spanyol','Inggris','Portugis','Brasil']},
       {q:'Bendera negara mana ini?',flag:'🇨🇱',desc:'Merah putih biru, ada bintang',correct:'Cile',choices:['Kuba','Cile','Bolivia','Venezuela']},
       {q:'Sungai Nil mengalir melalui negara...',emoji:'🌊',desc:'Sungai terpanjang di dunia!',correct:'Mesir',choices:['Mesir','Brasil','India','Jepang']},
-      {q:'Ibu kota Argentina adalah...',emoji:'🇦🇷',desc:'Kota terbesar di Amerika Selatan Selatan',correct:'Buenos Aires',choices:['Santiago','Lima','Montevideo','Buenos Aires']},
+      {q:'Ibu kota Argentina adalah...',emoji:'🇦🇷',desc:'Kota pelabuhan di tepi Sungai Rio de la Plata',correct:'Buenos Aires',choices:['Santiago','Lima','Montevideo','Buenos Aires']},
     ]
   }},
   // ── KOTA & DESTINASI ──
@@ -1836,7 +1842,7 @@ const BIGKID_LEVELS = [
       {q:'Big Ben adalah menara jam di kota...',emoji:'🕰️',desc:'Ibu kota Inggris!',correct:'London',choices:['Paris','Berlin','London','Amsterdam']},
       {q:'Colosseum adalah arena bersejarah di kota...',emoji:'🏛️',desc:'Ibu kota Italia!',correct:'Roma',choices:['Athena','Roma','Madrid','Lisboa']},
       {q:'Patung Liberty ada di kota...',emoji:'🗽',desc:'The Big Apple!',correct:'New York',choices:['Washington D.C.','Los Angeles','Chicago','New York']},
-      {q:'Tembok Besar ada di negara...',emoji:'🧱',desc:'Negara dengan penduduk terbanyak!',correct:'Tiongkok',choices:['Jepang','Korea Selatan','Tiongkok','Mongolia']},
+      {q:'Tembok Besar ada di negara...',emoji:'🧱',desc:'Salah satu negara terluas di dunia!',correct:'Tiongkok',choices:['Jepang','Korea Selatan','Tiongkok','Mongolia']},
       {q:'Taj Mahal ada di negara...',emoji:'🕌',desc:'Monumen cinta yang indah!',correct:'India',choices:['Pakistan','Bangladesh','India','Nepal']},
     ],
     medium:[
@@ -1959,7 +1965,7 @@ const BIGKID_LEVELS = [
     ],
     hard:[
       {q:'Kelapa parut yang disangrai untuk bumbu rendang disebut...',emoji:'🌶️',desc:'Membuat rendang gurih dan berwarna gelap!',correct:'Kelapa gongseng',choices:['Kelapa gongseng','Kunyit','Ketumbar','Serai']},
-      {q:'Makanan khas Lombok yang sangat pedas...',emoji:'🌶️',desc:'Sangat populer di seluruh Indonesia!',correct:'Ayam Taliwang',choices:['Ayam Betutu','Sate Rembiga','Ayam Taliwang','Plecing Kangkung']},
+      {q:'Makanan khas Lombok yang sangat pedas...',emoji:'🌶️',desc:'Sangat populer di seluruh Indonesia!',correct:'Ayam Taliwang',choices:['Ayam Betutu','Sate Rembiga','Ayam Taliwang','Rawon']},
       {q:'Bir Pletok adalah minuman tradisional khas suku...',emoji:'🍵',desc:'Minuman rempah yang menyehatkan, tidak mengandung alkohol!',correct:'Betawi',choices:['Sunda','Betawi','Jawa','Madura']},
       {q:'Makanan khas Papua yang dibuat dalam lubang tanah namanya...',emoji:'🥩',desc:'Cara memasak tradisional dengan batu panas!',correct:'Bakar Batu',choices:['Panggang Batu','Bakar Batu','Rebus Batu','Kukus Tanah']},
       {q:'Kopi Gayo berasal dari daerah...',emoji:'☕',desc:'Kopi arabika premium dari dataran tinggi Aceh!',correct:'Aceh Tengah',choices:['Toraja','Flores','Aceh Tengah','Mandailing']},
@@ -1998,7 +2004,7 @@ const BIGKID_LEVELS = [
   {id:'b_sains1', cat:'sains', name:'Ilmu Pengetahuan Alam', icon:'🔬',
    qs:{
     easy:[
-      {q:'Planet yang paling dekat dengan matahari adalah...',emoji:'☀️',desc:'Planet terkecil dan terpanas!',correct:'Merkurius',choices:['Venus','Bumi','Merkurius','Mars']},
+      {q:'Planet yang paling dekat dengan matahari adalah...',emoji:'☀️',desc:'Planet terkecil di Tata Surya!',correct:'Merkurius',choices:['Venus','Bumi','Merkurius','Mars']},
       {q:'Berapa planet yang ada di Tata Surya kita?',emoji:'🪐',desc:'Pluto sudah bukan planet resmi!',correct:'8',choices:['7','8','9','10']},
       {q:'Air yang dipanaskan akan berubah menjadi...',emoji:'💧',desc:'Berubah wujud!',correct:'Uap',choices:['Es','Gas beracun','Uap','Cairan lebih panas']},
       {q:'Fotosintesis adalah proses yang dilakukan oleh...',emoji:'🌿',desc:'Menggunakan sinar matahari untuk membuat makanan!',correct:'Tumbuhan',choices:['Hewan','Manusia','Tumbuhan','Jamur']},
@@ -2036,16 +2042,16 @@ const BIGKID_LEVELS = [
     medium:[
       {q:'Provinsi Kalimantan Utara berbatasan langsung dengan negara...',emoji:'🌳',desc:'Tetangga di utara Borneo!',correct:'Malaysia',choices:['Brunei Darussalam','Malaysia','Filipina','Vietnam']},
       {q:'Provinsi Sulawesi Selatan terkenal dengan suku...',emoji:'⛵',desc:'Pelaut ulung yang terkenal di seluruh dunia!',correct:'Bugis',choices:['Bugis','Minahasa','Betawi','Dayak']},
-      {q:'Provinsi penghasil kopi robusta terbesar di Indonesia...',emoji:'☕',desc:'Di daratan Sumatera bagian selatan!',correct:'Lampung',choices:['Aceh','Toraja','Lampung','Flores']},
+      {q:'Provinsi di ujung selatan Sumatera yang terkenal dengan kopi robusta...',emoji:'☕',desc:'Di daratan Sumatera bagian selatan!',correct:'Lampung',choices:['Aceh','Toraja','Lampung','Flores']},
       {q:'Provinsi yang memiliki Taman Nasional Komodo adalah...',emoji:'🦎',desc:'Di kepulauan Nusa Tenggara!',correct:'Nusa Tenggara Timur',choices:['Nusa Tenggara Barat','Bali','Maluku','Nusa Tenggara Timur']},
-      {q:'Provinsi Papua terbagi menjadi berapa provinsi setelah pemekaran 2022?',emoji:'🗺️',desc:'Papua dimekarkan menjadi beberapa provinsi baru!',correct:'6',choices:['3','4','5','6']},
+      {q:'Wilayah Indonesia di Pulau Papua terbagi menjadi berapa provinsi?',emoji:'🗺️',desc:'Jumlahnya bertambah sejak pemekaran tahun 2022!',correct:'6',choices:['3','4','5','6']},
       {q:'Provinsi Kepulauan Riau berbatasan langsung dengan negara...',emoji:'🌊',desc:'Di sebelah selatan Singapura!',correct:'Singapura dan Malaysia',choices:['Singapura dan Malaysia','Vietnam','Brunei Darussalam','Thailand']},
     ],
     hard:[
       {q:'Ibu kota provinsi Sulawesi Barat adalah...',emoji:'🌊',desc:'Provinsi muda yang berdiri tahun 2004!',correct:'Mamuju',choices:['Majene','Polewali','Pasangkayu','Mamuju']},
       {q:'Provinsi Kalimantan Selatan terkenal penghasil...',emoji:'💎',desc:'Sumber daya alam yang sangat berharga!',correct:'Batu Bara',choices:['Minyak Bumi','Batu Bara','Gas Alam','Nikel']},
       {q:'Provinsi yang terletak di Kepulauan Maluku dan baru dimekarkan...',emoji:'🏝️',desc:'Pemekaran provinsi terbaru di kepulauan timur!',correct:'Maluku Utara',choices:['Maluku Tenggara','Maluku Barat Daya','Maluku Utara','Kepulauan Aru']},
-      {q:'Ibu kota provinsi Sulawesi Barat adalah...',emoji:'🌊',desc:'Kota di tepi Selat Makassar!',correct:'Mamuju',choices:['Majene','Pasangkayu','Mamuju','Polewali']},
+      {q:'Ibu kota provinsi Papua Selatan adalah...',emoji:'🌅',desc:'Kota di ujung timur Indonesia!',correct:'Merauke',choices:['Sorong','Nabire','Merauke','Ambon']},
       {q:'Bahasa daerah dengan penutur terbanyak di Indonesia adalah...',emoji:'🗣️',desc:'Bahasa ibu jutaan orang Indonesia!',correct:'Jawa',choices:['Sunda','Batak','Minang','Jawa']},
       {q:'Satu-satunya provinsi di Indonesia yang tidak memiliki laut adalah...',emoji:'🗺️',desc:'Dikelilingi provinsi lain!',correct:'Papua Pegunungan',choices:['Papua Pegunungan','Jawa Tengah','Sumatera Selatan','Kalimantan Tengah']},
     ]
@@ -2148,7 +2154,7 @@ function totalStarsForAge(age) {
   return levels.reduce((s, lv) => s + getStars(lv.id), 0);
 }
 function totalStarsAll() {
-  return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid') + (state.progress.ut_total_stars || 0);
+  return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid') + (Number(state.progress.ut_total_stars) || 0);
 }
 function updateAllStarBadges() {
   const el = (id) => document.getElementById(id);
@@ -2747,7 +2753,7 @@ window.addEventListener('load', () => {
 
 // Prevent iOS safari bounce
 document.addEventListener('touchmove', (e) => {
-  if (!e.target.closest('.scroll-body,.play-body,.ut-setup-body,.ut-game-body,.ut-fact-overlay')) e.preventDefault();
+  if (!e.target.closest('.scroll-body,.play-body,.ut-setup-body,.ut-game-body,.ut-fact-overlay,#result,#utResult')) e.preventDefault();
 }, {passive: false});
 </script>
 </body></html>
