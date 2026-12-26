@@ -470,7 +470,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 .seg-i{display:block;font-style:normal;font-size:24px;line-height:1.15;white-space:nowrap;}
 .ut-player-count .ut-pc-btn{padding:9px 4px;min-width:0;}
 .ut-pc-btn b{font-weight:600;}
-#pc1 .seg-i,#pc2 .seg-i,#pc3 .seg-i,#pc4 .seg-i,#memPlayers .seg-i,#whoPlayers .seg-i,#bldPlayers .seg-i,#rktPlayers .seg-i,#solPlayers .seg-i{font-size:clamp(13px,4vw,20px);letter-spacing:-2px;min-height:24px;}
+#pc1 .seg-i,#pc2 .seg-i,#pc3 .seg-i,#pc4 .seg-i,#memPlayers .seg-i,#whoPlayers .seg-i,#bldPlayers .seg-i,#rktPlayers .seg-i,#solPlayers .seg-i,#flyPlayers .seg-i{font-size:clamp(13px,4vw,20px);letter-spacing:-2px;min-height:24px;}
 .rule{display:flex;align-items:center;gap:12px;}.rule p{flex:1;}
 .ear-btn{width:56px;height:56px;border-radius:50%;border:none;background:#dcebff;font-size:26px;flex-shrink:0;cursor:pointer;}
 /* tablet dan layar lebar */
@@ -667,6 +667,49 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 @media(prefers-reduced-motion:reduce){.sky *,.t-rkt .rk-fly,.t-rkt .rk-flame,.rk-ast,.rk-planet,.rk-fuel,.win-orbit,.win-planet,.win-stars i,.sol-sun,.sol-spin,.sol-far,.rk-ctl.nudge,.rk-body.spin{animation:none!important;}.c1{transform:translateX(12vw);}.c2{transform:translateX(68vw);}.c3{transform:translateX(-20px);}.balloon{transform:translateX(78vw);}.birds{transform:translateX(40vw);}.rk-ctl.nudge{box-shadow:0 0 0 7px rgba(255,225,77,.95);}}
 @media(max-height:600px) and (orientation:portrait) and (max-width:699px){.tile-art svg{height:46px;}.t-rkt .tile-art svg{height:58px;}}
 @media(max-height:480px) and (orientation:landscape){#solSetup .box{padding:8px 14px;}#solSetup .ut-start-btn{padding:10px;min-height:52px;}}
+
+/* ══════════════ v12: PILIH CARA MAIN & TERBANG BEBAS ══════════════ */
+.hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.hub-card{border:none;border-radius:26px;overflow:hidden;padding:0;cursor:pointer;background:#fff;color:var(--c-text);box-shadow:0 6px 0 #b9c4ec;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;position:relative;display:flex;flex-direction:column;}
+.hub-card:active{transform:translateY(4px);box-shadow:0 2px 0 #b9c4ec;}
+.hub-card svg{display:block;width:100%;height:clamp(120px,24vh,230px);background:#7a5fe0;}
+.hub-card.fly svg{background:#2f86e0;}
+.hub-card b{font-size:21px;font-weight:600;line-height:1.1;padding:10px 6px 2px;}
+.hub-card small{font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;color:var(--c-muted);padding:0 8px 12px;line-height:1.25;}
+.fly-best{text-align:center;color:#fff;font-size:26px;line-height:1;letter-spacing:4px;}
+#flyStage{position:relative;flex:1;min-height:0;overflow:hidden;}
+#flyCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;}
+#flyHud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:17px;color:#fff;}
+#flyHud span{background:rgba(20,14,80,.6);border-radius:16px;padding:3px 10px;white-space:nowrap;}
+#flyHud i{font-style:normal;opacity:.25;}
+#flyClueBox{position:absolute;left:50%;transform:translateX(-50%);top:44px;width:max-content;max-width:min(94%,620px);background:#fff;color:var(--c-text);border-radius:16px;padding:7px 14px;font-size:16px;font-weight:800;line-height:1.25;text-align:center;pointer-events:none;box-shadow:0 3px 0 rgba(20,14,80,.35);}
+#flyClueBox:empty{display:none;}
+#flyPad[hidden],#flyPaused[hidden]{display:none;}
+#flyPad{position:absolute;left:14px;right:14px;bottom:max(14px,var(--safe-bottom));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;}
+#flyPad>div{display:flex;gap:10px;}
+#flyPad>div.v{flex-direction:column;}
+#flyPad button{pointer-events:auto;width:68px;height:68px;border:3px solid #fff;border-radius:22px;background:rgba(255,255,255,.82);color:#1d63c4;padding:13px;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none;}
+#flyPad button svg{display:block;width:100%;height:100%;pointer-events:none;}
+#flyPad button.on,#flyPad button:active{background:#ffe14d;}
+#flyPaused{position:absolute;inset:0;background:rgba(40,28,120,.72);display:flex;align-items:center;justify-content:center;padding:16px;}
+.fly-card{background:#fff;color:var(--c-text);border-radius:28px;padding:20px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:10px;}
+.fly-card h2{font-size:27px;line-height:1.1;}
+.fly-card p{font-size:17px;font-weight:700;line-height:1.35;}
+.fly-card .rk-ctl{min-height:60px;}
+#flyPauseBtn{width:44px;height:44px;border-radius:50%;border:2px solid var(--c-border);background:#fff;font-size:17px;cursor:pointer;flex-shrink:0;color:var(--c-text);}
+#flyPauseBtn:disabled{opacity:.4;}
+#flyGame .mute-btn{width:44px;height:44px;}
+@media(max-height:480px) and (orientation:landscape){
+  #rktHub .page-inner,#flySetup .page-inner{gap:8px;padding-top:8px;padding-bottom:8px;}
+  .hub-card svg{height:112px;}.hub-card b{padding-top:6px;font-size:19px;}.hub-card small{padding-bottom:7px;}
+  #rktHub .rk-row{grid-template-columns:1.8fr 1fr;}#rktHub #hubBook{grid-column:auto!important;}#rktHub .rk-link{min-height:54px;font-size:17px;flex-direction:row;gap:8px;}
+  #flySetup .seg-i{display:none;}#flySetup .ut-pc-btn{min-height:44px;padding:4px;}#flySetup .ut-start-btn{padding:10px;min-height:52px;}
+  .fly-best{display:none;}
+  #flyHud{right:auto;flex-direction:row;top:6px;font-size:15px;}
+  #flyClueBox{top:6px;left:auto;right:10px;transform:none;max-width:52%;font-size:15px;padding:5px 12px;}
+  #flyPad button{width:60px;height:60px;}
+  .fly-card{padding:14px;max-width:460px;gap:7px;}
+}
 </style>
 <!-- ══════════════ HTML SCREENS ══════════════ -->
 <body>
@@ -699,7 +742,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <span class="bubble"><b>Halo! Aku Tara.</b><span id="helloText">Mau main apa?</span><i class="ear" aria-hidden="true">🔊</i></span>
       </button>
       <nav class="tiles" aria-label="Pilih permainan">
-        <button class="tile t-rkt" data-say="Misi Roket" onclick="openTile(this, showRkt)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 190 84"><g fill="#fff"><circle cx="16" cy="18" r="2"/><circle cx="62" cy="10" r="1.500"/><circle cx="96" cy="70" r="2"/><circle cx="176" cy="74" r="1.800"/><circle cx="34" cy="66" r="1.500"/></g><circle cx="152" cy="40" r="24" fill="#efd08c"/><path d="M130 32H175M129 46H175" stroke="#d1a24e" stroke-width="4"/><ellipse cx="152" cy="40" rx="37" ry="9" fill="none" stroke="#ffe6b0" stroke-width="5" transform="rotate(-14 152 40)" stroke-dasharray="88 40" stroke-dashoffset="-4"/><path d="M20 62Q46 76 62 54" stroke="#fff" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round" fill="none"/><g class="rk-fly"><g class="fly" transform="translate(84 42) rotate(72) scale(.72)"><g class="rk-flame"><path d="M-13 30Q0 70 13 30Z" fill="#ff7a1a"/><path d="M-7 30Q0 54 7 30Z" fill="#ffe14d"/></g><path d="M-17 8L-32 32-15 27ZM17 8L32 32 15 27Z" fill="#e8364f"/><path d="M0-44Q21-20 17 28H-17Q-21-20 0-44Z" fill="#fff"/><path d="M0-44Q12-31 15-16H-15Q-12-31 0-44Z" fill="#e8364f"/><circle cy="-1" r="10.500" fill="#1d63c4"/><circle cy="-1" r="7" fill="#aee3ff"/><circle cx="-2.500" cy="-3.500" r="2.200" fill="#fff"/><rect x="-11" y="25" width="22" height="6" rx="2" fill="#7b8aa8"/></g></g></svg></span><span class="tile-label">Misi Roket</span><span class="tile-new">BARU</span></button>
+        <button class="tile t-rkt" data-say="Misi Roket" onclick="openTile(this, showRktHub)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 190 84"><g fill="#fff"><circle cx="16" cy="18" r="2"/><circle cx="62" cy="10" r="1.500"/><circle cx="96" cy="70" r="2"/><circle cx="176" cy="74" r="1.800"/><circle cx="34" cy="66" r="1.500"/></g><circle cx="152" cy="40" r="24" fill="#efd08c"/><path d="M130 32H175M129 46H175" stroke="#d1a24e" stroke-width="4"/><ellipse cx="152" cy="40" rx="37" ry="9" fill="none" stroke="#ffe6b0" stroke-width="5" transform="rotate(-14 152 40)" stroke-dasharray="88 40" stroke-dashoffset="-4"/><path d="M20 62Q46 76 62 54" stroke="#fff" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round" fill="none"/><g class="rk-fly"><g class="fly" transform="translate(84 42) rotate(72) scale(.72)"><g class="rk-flame"><path d="M-13 30Q0 70 13 30Z" fill="#ff7a1a"/><path d="M-7 30Q0 54 7 30Z" fill="#ffe14d"/></g><path d="M-17 8L-32 32-15 27ZM17 8L32 32 15 27Z" fill="#e8364f"/><path d="M0-44Q21-20 17 28H-17Q-21-20 0-44Z" fill="#fff"/><path d="M0-44Q12-31 15-16H-15Q-12-31 0-44Z" fill="#e8364f"/><circle cy="-1" r="10.500" fill="#1d63c4"/><circle cy="-1" r="7" fill="#aee3ff"/><circle cx="-2.500" cy="-3.500" r="2.200" fill="#fff"/><rect x="-11" y="25" width="22" height="6" rx="2" fill="#7b8aa8"/></g></g></svg></span><span class="tile-label">Misi Roket</span><span class="tile-new">BARU</span></button>
         <button class="tile t-ut" data-say="Ular Tangga" onclick="openTile(this, showUtSetup)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><g stroke="#8a4b12" stroke-width="5" stroke-linecap="round"><path d="M20 76L38 10M40 80L58 14"/><path d="M24 62l20 5M29 45l20 5M33 29l20 5" stroke-width="4"/></g><path d="M108 74C84 86 72 66 88 56s18-24 0-26-20-10-10-18" fill="none" stroke="#2e9e4f" stroke-width="12" stroke-linecap="round"/><path d="M108 74C84 86 72 66 88 56s18-24 0-26-20-10-10-18" fill="none" stroke="#8fe08a" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/><circle cx="79" cy="13" r="10" fill="#2e9e4f"/><circle cx="75" cy="10" r="3" fill="#fff"/><circle cx="83" cy="10" r="3" fill="#fff"/><circle cx="75" cy="10.500" r="1.500"/><circle cx="83" cy="10.500" r="1.500"/><path d="M79 22v7" stroke="#e53950" stroke-width="2.500"/></svg></span><span class="tile-label">Ular Tangga</span></button>
         <button class="tile t-bld" data-say="Tukang Bangun" onclick="openTile(this, showBld)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><path d="M60 4L98 36H22Z" fill="#ef4b5f"/><rect x="30" y="38" width="42" height="42" fill="#ffd23f"/><rect x="74" y="38" width="18" height="42" fill="#2f80ed"/><path d="M44 80V64a8 8 0 0 1 16 0v16Z" fill="#8a4b12"/><circle cx="83" cy="52" r="5" fill="#fff"/><circle cx="106" cy="68" r="12" fill="#ff8c2b"/><path d="M4 80l12-24 12 24Z" fill="#27ae60"/></svg></span><span class="tile-label">Tukang Bangun</span></button>
         <button class="tile t-mem" data-say="Memori" onclick="openTile(this, showMemSetup)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><g transform="rotate(-10 38 44)"><rect x="12" y="10" width="46" height="64" rx="9" fill="#fff" stroke="#0f8f83" stroke-width="4"/><path d="M35 24l5.500 11.500 12.500 1.500-9.200 8.600 2.400 12.400L35 52l-11.200 6 2.400-12.400L17 37l12.500-1.500Z" fill="#ffb400"/></g><g transform="rotate(10 84 44)"><rect x="62" y="10" width="46" height="64" rx="9" fill="#fff" stroke="#0f8f83" stroke-width="4"/><path d="M85 24l5.500 11.500 12.500 1.500-9.200 8.600 2.400 12.400L85 52l-11.200 6 2.400-12.400L67 37l12.500-1.500Z" fill="#ffb400"/></g></svg></span><span class="tile-label">Memori</span></button>
@@ -772,19 +815,62 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 </div>
 
 <!-- ── MISI ROKET ── -->
-<div id="rktMenu" class="screen space">
+<div id="rktHub" class="screen space">
   <div class="hdr">
     <button class="back-btn" aria-label="Kembali" onclick="showHome()">←</button>
     <div class="hdr-title">🚀 Misi Roket</div>
     <button class="mute-btn" onclick="toggleMute()"></button>
   </div>
   <div class="scroll-body"><div class="page-inner">
+    <div class="hub-grid">
+      <button class="hub-card fly" data-say="Terbang Bebas" onclick="openTile(this, showFly)"><svg viewBox="0 0 160 130" aria-hidden="true"><g fill="#fff"><circle cx="18" cy="20" r="2"/><circle cx="140" cy="30" r="2.500"/><circle cx="96" cy="12" r="1.600"/><circle cx="30" cy="96" r="1.800"/><circle cx="148" cy="112" r="2"/></g><path d="M40 128Q30 92 66 82" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round" fill="none"/><g transform="translate(34 40) scale(0.55)"><path d="M-30-8Q-26-32-4-32 22-34 30-12 38 10 20 26-4 38-24 24-38 12-30-8Z" fill="#a78bca" stroke="#6b4f94" stroke-width="4"/><circle cx="-8" cy="-6" r="7" fill="#7d62a8"/><circle cx="12" cy="9" r="8" fill="#7d62a8"/></g><g transform="translate(134 84) scale(0.7)"><path d="M-30-8Q-26-32-4-32 22-34 30-12 38 10 20 26-4 38-24 24-38 12-30-8Z" fill="#a78bca" stroke="#6b4f94" stroke-width="4"/><circle cx="-8" cy="-6" r="7" fill="#7d62a8"/><circle cx="12" cy="9" r="8" fill="#7d62a8"/></g><g transform="translate(122 30) scale(.5)"><g class="rk-fuel"><circle r="34" fill="#ffe14d" opacity=".3"/><path d="M0-27L8-9 27-7 12.500 6 17 25 0 15-17 25-12.500 6-27-7-8-9Z" fill="#ffd21f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g></g><g transform="translate(82 66) rotate(28) scale(.86)"><g class="fly"><g class="rk-flame"><path d="M-13 30Q0 70 13 30Z" fill="#ff7a1a"/><path d="M-7 30Q0 54 7 30Z" fill="#ffe14d"/></g><path d="M-17 8L-32 32-15 27ZM17 8L32 32 15 27Z" fill="#e8364f"/><path d="M0-44Q21-20 17 28H-17Q-21-20 0-44Z" fill="#fff"/><path d="M0-44Q12-31 15-16H-15Q-12-31 0-44Z" fill="#e8364f"/><circle cy="-1" r="10.500" fill="#1d63c4"/><circle cy="-1" r="7" fill="#aee3ff"/><circle cx="-2.500" cy="-3.500" r="2.200" fill="#fff"/><rect x="-11" y="25" width="22" height="6" rx="2" fill="#7b8aa8"/></g></g></svg><b>Terbang Bebas</b><small>Kemudikan roketnya sendiri</small><span class="tile-new">BARU</span></button>
+      <button class="hub-card" data-say="Susun Panah" onclick="openTile(this, showRkt)"><svg viewBox="0 0 160 130" aria-hidden="true"><g fill="#fff"><circle cx="18" cy="20" r="2"/><circle cx="140" cy="30" r="2.500"/><circle cx="96" cy="12" r="1.600"/><circle cx="30" cy="96" r="1.800"/><circle cx="148" cy="112" r="2"/></g><g transform="translate(30 104) rotate(0)"><rect x="-17" y="-17" width="34" height="34" rx="9" fill="#fff"/><path d="M0-12L11 1H5V11H-5V1H-11Z" fill="#1d63c4"/></g><g transform="translate(72 104) rotate(0)"><rect x="-17" y="-17" width="34" height="34" rx="9" fill="#fff"/><path d="M0-12L11 1H5V11H-5V1H-11Z" fill="#1d63c4"/></g><g transform="translate(114 104) rotate(90)"><rect x="-17" y="-17" width="34" height="34" rx="9" fill="#fff"/><path d="M0-12L11 1H5V11H-5V1H-11Z" fill="#1d63c4"/></g><path d="M36 74V38H104" stroke="#fff" stroke-width="4" stroke-dasharray="1 9" stroke-linecap="round" fill="none"/><g transform="translate(118 38) rotate(90) scale(.5)"><g class="rk-flame"><path d="M-13 30Q0 70 13 30Z" fill="#ff7a1a"/><path d="M-7 30Q0 54 7 30Z" fill="#ffe14d"/></g><path d="M-17 8L-32 32-15 27ZM17 8L32 32 15 27Z" fill="#e8364f"/><path d="M0-44Q21-20 17 28H-17Q-21-20 0-44Z" fill="#fff"/><path d="M0-44Q12-31 15-16H-15Q-12-31 0-44Z" fill="#e8364f"/><circle cy="-1" r="10.500" fill="#1d63c4"/><circle cy="-1" r="7" fill="#aee3ff"/><circle cx="-2.500" cy="-3.500" r="2.200" fill="#fff"/><rect x="-11" y="25" width="22" height="6" rx="2" fill="#7b8aa8"/></g></svg><b>Susun Panah</b><small>Rencanakan jalannya dulu</small></button>
+    </div>
+    <div class="rk-row">
+      <button class="rk-link gold" data-say="Susun Tata Surya" onclick="openTile(this, showSol)"><i>☀️</i>Bonus: Susun Tata Surya</button>
+      <button class="rk-link" style="grid-column:1/-1" id="hubBook" data-say="Buku Planet" onclick="openTile(this, showPlanetBook)"><i>📖</i>Buku Planet</button>
+    </div>
+  </div></div>
+</div>
+<div id="flySetup" class="screen space">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showRktHub()">←</button>
+    <div class="hdr-title">🚀 Terbang Bebas</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="scroll-body"><div class="page-inner">
+    <div class="ut-player-count" id="flyLevels"></div>
+    <div class="ut-player-count" id="flyPlayers"></div>
+    <div class="ut-player-count" id="flyCtls"></div>
+    <div class="fly-best" id="flyBest" aria-label="Bintang terbaik"></div>
+    <button class="ut-start-btn" onclick="beginFly()">🚀 Ayo Terbang!</button>
+  </div></div>
+</div>
+<div id="flyGame" class="screen space">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showFly()">←</button>
+    <div class="hdr-title">🚀 Terbang Bebas</div>
+    <button id="flyPauseBtn" aria-label="Jeda" onclick="flyPause(true)">⏸</button><button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div id="flyStage">
+    <canvas id="flyCanvas"></canvas>
+    <div id="flyHud"></div>
+    <div id="flyClueBox" aria-live="polite"></div>
+    <div id="flyPad" hidden><div><button data-d="L" aria-label="Kiri"><svg viewBox="0 0 40 40" aria-hidden="true" style="transform:rotate(270deg)"><path d="M20 4L36 21H26V36H14V21H4Z" fill="currentColor"/></svg></button><button data-d="R" aria-label="Kanan"><svg viewBox="0 0 40 40" aria-hidden="true" style="transform:rotate(90deg)"><path d="M20 4L36 21H26V36H14V21H4Z" fill="currentColor"/></svg></button></div><div class="v"><button data-d="U" aria-label="Atas"><svg viewBox="0 0 40 40" aria-hidden="true" style="transform:rotate(0deg)"><path d="M20 4L36 21H26V36H14V21H4Z" fill="currentColor"/></svg></button><button data-d="D" aria-label="Bawah"><svg viewBox="0 0 40 40" aria-hidden="true" style="transform:rotate(180deg)"><path d="M20 4L36 21H26V36H14V21H4Z" fill="currentColor"/></svg></button></div></div>
+    <div id="flyPaused" hidden><div class="fly-card"><h2 id="flyOvTitle"></h2><p id="flyOvText"></p><button class="rk-ctl go" id="flyOvGo"></button><button class="rk-ctl" onclick="showFly()">Keluar</button></div></div>
+  </div>
+</div>
+<div id="rktMenu" class="screen space">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showRktHub()">←</button>
+    <div class="hdr-title">🚀 Susun Panah</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="scroll-body"><div class="page-inner">
     <div class="ut-player-count" id="rktLevels"></div>
     <div class="pl-grid" id="rktGrid"></div>
     <div class="rk-row">
-      <button class="rk-link gold" data-say="Susun Tata Surya" onclick="openTile(this, showSol)"><i>☀️</i>Bonus: Susun Tata Surya</button>
-      <button class="rk-link" data-say="Buku Planet" onclick="openTile(this, showPlanetBook)"><i>📖</i>Buku Planet</button>
-      <button class="rk-link" data-say="Buat peta untuk keluarga" onclick="openTile(this, showRktFamily)"><i>👨‍👩‍👧</i>Buat Peta</button>
+      <button class="rk-link" style="grid-column:1/-1" data-say="Buat peta untuk keluarga" onclick="openTile(this, showRktFamily)"><i>👨‍👩‍👧</i>Buat peta untuk keluarga</button>
     </div>
   </div></div>
 </div>
@@ -816,7 +902,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 </div>
 <div id="rktBook" class="screen space">
   <div class="hdr">
-    <button class="back-btn" aria-label="Kembali" onclick="showRkt()">←</button>
+    <button class="back-btn" aria-label="Kembali" onclick="showRktHub()">←</button>
     <div class="hdr-title">📖 Buku Planet</div>
     <button class="mute-btn" onclick="toggleMute()"></button>
   </div>
@@ -858,7 +944,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 </div>
 <div id="solSetup" class="screen space">
   <div class="hdr">
-    <button class="back-btn" aria-label="Kembali" onclick="showRkt()">←</button>
+    <button class="back-btn" aria-label="Kembali" onclick="showRktHub()">←</button>
     <div class="hdr-title">☀️ Susun Tata Surya</div>
     <button class="mute-btn" onclick="toggleMute()"></button>
   </div>
@@ -1001,7 +1087,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <li>Situs ini disajikan oleh GitHub Pages, yang mencatat alamat IP pengunjung untuk keamanan.</li>
       </ul>
     </div>
-    <p class="hint" style="text-align:center;">Dari Z ke A · versi 11.0 (uji coba gratis)</p>
+    <p class="hint" style="text-align:center;">Dari Z ke A · versi 12.0 (uji coba gratis)</p>
   </div></div>
 </div>
 
@@ -2604,7 +2690,7 @@ function totalStarsForAge(age) {
 }
 function totalStarsAll() {
   return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid') + (Number(state.progress.ut_total_stars) || 0)
-    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'sol', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
+    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'sol', 'fly_0', 'fly_1', 'fly_2', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
 }
 function updateAllStarBadges() {
   const el = (id) => document.getElementById(id);
@@ -2623,7 +2709,7 @@ function updateAllStarBadges() {
 let quizTimer = null, quizSpeakTimer = null;
 function showScreen(id) {
   stopTour();
-  clearTimeout(quizTimer); clearTimeout(quizSpeakTimer); clearTimeout(memTimer); clearTimeout(whoTimer); clearTimeout(bldTimer); bldDrag = null; stopRkt();
+  clearTimeout(quizTimer); clearTimeout(quizSpeakTimer); clearTimeout(memTimer); clearTimeout(whoTimer); clearTimeout(bldTimer); bldDrag = null; stopRkt(); endFlyUi();
   stopStory();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -3113,7 +3199,7 @@ function showGameResult(o) {
   if (o.extra) { extra.textContent = o.extra[0]; extra.onclick = o.extra[1]; }
   updateAllStarBadges();
   showScreen('gameResult');
-  confetti(); playSound('win');
+  if (!o.quiet) { confetti(); playSound('win'); }
 }
 function winners(scores) {
   const top = Math.max(...scores);
@@ -3674,7 +3760,7 @@ function winSol() {
   setStars('sol', sol.lv + 1);
   rkt.run++;
   later(9000, () => showGameResult({...(sol.n > 1 ? winners(sol.scores) : {emoji:'☀️', title:'Tata surya lengkap!'}), stars: sol.n > 1 ? 0 : sol.lv + 1,
-    msg: sol.n > 1 ? sol.scores.map((n, i) => `${pion(i)} ${n} planet`).join('  ·  ') : sol.miss ? `Selesai dengan ${sol.miss} kali mencoba ulang.` : 'Semua planet langsung tepat!', again: startSol, extra: ['🚀 Misi Roket', showRkt]}));
+    msg: sol.n > 1 ? sol.scores.map((n, i) => `${pion(i)} ${n} planet`).join('  ·  ') : sol.miss ? `Selesai dengan ${sol.miss} kali mencoba ulang.` : 'Semua planet langsung tepat!', again: startSol, extra: ['🚀 Misi Roket', showRktHub]}));
 }
 function initSol() {
   const s = document.getElementById('solSvg');
@@ -3696,6 +3782,741 @@ function homeFits() {
   if (h.classList.contains('active')) h.classList.toggle('fits', b.scrollHeight <= b.clientHeight);
 }
 window.addEventListener('resize', homeFits);
+
+// ── MISI ROKET: PILIH CARA MAIN ──
+function showRktHub() { showScreen('rktHub'); }
+
+// ── TERBANG BEBAS: menu, petunjuk, hasil ──
+const FLY_LV = [['mudah','Mudah','4 planet'],['sedang','Sedang','5 planet'],['sulit','Sulit','6 planet']];
+// Petunjuk per tingkat: Mudah menyebut nama, Sedang menyebut ciri gambar, Sulit menyebut fakta
+const FLY_CLUES = [
+  ['Cari Merkurius, planet kecil yang abu-abu!','Cari Venus, planet yang kuning!','Cari Bumi, rumah kita!','Cari Mars, planet yang merah!','Cari Jupiter, planet yang bergaris!','Cari Saturnus, planet yang bercincin!','Cari Uranus, planet yang biru muda!','Cari Neptunus, planet yang biru tua!'],
+  ['Cari planet abu-abu yang penuh kawah!','Cari planet kuning yang tidak punya cincin!','Cari planet biru yang punya daratan hijau!','Cari planet yang merah!','Cari planet bergaris yang punya bintik merah!','Cari planet yang punya cincin lebar!','Cari planet yang biru muda!','Cari planet biru tua yang tidak punya daratan hijau!'],
+  ['Cari planet yang paling dekat dengan Matahari!','Cari planet yang paling panas!','Cari planet yang ketiga dari Matahari!','Cari planet yang punya gunung Olympus Mons!','Cari planet yang paling besar!','Cari planet yang bulannya paling banyak!','Cari planet yang berputar miring!','Cari planet yang paling jauh dari Matahari!']
+];
+let flyUi = {lv: 0, n: 1, ctl: 'touch', turn: 0, scores: []}, flyWait = null;
+function showFly() {
+  segButtons('flyLevels', FLY_LV.map(([k, t, s], i) => [i, t, s]), flyUi.lv, 'setFlyLv');
+  segButtons('flyPlayers', [[1,'1','sendiri'],[2,'2'],[3,'3'],[4,'4']], flyUi.n, 'setFlyN');
+  document.getElementById('flyCtls').innerHTML = [['touch','👆','Ikuti jari'],['pad','🎮','Tombol panah']].map(([k, e, t]) =>
+    `<button class="ut-pc-btn seg${k === flyUi.ctl ? ' active' : ''}" onclick="setFlyCtl('${k}')"><i class="seg-i" aria-hidden="true">${e}</i><b>${t}</b></button>`).join('');
+  document.getElementById('flyBest').textContent = '⭐'.repeat(getStars('fly_' + flyUi.lv)) + '☆'.repeat(3 - getStars('fly_' + flyUi.lv));
+  showScreen('flySetup');
+}
+function setFlyLv(i) { flyUi.lv = i; showFly(); }
+function setFlyN(n) { flyUi.n = n; showFly(); }
+function setFlyCtl(c) { flyUi.ctl = c; showFly(); }
+function beginFly() { flyUi.turn = 0; flyUi.scores = []; readyFly(); }
+// Layar siap: menjelaskan kontrol, atau giliran siapa
+function readyFly() {
+  showScreen('flyGame');
+  document.getElementById('flyPad').hidden = flyUi.ctl !== 'pad';
+  document.getElementById('flyClueBox').textContent = '';
+  document.getElementById('flyHud').innerHTML = '';
+  const how = matchMedia('(hover:hover) and (pointer:fine)').matches ? 'Pakai panah di keyboard, atau gerakkan dengan mouse.' : flyUi.ctl === 'pad' ? 'Tekan tombol panah untuk terbang.' : 'Geser jarimu, roketnya ikut terbang!';
+  const who = flyUi.n > 1;
+  flyOverlay(who ? `Giliran ${pion(flyUi.turn)}` : 'Siap terbang?', `${how} Hindari asteroid dan cari planet yang benar.`, 'Mulai!', runFly);
+  speakFact(`${who ? 'Giliran ' + pionName(flyUi.turn) + '. ' : ''}${how} Hindari asteroid, dan cari planet yang benar.`);
+}
+function flyOverlay(title, text, go, fn) {
+  document.getElementById('flyOvTitle').textContent = title;
+  document.getElementById('flyOvText').textContent = text;
+  const b = document.getElementById('flyOvGo');
+  b.textContent = '🚀 ' + go; b.onclick = fn;
+  document.getElementById('flyPaused').hidden = false;
+  document.getElementById('flyPauseBtn').disabled = true;
+}
+function hideFlyOverlay() {
+  document.getElementById('flyPaused').hidden = true;
+  document.getElementById('flyPauseBtn').disabled = false;
+}
+function runFly() {
+  hideFlyOverlay(); stopTTS();
+  const stages = shuffle([0,1,2,3,4,5,6,7]).slice(0, 4 + flyUi.lv);
+  flyStart({lv: flyUi.lv, control: flyUi.ctl, stages, clues: stages.map(i => FLY_CLUES[flyUi.lv][i]), labels: flyUi.lv !== 1});
+}
+function endFlyUi() { clearTimeout(flyWait); flyStop(); }
+// Dipanggil oleh mesin
+function flyHud(h) {
+  document.getElementById('flyHud').innerHTML = `<span aria-label="Perisai ${h.shield}">${'🛡️'.repeat(h.shield)}<i>${'🛡️'.repeat(Math.max(0, h.maxShield - h.shield))}</i></span><span>⭐ ${h.stars}</span><span>🪐 ${h.stage}/${h.total}</span>`;
+  if (h.clue) document.getElementById('flyClueBox').textContent = h.clue;
+}
+function flySay(t, speak = t) { document.getElementById('flyClueBox').textContent = t; speakFact(speak); }
+function flyClue(t) { flySay(t); }
+function flyOnPlanet(i, ok) {
+  const p = PLANETS[i];
+  if (ok) flySay(`Betul, ${p.n}! ${p.f[flyUi.lv]}`);
+  else { document.getElementById('flyClueBox').textContent = `Itu ${p.n}. ${FLY_CLUES[flyUi.lv][fly.target]}`; speakFact(`Itu ${p.n}. Coba cari lagi!`); }
+}
+function flyOnMiss(i) { flySay('Planetnya terlewat. Tunggu, dia datang lagi!'); }
+function flyOnHit() {}
+function flyOnPause(on) {
+  if (on) { stopTTS(); flyOverlay('Istirahat dulu', 'Roketmu menunggu di sini.', 'Lanjut!', () => flyPause(false)); }
+  else hideFlyOverlay();
+}
+function flyOnEnd(r) {
+  const s = !r.win ? 0 : r.wrong + r.missed === 0 ? 3 : r.wrong + r.missed <= 2 ? 2 : 1;
+  if (s && flyUi.n === 1) setStars('fly_' + flyUi.lv, s);
+  flyUi.scores.push(r.stars + 5 * r.found);
+  if (flyUi.n > 1 && flyUi.turn < flyUi.n - 1) { flyUi.turn++; readyFly(); return; }
+  const many = flyUi.n > 1;
+  const o = many ? winners(flyUi.scores) : r.win ? {emoji: '🚀', title: 'Penjelajah hebat!'} : {emoji: '🛠️', title: 'Roketnya perlu diperbaiki'};
+  showGameResult({...o, stars: many ? 0 : s, quiet: !many && !r.win,
+    msg: many ? flyUi.scores.map((n, i) => `${pion(i)} ${n}`).join('  ·  ') : `${r.found} planet dan ${r.stars} bintang ditemukan.${r.win ? s < 3 ? ' Temukan semua planet tanpa salah untuk 3 bintang!' : '' : ' Yuk, coba lagi!'}`,
+    again: beginFly, label: many || r.win ? '🔄 Main Lagi' : '🚀 Coba Lagi', extra: ['🪐 Misi Roket', showRktHub]});
+  if (!many) speakFact(r.win ? `Penjelajah hebat! Kamu menemukan ${r.found} planet.` : 'Roketnya perlu diperbaiki. Yuk, coba lagi!');
+}
+
+// ── TERBANG BEBAS (mesin) ──
+// Semua ukuran dunia memakai satuan U = min(lebar, tinggi*0.62); posisi dalam piksel CSS kanvas.
+const fly = {on:false, paused:false, ready:false, phase:'end', stage:0, total:0, target:0, shield:0, maxShield:0, t:0,
+  ship:{x:0, y:0, vx:0, vy:0, r:18}, rocks:[], gems:[], planets:[]};
+
+const FLY_CFG = [
+  // n: jumlah planet, path: detik jalur asteroid, vs: laju jalur (U/s), vp: laju planet (tinggi/s), gap: celah (U), row: jarak baris (U)
+  {n:2, shield:5, path:11, vs:.34, vp:.14, gap:.54, row:.82, extra:0},
+  {n:3, shield:4, path:10, vs:.43, vp:.16, gap:.48, row:.68, extra:.6},
+  {n:3, shield:3, path:9,  vs:.52, vp:.18, gap:.43, row:.58, extra:1.3}
+];
+const FLY_VMAX = 1.2;          // U/s, keyboard dan tombol layar
+const FLY_PARTS = 170;
+const FLY_IMG = {ready:null};  // sprite hasil raster, dibuat sekali
+const flyKeys = {U:false, D:false, L:false, R:false};
+const flyPads = new Map();     // pointerId -> arah
+const flyPtr = {id:null, x:0, y:0, off:0};
+const flyParts = Array.from({length:FLY_PARTS}, () => ({life:0, max:1, x:0, y:0, vx:0, vy:0, r:2, c:'#fff'}));
+const flySky = [];             // bintang latar 3 lapis
+let flyG = null;               // ukuran & kanvas
+let flyS = null;               // keadaan ronde
+let flyRaf = 0, flyLast = 0, flyGen = 0, flyOff = [], flyPartAt = 0;
+
+// ── Sprite ──
+function flySprite(body, box, w, h) {
+  return new Promise(res => {
+    const img = new Image();
+    const done = () => {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      try { c.getContext('2d').drawImage(img, 0, 0, w, h); } catch (e) {}
+      res(c);
+    };
+    img.onload = done; img.onerror = done;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${box}">${body}</svg>`);
+  });
+}
+
+function flyGlow(rgb, inner) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, inner, 64, 64, 64);
+  g.addColorStop(0, `rgba(${rgb},.55)`); g.addColorStop(1, `rgba(${rgb},0)`);
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  return c;
+}
+
+function flyLoadImages() {
+  if (FLY_IMG.ready) return FLY_IMG.ready;
+  const rock = d => `<path d="${d}" fill="#b495d6" stroke="#5e4486" stroke-width="4"/><path d="M-22-14Q-14-28 2-26" fill="none" stroke="#e3d2f7" stroke-width="4" stroke-linecap="round"/><circle cx="-10" cy="-6" r="7" fill="#80629f"/><circle cx="12" cy="8" r="9" fill="#80629f"/><circle cx="9" cy="-17" r="4" fill="#80629f"/>`;
+  const jobs = [
+    flySprite(ROCKET.replace(/<g class="rk-flame">[\s\S]*?<\/g>/, ''), '-34 -46 68 80', 204, 240),
+    flySprite(rock(ASTEROID[0]), '-42 -42 84 84', 210, 210),
+    flySprite(rock(ASTEROID[1]), '-42 -42 84 84', 210, 210),
+    flySprite(FUEL.replace(/<circle[^>]*\/>/, ''), '-30 -30 60 60', 96, 96),
+    ...PLANETS.map((_, i) => flySprite(planetArt(i), '-66 -60 132 120', 396, 360))
+  ];
+  FLY_IMG.ready = Promise.all(jobs).then(a => {
+    [FLY_IMG.ship, FLY_IMG.rockA, FLY_IMG.rockB, FLY_IMG.gem] = a;
+    FLY_IMG.planets = a.slice(4);
+    FLY_IMG.glow = flyGlow('255,255,255', 30);
+    FLY_IMG.gold = flyGlow('255,225,90', 8);
+  });
+  return FLY_IMG.ready;
+}
+
+// ── Tata letak ──
+function flyLayout() {
+  const cv = document.getElementById('flyCanvas');
+  if (!cv || !flyS) return;
+  const W = cv.clientWidth || 360, H = cv.clientHeight || 560;
+  // jumlah piksel kanvas dibatasi (~0,8 juta) agar tetap mulus di HP kelas bawah
+  const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(8e5 / (W * H))));
+  const old = flyG;
+  if (old && old.cv === cv && old.W === W && old.H === H && old.dpr === dpr) return;
+  const U = Math.min(W, Math.max(260, H * .62)), FW = Math.min(W, U * 1.5), fx = (W - FW) / 2;
+  const rh = U * .19, minY = H >= 420 ? 110 : 70;
+  // mode tombol di layar sempit: roket berhenti di atas tombol agar tidak tertutup
+  const low = flyS.control === 'pad' && fx < 170 && H >= 420 ? 118 : 0;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  flyG = {cv, ctx:cv.getContext('2d', {alpha:false}), W, H, dpr, U, FW, fx, rh, minY, maxY:Math.max(minY + 10, H - rh * .62 - low), bg:flyBackdrop(W, H, dpr, fx, FW)};
+  flySeedSky();
+  const s = fly.ship;
+  s.r = U * .055;
+  if (!old) return;
+  // petakan posisi secara proporsional
+  const mx = x => fx + (x - old.fx) / old.FW * FW, my = y => y / old.H * H, k = U / old.U;
+  s.x = mx(s.x); s.y = my(s.y); s.vx *= k; s.vy *= k;
+  for (const o of fly.rocks) { o.y = my(o.y); o.vr *= k; o.r = o.vr * .86; flyPlaceRock(o); }
+  for (const o of fly.gems) { o.x = mx(o.x); o.y = my(o.y); o.r *= k; }
+  for (const o of fly.planets) { o.x = mx(o.x); o.y = my(o.y); o.r = flyPlanetR(); }
+  for (const p of flyParts) p.life = 0;
+  if (flyS.suck) flyS.suck.t = 9;
+  if (flyPtr.id !== null) flyPtr.id = null;
+  flyClampShip();
+}
+
+function flyBackdrop(W, H, dpr, fx, FW) {
+  const c = document.createElement('canvas'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+  const x = c.getContext('2d'); x.scale(dpr, dpr);
+  const g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#3d2ba0'); g.addColorStop(.5, '#5a43c6'); g.addColorStop(1, '#2f6fd0');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const blob = (bx, by, r, rgb, a) => {
+    const n = x.createRadialGradient(bx, by, 0, bx, by, r);
+    n.addColorStop(0, `rgba(${rgb},${a})`); n.addColorStop(1, `rgba(${rgb},0)`);
+    x.fillStyle = n; x.fillRect(bx - r, by - r, r * 2, r * 2);
+  };
+  blob(W * .12, H * .22, W * .55, '255,120,205', .34);
+  blob(W * .9, H * .55, W * .6, '80,220,255', .3);
+  blob(W * .3, H * .9, W * .5, '185,120,255', .32);
+  blob(W * .75, H * .08, W * .35, '255,200,120', .2);
+  if (fx > 8) { x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(fx - 2, 0, 2, H); x.fillRect(fx + FW, 0, 2, H); }
+  return c;
+}
+
+function flySeedSky() {
+  const {W, H} = flyG, area = Math.min(2.5, W * H / (380 * 600));
+  flySky.length = 0;
+  [[46, 1.6, .05, '#cfc4ff'], [26, 2.6, .12, '#ffffff'], [9, 4.6, .24, '#fff3a8']].forEach(([n, r, v, c], layer) => {
+    const list = [];
+    for (let i = 0; i < n * area; i++) list.push({x:Math.random() * W, y:Math.random() * H, r:r * (.6 + Math.random() * .6), p:Math.random() * 6.28});
+    flySky[layer] = {list, v, c};
+  });
+}
+
+// ── Ronde ──
+function flyStart(opts) {
+  flyStop();
+  const lv = FLY_CFG[opts.lv] ? opts.lv : 0, L = FLY_CFG[lv], gen = ++flyGen;
+  flyS = {lv, L, control:opts.control === 'pad' ? 'pad' : 'touch', stages:opts.stages.slice(), clues:(opts.clues || []).slice(), labels:!!opts.labels,
+    stars:0, found:0, wrong:0, missed:0, clue:'', clock:0, rowIn:0, gapF:.5, inv:0, knock:0, shake:0, flash:0, lean:0, thrust:0, endIn:0, win:false, stepAt:0,
+    suck:null, order:'', again:0, trail:0, hud:[], reduce:!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)};
+  Object.assign(fly, {on:true, paused:false, ready:false, t:0, stage:0, total:flyS.stages.length, shield:L.shield, maxShield:L.shield});
+  fly.rocks.length = fly.gems.length = fly.planets.length = 0;
+  for (const p of flyParts) p.life = 0;
+  flyG = null;
+  flyLayout();
+  const s = fly.ship;
+  s.x = flyG.W / 2; s.y = flyG.minY + (flyG.maxY - flyG.minY) * .78; s.vx = s.vy = 0;
+  flyStartPath();
+  flyListen();
+  flyHudSync();
+  flySound('launch');
+  flyLoadImages().then(() => {
+    if (gen !== flyGen || !fly.on) return;
+    fly.ready = true;
+    flyRender();
+    flyRun();
+  });
+}
+
+function flyStop() {
+  cancelAnimationFrame(flyRaf); flyRaf = 0; flyGen++;
+  for (const off of flyOff) off();
+  flyOff = [];
+  flyClearInput();
+  fly.on = false; fly.paused = false;
+}
+
+function flyPause(b) {
+  b = !!b;
+  if (!fly.on || fly.paused === b) return;
+  fly.paused = b;
+  flyClearInput();
+  if (b) { cancelAnimationFrame(flyRaf); flyRaf = 0; if (fly.ready) flyRender(); }
+  else flyRun();
+  flyCall('flyOnPause', b);
+}
+
+function flyRun() {
+  if (!fly.on || fly.paused || !fly.ready || flyRaf) return;
+  flyLast = 0;
+  flyRaf = requestAnimationFrame(flyFrame);
+}
+
+function flyFrame(now) {
+  flyRaf = 0;
+  if (!fly.on || fly.paused) return;
+  const gen = flyGen, dt = flyLast ? Math.min((now - flyLast) / 1000, 1 / 20) : 0;
+  flyLast = now;
+  if (dt > 0) flyTick(dt);
+  if (gen !== flyGen) { if (!fly.on && fly.phase === 'end') flyRender(); return; }
+  flyRender();
+  flyRaf = requestAnimationFrame(flyFrame);
+}
+
+function flyCall(name, a, b) { const f = window[name]; if (typeof f === 'function') f(a, b); }
+function flySound(n) { if (typeof playSound === 'function') playSound(n); }
+
+function flyHudSync() {
+  const h = flyS.hud;
+  if (h[0] === fly.shield && h[1] === flyS.stars && h[2] === fly.stage && h[3] === flyS.clue) return;
+  h[0] = fly.shield; h[1] = flyS.stars; h[2] = fly.stage; h[3] = flyS.clue;
+  flyCall('flyHud', {shield:fly.shield, maxShield:fly.maxShield, stars:flyS.stars, stage:fly.stage, total:fly.total, clue:flyS.clue});
+}
+
+function flyStartPath() {
+  fly.phase = 'path'; fly.target = flyS.stages[fly.stage];
+  flyS.clock = 0; flyS.rowIn = .5; flyS.clue = '';
+}
+
+const flyPlanetR = () => Math.min(flyG.U * (flyS.L.n === 2 ? .14 : .115), flyG.FW / flyS.L.n * .33);
+
+function flyStartPlanets() {
+  const {L} = flyS, {H, U, FW, fx} = flyG, target = fly.target = flyS.stages[fly.stage];
+  const others = flyShuffle(PLANETS.map((_, i) => i).filter(i => i !== target)).slice(0, L.n - 1);
+  const list = [target, ...others];
+  do flyShuffle(list); while (list.join() === flyS.order);
+  flyS.order = list.join();
+  const r = flyPlanetR();
+  let y = -r - H * .1;
+  for (const o of fly.rocks) y = Math.min(y, o.y - U * .8);
+  fly.planets.length = 0;
+  list.forEach((i, k) => fly.planets.push({i, x:fx + FW * (2 * k + 1) / (2 * L.n), y, r, right:i === target, gone:false, fade:1}));
+  fly.phase = 'planets';
+  flyS.clue = flyS.clues[fly.stage] || PLANETS[target].clue;
+  flyHudSync();
+  flyCall('flyClue', flyS.clue);
+}
+
+function flyShuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// Letak mendatar asteroid selalu dihitung dari celah barisnya, jadi celah tetap ada setelah rotasi.
+function flyPlaceRock(o) {
+  const {U, FW, fx} = flyG, half = flyS.L.gap * U / 2;
+  const gx = fx + Math.min(Math.max(o.gf * FW, half), FW - half);
+  o.x = gx + o.side * (half + o.vr + o.off * U);
+}
+
+function flySpawnRow() {
+  const {L} = flyS, {U, FW, fx} = flyG, half = L.gap * U / 2;
+  // celah bergeser sedikit demi sedikit agar selalu bisa dikejar
+  const span = FW - half * 2, shift = U * .32;
+  const prev = Math.min(Math.max(flyS.gapF * FW, half), FW - half);
+  const gx = Math.min(Math.max(prev + (Math.random() * 2 - 1) * shift, half), half + Math.max(0, span));
+  flyS.gapF = gx / FW;
+  const count = 1 + Math.floor(L.extra + Math.random() * (flyS.lv ? 1 : .6));
+  let side = Math.random() < .5 ? -1 : 1;
+  const used = {'-1':0, '1':0}, y = -U * .14;
+  for (let n = 0; n < count; n++, side = -side) {
+    const vr = U * (.065 + Math.random() * .04);
+    let sd = side, room = (sd < 0 ? gx - half : FW - gx - half) - used[sd];
+    if (room < vr) { sd = -sd; room = (sd < 0 ? gx - half : FW - gx - half) - used[sd]; }
+    if (room < vr) continue;
+    const off = used[sd] + Math.random() * Math.max(0, room - vr * 1.6);
+    const o = {x:0, y:y - Math.random() * U * .04, r:vr * .86, vr, gf:flyS.gapF, side:sd, off:off / U,
+      a:Math.random() * 6.28, spin:(Math.random() - .5) * 1.8, kind:Math.random() < .5 ? 0 : 1};
+    used[sd] = off + vr * 2.1;
+    flyPlaceRock(o);
+    fly.rocks.push(o);
+  }
+  if (Math.random() < .8) {
+    const n = Math.random() < .5 ? 2 : 3;
+    for (let k = 0; k < n; k++) fly.gems.push({x:fx + gx, y:y - k * U * .12, r:U * .045});
+  }
+}
+
+// ── Simulasi ──
+function flyTick(dt) {
+  if (!fly.on || fly.paused) return;
+  dt = Math.min(Math.max(dt, 0), 1 / 20);
+  const S = flyS, L = S.L, {U, H} = flyG, s = fly.ship;
+  fly.t += dt; S.clock += dt;
+  S.inv = Math.max(0, S.inv - dt); S.knock = Math.max(0, S.knock - dt);
+  S.shake = Math.max(0, S.shake - dt * 3); S.flash = Math.max(0, S.flash - dt * 3.2);
+  if (S.suck) S.suck.t += dt;
+  flyMoveShip(dt);
+  flyMoveWorld(dt);
+
+  if (fly.phase === 'end') {
+    S.endIn -= dt;
+    if (S.endIn <= 0) {
+      const res = {win:S.win, stars:S.stars, found:S.found, wrong:S.wrong, missed:S.missed, shield:fly.shield};
+      flyStop();
+      flyCall('flyOnEnd', res);
+    }
+    return;
+  }
+
+  if (fly.phase === 'path') {
+    S.rowIn -= dt;
+    if (S.rowIn <= 0 && S.clock < L.path - 1) { flySpawnRow(); S.rowIn += L.row / L.vs; }
+    if (S.clock >= L.path) flyStartPlanets();
+  } else if (fly.phase === 'planets' && !fly.planets.length) {
+    S.again -= dt;                     // jeda agar pesan "terlewat" sempat terbaca
+    if (S.again <= 0) flyStartPlanets();
+  } else if (fly.phase === 'pause') {
+    if (S.clock >= 3) flyStartPath();
+  }
+
+  // bintang kecil
+  for (let i = fly.gems.length - 1; i >= 0; i--) {
+    const o = fly.gems[i];
+    if (Math.hypot(o.x - s.x, o.y - s.y) > o.r + s.r * 1.4) continue;
+    fly.gems.splice(i, 1);
+    S.stars++;
+    flyBurst(o.x, o.y, 7, '#ffe14d', U * .4);
+    if (fly.t - S.stepAt > .25) { S.stepAt = fly.t; flySound('step'); }
+  }
+
+  // asteroid
+  if (!S.inv) for (const o of fly.rocks) {
+    const dx = s.x - o.x, dy = s.y - o.y, d = Math.hypot(dx, dy) || 1;
+    if (d > o.r + s.r) continue;
+    fly.shield--; S.inv = 2; S.knock = .22; S.shake = 1; S.flash = 1;
+    s.vx = dx / d * U * 1.1; s.vy = dy / d * U * 1.1;
+    flyBurst(o.x + dx / d * o.r, o.y + dy / d * o.r, 16, '#ffb14a', U * .7);
+    flySound('boom');
+    flyHudSync();
+    flyCall('flyOnHit');
+    if (fly.shield <= 0) {
+      fly.phase = 'end'; S.win = false; S.endIn = 1; S.inv = 9; S.clue = ''; flyClearInput();
+      flyBurst(s.x, s.y, 40, '#ffffff', U);
+    }
+    break;
+  }
+
+  if (fly.phase === 'planets') flyHitPlanets();
+  flyHudSync();
+}
+
+function flyHitPlanets() {
+  const S = flyS, {U, H} = flyG, s = fly.ship;
+  for (const p of fly.planets) {
+    if (p.gone) continue;
+    const dx = s.x - p.x, dy = s.y - p.y, d = Math.hypot(dx, dy) || 1;
+    if (d > p.r * .95 + s.r) continue;
+    if (p.right) {
+      S.found++; fly.stage++;
+      fly.shield = Math.min(fly.maxShield, fly.shield + 1);
+      S.suck = {i:p.i, x:p.x, y:p.y, r:p.r, t:0};
+      flyBurst(p.x, p.y, 46, '#ffe14d', U * 1.1);
+      flyBurst(p.x, p.y, 24, PLANETS[p.i].c, U * .7);
+      fly.planets.length = 0; S.clue = ''; S.clock = 0;
+      if (fly.stage >= fly.total) { fly.phase = 'end'; S.win = true; S.endIn = 1.2; S.inv = 9; flySound('win'); }
+      else { fly.phase = 'pause'; flySound('correct'); }
+      flyHudSync();
+      flyCall('flyOnPlanet', p.i, true);
+    } else {
+      p.gone = true; S.wrong++; S.knock = .28; S.shake = .4;
+      s.vx = dx / d * U * 1.15; s.vy = dy / d * U * 1.15;
+      flyBurst(s.x, s.y, 12, '#ffffff', U * .5);
+      flySound('wrong');
+      flyCall('flyOnPlanet', p.i, false);
+    }
+    return;
+  }
+  if (fly.planets.length && fly.planets[0].y - fly.planets[0].r > H) {
+    S.missed++;
+    fly.planets.length = 0; S.again = 2.2; S.clue = '';
+    flyHudSync();
+    flyCall('flyOnMiss', fly.target);
+  }
+}
+
+function flyMoveShip(dt) {
+  const S = flyS, {U} = flyG, s = fly.ship;
+  let ix = 0, iy = 0;
+  if (fly.phase !== 'end') {
+    let L = flyKeys.L, R = flyKeys.R, Up = flyKeys.U, D = flyKeys.D;
+    for (const d of flyPads.values()) { if (d === 'L') L = true; else if (d === 'R') R = true; else if (d === 'U') Up = true; else if (d === 'D') D = true; }
+    ix = (R ? 1 : 0) - (L ? 1 : 0); iy = (D ? 1 : 0) - (Up ? 1 : 0);
+  }
+  let tx = 0, ty = 0, k = 14;                 // k: makin besar makin cepat menuruti masukan
+  if (ix || iy) {
+    const n = FLY_VMAX * U / Math.hypot(ix, iy);
+    tx = ix * n; ty = iy * n; k = 15;
+  } else if (flyPtr.id !== null && fly.phase !== 'end') {
+    const gx = Math.min(Math.max(flyPtr.x, flyG.fx + s.r), flyG.fx + flyG.FW - s.r);
+    const gy = Math.min(Math.max(flyPtr.y - flyPtr.off, flyG.minY), flyG.maxY);
+    tx = (gx - s.x) * 9; ty = (gy - s.y) * 9; k = 30;
+    const v = Math.hypot(tx, ty), max = U * 2.4;
+    if (v > max) { tx *= max / v; ty *= max / v; }
+  }
+  if (S.knock) k = 3;
+  else {
+    const a = 1 - Math.exp(-k * dt);
+    s.vx += (tx - s.vx) * a; s.vy += (ty - s.vy) * a;
+  }
+  s.x += s.vx * dt; s.y += s.vy * dt;
+  flyClampShip();
+  const a2 = 1 - Math.exp(-12 * dt), vm = FLY_VMAX * U;
+  S.lean += (Math.max(-1, Math.min(1, s.vx / vm)) * .38 - S.lean) * a2;
+  S.thrust += (Math.max(0, Math.min(1.4, .55 - s.vy / vm * .7 + Math.abs(s.vx) / vm * .3)) - S.thrust) * a2;
+}
+
+function flyClampShip() {
+  const s = fly.ship, {fx, FW, minY, maxY, rh} = flyG, hw = rh * .4;
+  if (s.x < fx + hw) { s.x = fx + hw; if (s.vx < 0) s.vx = 0; }
+  if (s.x > fx + FW - hw) { s.x = fx + FW - hw; if (s.vx > 0) s.vx = 0; }
+  if (s.y < minY) { s.y = minY; if (s.vy < 0) s.vy = 0; }
+  if (s.y > maxY) { s.y = maxY; if (s.vy > 0) s.vy = 0; }
+}
+
+function flyMoveWorld(dt) {
+  const S = flyS, L = S.L, {U, H, W, rh} = flyG, s = fly.ship;
+  const vs = L.vs * U * dt;
+  for (let i = fly.rocks.length - 1; i >= 0; i--) {
+    const o = fly.rocks[i];
+    o.y += vs; o.a += o.spin * dt;
+    if (o.y - o.vr * 1.3 > H) fly.rocks.splice(i, 1);
+  }
+  for (let i = fly.gems.length - 1; i >= 0; i--) {
+    fly.gems[i].y += vs;
+    if (fly.gems[i].y - fly.gems[i].r * 2 > H) fly.gems.splice(i, 1);
+  }
+  for (const p of fly.planets) { p.y += L.vp * H * dt; if (p.gone) p.fade = Math.max(.22, p.fade - dt * 2.5); }
+  const boost = S.reduce ? .25 : 1;
+  for (const layer of flySky) for (const o of layer.list) {
+    o.y += layer.v * U * 1.3 * boost * dt;
+    if (o.y > H + 6) { o.y = -6; o.x = Math.random() * W; }
+  }
+  for (const p of flyParts) {
+    if (p.life <= 0) continue;
+    p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    p.vx *= 1 - 1.8 * dt; p.vy *= 1 - 1.8 * dt;
+  }
+  // jejak roket
+  if (fly.phase !== 'end' || S.win) {
+    S.trail = S.trail + dt * (S.reduce ? 12 : 42);
+    while (S.trail >= 1) {
+      S.trail--;
+      flyPart(s.x + (Math.random() - .5) * rh * .16, s.y + rh * .46, (Math.random() - .5) * U * .09 - s.vx * .12, U * (.35 + Math.random() * .3),
+        .28 + Math.random() * .3, rh * (.028 + Math.random() * .04), Math.random() < .5 ? '#ffd35a' : Math.random() < .5 ? '#ff9a3d' : '#ffffff');
+    }
+  }
+}
+
+function flyPart(x, y, vx, vy, life, r, c) {
+  const p = flyParts[flyPartAt = (flyPartAt + 1) % FLY_PARTS];
+  p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.life = p.max = life; p.r = r; p.c = c;
+}
+function flyBurst(x, y, n, c, v) {
+  if (flyS.reduce) n = Math.ceil(n / 3);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.283, sp = v * (.25 + Math.random() * .75);
+    flyPart(x, y, Math.cos(a) * sp, Math.sin(a) * sp, .4 + Math.random() * .6, flyG.rh * (.03 + Math.random() * .055), i % 4 ? c : '#ffffff');
+  }
+}
+
+// ── Gambar ──
+function flyRender() {
+  if (!flyG || !flyS || !FLY_IMG.glow) return;
+  const S = flyS, {ctx:c, W, H, dpr, U, rh} = flyG, s = fly.ship, t = fly.t;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1;
+  c.drawImage(flyG.bg, 0, 0);
+  const sh = S.reduce ? 0 : S.shake * S.shake * U * .022;
+  c.setTransform(dpr, 0, 0, dpr, sh ? (Math.random() - .5) * sh * 2 * dpr : 0, sh ? (Math.random() - .5) * sh * 2 * dpr : 0);
+
+  for (let l = 0; l < flySky.length; l++) {
+    const layer = flySky[l];
+    c.fillStyle = layer.c;
+    for (const o of layer.list) {
+      c.globalAlpha = S.reduce ? .8 : .65 + .3 * Math.sin(t * 2 + o.p);
+      if (l < 2) c.fillRect(o.x, o.y, o.r, o.r);
+      else {
+        const r = o.r;
+        c.beginPath();
+        c.moveTo(o.x, o.y - r * 1.7); c.quadraticCurveTo(o.x, o.y, o.x + r * 1.7, o.y); c.quadraticCurveTo(o.x, o.y, o.x, o.y + r * 1.7);
+        c.quadraticCurveTo(o.x, o.y, o.x - r * 1.7, o.y); c.quadraticCurveTo(o.x, o.y, o.x, o.y - r * 1.7);
+        c.fill();
+      }
+    }
+  }
+  c.globalAlpha = 1;
+
+  for (const o of fly.gems) {
+    const k = o.r * 2.4 * (S.reduce ? 1 : 1 + .09 * Math.sin(t * 6 + o.y * .03));
+    c.drawImage(FLY_IMG.gem, o.x - k / 2, o.y - k / 2, k, k);
+  }
+
+  for (const p of fly.planets) {
+    const breathe = S.reduce ? 1 : 1 + .035 * Math.sin(t * 2.2 + p.i);
+    const bob = S.reduce ? 0 : Math.sin(t * 1.7 + p.i * 2) * p.r * .05;
+    const k = p.r / 40 * breathe * (p.i === 5 ? .9 : 1), y = p.y + bob;
+    c.globalAlpha = p.fade;
+    if (!p.gone) c.drawImage(FLY_IMG.glow, p.x - p.r * 1.55, y - p.r * 1.55, p.r * 3.1, p.r * 3.1);
+    c.drawImage(FLY_IMG.planets[p.i], p.x - 66 * k, y - 60 * k, 132 * k, 120 * k);
+    if (S.labels) {
+      const fs = Math.max(13, Math.min(20, p.r * .38));
+      c.font = `700 ${fs}px Fredoka, Nunito, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = '#1c1463'; c.fillStyle = '#fff';
+      c.strokeText(PLANETS[p.i].n, p.x, p.y + p.r * 1.38);
+      c.fillText(PLANETS[p.i].n, p.x, p.y + p.r * 1.38);
+    }
+  }
+  c.globalAlpha = 1;
+
+  for (const o of fly.rocks) {
+    const k = o.vr * 2.34;
+    c.save(); c.translate(o.x, o.y); c.rotate(o.a);
+    c.drawImage(o.kind ? FLY_IMG.rockB : FLY_IMG.rockA, -k / 2, -k / 2, k, k);
+    c.restore();
+  }
+
+  const u = S.suck;
+  if (u && u.t < .7) {
+    const q = u.t / .7, e = q * q, x = u.x + (s.x - u.x) * e, y = u.y + (s.y - u.y) * e, k = u.r / 40 * (1 - e);
+    const ring = u.r * (1 + q * 3);
+    c.globalAlpha = 1 - q;
+    c.strokeStyle = '#ffe14d'; c.lineWidth = 7 * (1 - q) + 1;
+    c.beginPath(); c.arc(u.x, u.y, ring, 0, 6.283); c.stroke();
+    c.drawImage(FLY_IMG.gold, u.x - ring, u.y - ring, ring * 2, ring * 2);
+    c.globalAlpha = 1;
+    c.save(); c.translate(x, y); c.rotate(S.reduce ? 0 : q * 5);
+    c.drawImage(FLY_IMG.planets[u.i], -66 * k, -60 * k, 132 * k, 120 * k);
+    c.restore();
+  }
+
+  for (const p of flyParts) {
+    if (p.life <= 0) continue;
+    const q = p.life / p.max;
+    c.globalAlpha = q;
+    c.fillStyle = p.c;
+    c.beginPath(); c.arc(p.x, p.y, p.r * (.4 + q * .7), 0, 6.283); c.fill();
+  }
+  c.globalAlpha = 1;
+
+  if (fly.phase !== 'end' || S.win) flyDrawShip(c, S, s, rh, t);
+
+  if (flyPtr.id !== null && flyPtr.off) {
+    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3;
+    c.beginPath(); c.arc(flyPtr.x, flyPtr.y, 24, 0, 6.283); c.stroke();
+  }
+  if (S.flash && !S.reduce) {
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.globalAlpha = S.flash * .32; c.fillStyle = '#ff7a8a'; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
+  }
+}
+
+function flyDrawShip(c, S, s, rh, t) {
+  const hurt = S.inv > 0 && fly.phase !== 'end';
+  c.save();
+  c.translate(s.x, s.y); c.rotate(S.lean);
+  if (hurt && !S.reduce) c.globalAlpha = Math.sin(t * 28) > 0 ? 1 : .4;
+  c.drawImage(FLY_IMG.gold, -rh * .55, rh * .12, rh * 1.1, rh * 1.1);
+  const flick = S.reduce ? 1 : 1 + .14 * Math.sin(t * 47) + .08 * Math.sin(t * 83);
+  const len = rh * (.2 + .36 * S.thrust) * flick, y = rh * .34;
+  const flame = (w, l, col) => {
+    c.fillStyle = col; c.beginPath(); c.moveTo(-w, y);
+    c.quadraticCurveTo(-w * 1.15, y + l * .5, 0, y + l); c.quadraticCurveTo(w * 1.15, y + l * .5, w, y); c.fill();
+  };
+  flame(rh * .15, len, '#ff7a1a'); flame(rh * .09, len * .7, '#ffe14d'); flame(rh * .045, len * .4, '#fff');
+  // sprite: viewBox -34 -46 68 80, pusat badan (y=-6) di titik roket
+  const k = rh / 80;
+  c.drawImage(FLY_IMG.ship, -34 * k, -40 * k, 68 * k, 80 * k);
+  c.restore();
+  if (hurt) {
+    c.strokeStyle = '#9fefff'; c.lineWidth = 3; c.globalAlpha = .75;
+    c.beginPath(); c.arc(s.x, s.y, rh * .62, 0, 6.283); c.stroke();
+    c.globalAlpha = 1;
+  }
+}
+
+// ── Kontrol ──
+const FLY_KEYMAP = {ArrowUp:'U', ArrowDown:'D', ArrowLeft:'L', ArrowRight:'R', KeyW:'U', KeyS:'D', KeyA:'L', KeyD:'R'};
+
+function flyClearInput() {
+  flyKeys.U = flyKeys.D = flyKeys.L = flyKeys.R = false;
+  flyPads.clear(); flyPtr.id = null;
+  flyPadMark();
+}
+
+function flyPadMark() {
+  document.querySelectorAll('#flyPad [data-d]').forEach(b => {
+    let on = false;
+    for (const d of flyPads.values()) if (d === b.dataset.d) on = true;
+    b.classList.toggle('on', on);
+  });
+}
+
+function flyBind(el, ev, fn, opt) {
+  if (!el) return;
+  el.addEventListener(ev, fn, opt);
+  flyOff.push(() => el.removeEventListener(ev, fn, opt));
+}
+
+function flyListen() {
+  const cv = flyG.cv, pad = document.getElementById('flyPad');
+  flyBind(window, 'keydown', e => {
+    if (!fly.on || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Space' || e.code === 'Escape') {
+      if (fly.phase === 'end') return;
+      e.preventDefault();
+      if (!e.repeat) flyPause(!fly.paused);
+      return;
+    }
+    const d = FLY_KEYMAP[e.code];
+    if (!d || fly.paused) return;
+    e.preventDefault();
+    flyKeys[d] = true;
+  });
+  flyBind(window, 'keyup', e => {
+    if (e.code === 'Space') e.preventDefault();
+    const d = FLY_KEYMAP[e.code];
+    if (d) flyKeys[d] = false;
+  });
+  flyBind(window, 'blur', flyClearInput);
+  flyBind(document, 'visibilitychange', () => { if (document.hidden) flyPause(true); });
+  flyBind(window, 'resize', () => flyResize());
+
+  const at = e => { const b = cv.getBoundingClientRect(); flyPtr.x = e.clientX - b.left; flyPtr.y = e.clientY - b.top; };
+  flyBind(cv, 'pointerdown', e => {
+    if (flyS.control !== 'touch' || fly.paused || flyPtr.id !== null || e.button > 0) return;
+    e.preventDefault();
+    flyPtr.id = e.pointerId; flyPtr.off = e.pointerType === 'mouse' ? 0 : 70; at(e);
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  flyBind(cv, 'pointermove', e => { if (e.pointerId === flyPtr.id) at(e); });
+  const up = e => { if (e.pointerId === flyPtr.id) flyPtr.id = null; };
+  flyBind(cv, 'pointerup', up); flyBind(cv, 'pointercancel', up); flyBind(cv, 'lostpointercapture', up);
+  flyBind(cv, 'contextmenu', e => e.preventDefault());
+
+  if (flyS.control === 'pad' && pad) {
+    const dirAt = e => {
+      const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest('[data-d]');
+      return b && pad.contains(b) ? b.dataset.d : '';
+    };
+    flyBind(pad, 'pointerdown', e => {
+      if (fly.paused || e.button > 0) return;
+      e.preventDefault();
+      flyPads.set(e.pointerId, dirAt(e));
+      try { pad.setPointerCapture(e.pointerId); } catch (err) {}
+      flyPadMark();
+    });
+    flyBind(pad, 'pointermove', e => {
+      if (!flyPads.has(e.pointerId)) return;
+      const d = dirAt(e);
+      if (d !== flyPads.get(e.pointerId)) { flyPads.set(e.pointerId, d); flyPadMark(); }
+    });
+    const lift = e => { if (flyPads.delete(e.pointerId)) flyPadMark(); };
+    flyBind(pad, 'pointerup', lift); flyBind(pad, 'pointercancel', lift); flyBind(pad, 'lostpointercapture', lift);
+    flyBind(pad, 'contextmenu', e => e.preventDefault());
+  }
+
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => flyResize());
+    ro.observe(cv);
+    flyOff.push(() => ro.disconnect());
+  }
+}
+
+function flyResize() {
+  if (!fly.on) return;
+  flyLayout();
+  if (fly.ready) flyRender();
+}
 
 // ── TUKANG BANGUN ──
 // 12 bentuk: [nama, fakta singkat, simetri putar (derajat)]

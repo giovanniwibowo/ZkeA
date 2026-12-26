@@ -1,6 +1,6 @@
 # Dari Z ke A (ZkeA)
 
-Game edukasi anak berbasis web: kuis per usia, Misi Roket (dengan bonus Susun Tata Surya), Ular Tangga Pintar, Tukang Bangun, Memori Nusantara, Siapa Aku?, dan Dongeng Sebelum Tidur.
+Game edukasi anak berbasis web: kuis per usia, Misi Roket (Terbang Bebas, Susun Panah, dan bonus Susun Tata Surya), Ular Tangga Pintar, Tukang Bangun, Memori Nusantara, Siapa Aku?, dan Dongeng Sebelum Tidur.
 
 Coba di: https://giovanniwibowo.github.io/ZkeA/
 
