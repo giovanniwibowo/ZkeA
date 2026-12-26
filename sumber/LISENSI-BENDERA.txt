@@ -1,0 +1,3 @@
+bendera.woff2 berisi gambar bendera dari Twemoji (Twitter, Inc. dan kontributor), lisensi CC-BY 4.0:
+https://creativecommons.org/licenses/by/4.0/
+Berkas huruf diambil dari paket npm "country-flag-emoji-polyfill" 0.1.10 (lisensi MIT).
