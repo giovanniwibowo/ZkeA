@@ -3857,7 +3857,7 @@ function flySay(t, speak = t) {
 }
 const flyHold = () => flyTalk > 0 && !muted;
 function flyClue(t) { flyUi.clue = t; flySay(t); }
-function flyRepeat(b) { b.blur(); if (fly.on && !fly.paused) speakFact(flyUi.clue || b.textContent, true); }
+function flyRepeat(b) { b.blur(); if (!fly.on || fly.paused) return; const t = flyUi.clue || b.textContent; if (muted) speakFact(t, true); else flySay(t); }
 function flyOnPlanet(i, ok) {
   const p = PLANETS[i];
   if (ok) flyUi.clue = '';
@@ -4013,7 +4013,7 @@ function flyStart(opts) {
   const lv = FLY_CFG[opts.lv] ? opts.lv : 0, L = FLY_CFG[lv], gen = ++flyGen;
   flyS = {lv, L, control:opts.control === 'pad' ? 'pad' : 'touch', stages:opts.stages.slice(), clues:(opts.clues || []).slice(), labels:!!opts.labels,
     stars:0, found:0, wrong:0, missed:0, clue:'', clock:0, rowIn:0, gapF:.5, inv:0, knock:0, shake:0, flash:0, lean:0, thrust:0, endIn:0, win:false, stepAt:0,
-    avoid:opts.avoid || {}, lost:0, idle:0, suck:null, order:'', again:0, trail:0, hud:[], reduce:!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)};
+    avoid:opts.avoid || {}, lost:0, idle:0, acted:false, suck:null, order:'', again:0, trail:0, hud:[], reduce:!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)};
   Object.assign(fly, {on:true, paused:false, ready:false, t:0, stage:0, total:flyS.stages.length, shield:L.shield, maxShield:L.shield});
   fly.rocks.length = fly.gems.length = fly.planets.length = 0;
   for (const p of flyParts) p.life = 0;
@@ -4089,10 +4089,11 @@ function flyStartPlanets() {
   const {L} = flyS, {H, U, FW, fx} = flyG, target = fly.target = flyS.stages[fly.stage];
   const others = flyShuffle(PLANETS.map((_, i) => i).filter(i => i !== target && !(flyS.avoid[target] || []).includes(i))).slice(0, L.n - 1);
   const list = [target, ...others];
-  // Planet yang benar tidak pernah turun tepat di atas roket: anak harus memilih dan bergerak
+  // Bila roket hanya diam, planet yang benar tidak turun tepat di atasnya. Pemain aktif mendapat posisi acak biasa.
+  const still = !flyS.acted; flyS.acted = false;
   const col = Math.min(L.n - 1, Math.max(0, Math.floor((fly.ship.x - fx) / FW * L.n)));
   let tries = 0;
-  do flyShuffle(list); while (list[col] === target || (list.join() === flyS.order && tries++ < 12));
+  do flyShuffle(list); while ((still && list[col] === target) || (list.join() === flyS.order && tries++ < 12));
   flyS.order = list.join();
   const r = flyPlanetR();
   let y = -r - H * .1;
@@ -4253,7 +4254,7 @@ function flyMoveShip(dt) {
     for (const d of flyPads.values()) { if (d === 'L') L = true; else if (d === 'R') R = true; else if (d === 'U') Up = true; else if (d === 'D') D = true; }
     ix = (R ? 1 : 0) - (L ? 1 : 0); iy = (D ? 1 : 0) - (Up ? 1 : 0);
   }
-  if (ix || iy || flyPtr.id !== null) S.idle = 0;
+  if (ix || iy || flyPtr.id !== null) { S.idle = 0; S.acted = true; }
   let tx = 0, ty = 0, k = 14;                 // k: makin besar makin cepat menuruti masukan
   if (ix || iy) {
     const n = FLY_VMAX * U / Math.hypot(ix, iy);
@@ -4481,6 +4482,7 @@ function flyListen() {
   const cv = flyG.cv, pad = document.getElementById('flyPad');
   flyBind(window, 'keydown', e => {
     if (!fly.on || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (fly.paused && e.code === 'Space' && document.activeElement.closest('#flyPaused')) return;   // tombol kartu bekerja biasa
     if (e.code === 'Space' || e.code === 'Escape') {
       if (fly.phase === 'end') return;
       e.preventDefault();
@@ -4493,7 +4495,7 @@ function flyListen() {
     flyKeys[d] = true;
   });
   flyBind(window, 'keyup', e => {
-    if (e.code === 'Space') e.preventDefault();
+    if (e.code === 'Space' && !(fly.paused && document.activeElement.closest('#flyPaused'))) e.preventDefault();
     const d = FLY_KEYMAP[e.code];
     if (d) flyKeys[d] = false;
   });
