@@ -424,7 +424,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 .lvl-name{display:block;font-size:19px;color:inherit;line-height:1.2;}
 .lvl-detail{font-size:15px;}
 .lvl-stars-row{display:block;font-size:24px;line-height:1.1;margin-top:2px;}
-.lvl-stars-row i{font-style:normal;color:#7f98aa;}
+.lvl-stars-row i{font-style:normal;color:#6f8799;}
 .lvl-stars-row i.on{color:#f0a400;}
 .lvl-go{width:44px;height:44px;border-radius:50%;background:#ffc928;color:#4a2c00;display:flex;align-items:center;justify-content:center;font-size:18px;padding-left:3px;flex-shrink:0;}
 .diff-row{width:100%;max-width:720px;margin:0 auto;}
@@ -502,6 +502,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 }
 .ear{animation:ear 1.6s ease-in-out infinite;}
 @keyframes ear{0%,100%{transform:translateY(-50%) scale(1);}50%{transform:translateY(-50%) scale(1.25);}}
+@media(max-width:340px){.seg-i{letter-spacing:-4px!important;font-size:12px!important;}}
 @media(max-width:400px){.hdr-title{font-size:19px;}}
 @media(prefers-reduced-motion:reduce){.splash-content,.ear,.cloud,.tara-eyes,.tara-hand,.tile.hop{animation:none;}}
 </style>
@@ -2624,7 +2625,8 @@ function showResult() {
   const again = document.getElementById('replayBtn');
   again.classList.toggle('primary', stars === 0);
   again.classList.toggle('secondary', stars > 0);
-  if (stars > 0 && idx >= 0 && idx < catLevels.length - 1) {
+  const open = stars > 0 || getStars(state.lvlId) > 0; // level berikutnya sudah terbuka
+  if (open && idx >= 0 && idx < catLevels.length - 1) {
     nextBtn.style.display = 'block';
     nextBtn.dataset.nextId = catLevels[idx+1].id;
   } else {
@@ -2675,7 +2677,7 @@ function toggleMute() {
 
 // Pilihan di dalam permainan ikut disebut saat diketuk
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('.ut-pc-btn,.diff-btn,#bldThemes .gm-chip,.lvl-item.locked');
+  const b = e.target.closest && e.target.closest('.ut-pc-btn,.diff-btn,.theme-chip,.lvl-item.locked');
   if (!b) return;
   if (b.classList.contains('locked')) { speakFact('Selesaikan level sebelumnya dulu, ya!'); return; }
   const main = b.querySelector('b'), sub = b.querySelector('small');
@@ -3023,7 +3025,7 @@ function pictureSvg(parts, deco = [], cls = '') {
 // Layar pilih gambar
 function showBld() {
   segButtons('bldLevels', BLD_LV.map(([k, t, s], i) => [i, t, s]), bld.lv, 'setBldLv');
-  document.getElementById('bldThemes').innerHTML = BLD_THEMES.map(([k, e, t]) => `<button class="gm-chip${k === bld.theme ? ' on' : ''}" onclick="bld.theme='${k}';showBld()">${e} ${t}</button>`).join('');
+  document.getElementById('bldThemes').innerHTML = BLD_THEMES.map(([k, e, t]) => `<button class="gm-chip theme-chip${k === bld.theme ? ' on' : ''}" onclick="bld.theme='${k}';showBld()">${e} ${t}</button>`).join('');
   document.getElementById('bldGrid').innerHTML = PATTERNS.map((p, i) => p.theme !== bld.theme ? '' : `
     <button class="bld-pick" onclick="startBld(${i})">${pictureSvg(p.parts, p.deco)}<span>${p.name}</span><small>${'⭐'.repeat(getStars('bld_' + p.id))}${'☆'.repeat(3 - getStars('bld_' + p.id))}</small></button>`).join('');
   showScreen('bldMenu');
