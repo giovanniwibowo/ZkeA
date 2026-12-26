@@ -470,7 +470,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 .seg-i{display:block;font-style:normal;font-size:24px;line-height:1.15;white-space:nowrap;}
 .ut-player-count .ut-pc-btn{padding:9px 4px;min-width:0;}
 .ut-pc-btn b{font-weight:600;}
-#pc1 .seg-i,#pc2 .seg-i,#pc3 .seg-i,#pc4 .seg-i,#memPlayers .seg-i,#whoPlayers .seg-i,#bldPlayers .seg-i{font-size:clamp(13px,4vw,20px);letter-spacing:-2px;min-height:24px;}
+#pc1 .seg-i,#pc2 .seg-i,#pc3 .seg-i,#pc4 .seg-i,#memPlayers .seg-i,#whoPlayers .seg-i,#bldPlayers .seg-i,#rktPlayers .seg-i,#solPlayers .seg-i{font-size:clamp(13px,4vw,20px);letter-spacing:-2px;min-height:24px;}
 .rule{display:flex;align-items:center;gap:12px;}.rule p{flex:1;}
 .ear-btn{width:56px;height:56px;border-radius:50%;border:none;background:#dcebff;font-size:26px;flex-shrink:0;cursor:pointer;}
 /* tablet dan layar lebar */
@@ -532,7 +532,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 .sun.poke svg{animation:puff .6s;}
 .balloon.poke svg{animation:up 1.8s ease-in-out;}
 @keyframes up{0%,100%{transform:translateY(0);}50%{transform:translateY(-120px) rotate(8deg);}}
-@media(min-height:640px){#home .scroll-body,#home .home-wrap{pointer-events:none;}.hello,.tiles{pointer-events:auto;}}
+#home .scroll-body,#home .home-wrap{pointer-events:none;}#home .hello,#home .tiles{pointer-events:auto;}
 /* ubin lebar Misi Roket */
 .tile.t-rkt{grid-column:1/-1;flex-direction:row;align-items:center;--t:#5b3fc4;--d:#38238a;min-height:0;position:relative;}
 .t-rkt .tile-art{flex:none;width:52%;padding:4px 0;}
@@ -565,7 +565,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 .rk-link.gold{background:#ffc928;color:#4a2c00;box-shadow:0 5px 0 #d99a00;grid-column:1/-1;flex-direction:row;gap:14px;font-size:21px;min-height:62px;}
 .rkt-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 12px max(8px,var(--safe-bottom));}
 .rk-note{width:100%;max-width:640px;min-height:48px;background:#fff;color:var(--c-text);border-radius:16px;padding:6px 14px;font-size:15px;font-weight:700;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;}
-#rktSvg{width:100%;max-width:calc(100dvh - 388px);aspect-ratio:1;display:block;flex-shrink:0;}
+#rktSvg{width:100%;max-width:calc(100dvh - 396px);aspect-ratio:1;display:block;flex-shrink:0;}
 .rk-side{width:100%;max-width:640px;display:flex;flex-direction:column;gap:8px;}
 .rk-cell{fill:rgba(255,255,255,.13);stroke:rgba(255,255,255,.3);stroke-width:2;}
 .rk-goal{fill:rgba(255,225,77,.25);stroke:#ffe14d;stroke-width:4;stroke-dasharray:14 10;}
@@ -592,8 +592,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 #rkCount{font-family:'Fredoka',sans-serif;font-weight:700;font-size:210px;fill:#ffe14d;stroke:#3d2ba0;stroke-width:14;paint-order:stroke;transform-box:fill-box;transform-origin:center;}
 #rkCount.pop{animation:pop3 .48s ease-out;}
 @keyframes pop3{0%{transform:scale(.3);opacity:0;}40%{transform:scale(1.12);opacity:1;}100%{transform:scale(1);opacity:.9;}}
-.rk-prog{height:100px;overflow-y:auto;background:rgba(20,14,80,.45);border-radius:18px;padding:7px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;}
-.rk-chip,.rk-slot{width:40px;height:40px;border-radius:12px;flex-shrink:0;}
+.rk-prog{height:108px;position:relative;overflow-y:auto;background:rgba(20,14,80,.45);border-radius:18px;padding:7px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;}
+.rk-chip,.rk-slot{width:44px;height:44px;border-radius:12px;flex-shrink:0;}
 .rk-chip{position:relative;border:none;background:#fff;color:#1d63c4;padding:6px;cursor:pointer;}
 .rk-chip span,.rk-chip svg{display:block;width:100%;height:100%;}
 .rk-chip b{position:absolute;right:-5px;bottom:-5px;background:#ffc928;color:#4a2c00;border-radius:9px;font-size:14px;padding:0 5px;line-height:19px;}
@@ -658,12 +658,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
   .two .rk-note{min-height:42px;font-size:14px;}.two .rk-prog{height:calc(100dvh - 256px);min-height:54px;}
   .rk-ctl{min-height:52px;}
   .two .mk-grid{grid-row:1/3;width:calc(100dvh - 72px);max-width:none;}
+  #rktMenu .page-inner{gap:8px;padding-top:8px;padding-bottom:8px;}#rktMenu .seg-i{display:none;}#rktMenu .ut-pc-btn{min-height:44px;padding:4px;}#rktMenu .rk-link{min-height:56px;font-size:16px;flex-direction:row;gap:8px;}#solSvg .sol-item text{font-size:5.400px;}#solSvg .sol-lbl{font-size:4.800px;}
   .pl-grid{grid-template-columns:repeat(8,1fr);gap:7px;}.pl-name{font-size:14px;}.rk-row{grid-template-columns:1.8fr 1fr 1fr;}.rk-link.gold{grid-column:auto;}
   .win-in{max-width:none;display:grid;grid-template-columns:42% 1fr;gap:4px 18px;align-items:center;}
   .win-scene{grid-row:1/7;}.win-scene svg{max-height:80dvh;}
   .win-in h2{font-size:25px;}.win-fact{font-size:17px;padding:9px 14px;}
 }
-@media(prefers-reduced-motion:reduce){.sky *,.t-rkt .rk-fly,.rk-ast,.rk-planet,.rk-fuel,.win-orbit,.win-planet,.win-stars i,.sol-sun,.sol-spin,.sol-far,.rk-ctl.nudge,.rk-body.spin{animation:none!important;}.c1{transform:translateX(12vw);}.c2{transform:translateX(68vw);}.c3{transform:translateX(-20px);}.balloon{transform:translateX(78vw);}.birds{transform:translateX(40vw);}.rk-ctl.nudge{box-shadow:0 0 0 7px rgba(255,225,77,.95);}}
+@media(prefers-reduced-motion:reduce){.sky *,.t-rkt .rk-fly,.t-rkt .rk-flame,.rk-ast,.rk-planet,.rk-fuel,.win-orbit,.win-planet,.win-stars i,.sol-sun,.sol-spin,.sol-far,.rk-ctl.nudge,.rk-body.spin{animation:none!important;}.c1{transform:translateX(12vw);}.c2{transform:translateX(68vw);}.c3{transform:translateX(-20px);}.balloon{transform:translateX(78vw);}.birds{transform:translateX(40vw);}.rk-ctl.nudge{box-shadow:0 0 0 7px rgba(255,225,77,.95);}}
+@media(max-height:600px) and (orientation:portrait) and (max-width:699px){.tile-art svg{height:46px;}.t-rkt .tile-art svg{height:58px;}}
 </style>
 <!-- ══════════════ HTML SCREENS ══════════════ -->
 <body>
@@ -862,7 +864,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
   <div class="scroll-body"><div class="page-inner">
     <div class="ut-player-count" id="solPlayers"></div>
     <div class="ut-player-count" id="solLevels"></div>
-    <div class="box rule"><p>Geser delapan planet ke urutan yang benar, mulai dari yang paling dekat dengan Matahari.</p><button class="ear-btn" aria-label="Bacakan aturan" onclick="speakFact(this.previousElementSibling.textContent, true)">🔊</button></div>
+    <div class="box rule"><p>Geser delapan planet ke urutan yang benar, mulai dari yang paling dekat dengan Matahari. Ukuran dan jarak di gambar tidak sebenarnya.</p><button class="ear-btn" aria-label="Bacakan aturan" onclick="speakFact(this.previousElementSibling.textContent, true)">🔊</button></div>
     <button class="ut-start-btn" onclick="startSol()">☀️ Mulai Menyusun!</button>
   </div></div>
 </div>
@@ -3330,7 +3332,7 @@ function startRkt(i) {
   openRkt(parseMap(RKT_MAPS[rkt.lv][i]), i, `Ke ${PLANETS[i].n}`);
 }
 function openRkt(m, planet, title) {
-  Object.assign(rkt, {m, planet, prog: [], busy: false, first: true, bad: -1, best: rktSolve(m).length});
+  Object.assign(rkt, {m, planet, prog: [], busy: false, first: true, bad: -1, now: -1, helped: false, best: rktSolve(m).length});
   rkt.loop = rkt.mode === 'solve' && rkt.lv === 2;
   rkt.max = rkt.loop ? rktPlan(m).length + 1 : 16;
   document.getElementById('rktTitle').textContent = title;
@@ -3357,13 +3359,16 @@ function drawRkt() {
   [...m.ast].forEach((k, i) => { const p = cellXY(k); h += `<g transform="translate(${p.x} ${p.y})" id="rkAst${k}"><g class="rk-ast"><path d="${ASTEROID[i % 2]}" fill="#a78bca" stroke="#6b4f94" stroke-width="4"/><circle cx="-10" cy="-8" r="7" fill="#7d62a8"/><circle cx="12" cy="8" r="9" fill="#7d62a8"/><circle cx="9" cy="-17" r="4" fill="#7d62a8"/></g></g>`; });
   h += `<g id="rkFx"></g><g id="rkRocket"><g class="rk-body">${ROCKET}</g></g><text id="rkCount" x="${W / 2}" y="${W / 2 + 70}" text-anchor="middle"></text>`;
   svg.innerHTML = h;
+  svg.classList.remove('fly');
   const s = cellXY(m.s); setRocket(s.x, s.y, 0);
 }
 function drawProg() {
   const el = document.getElementById('rktProg'), n = rkt.prog.length;
   el.innerHTML = rkt.prog.map((p, i) => `<button class="rk-chip${rkt.bad === i ? ' bad' : ''}${rkt.now === i ? ' now' : ''}" onclick="tapChip(${i})" aria-label="${RKT_DIR[p.d][3]}${p.x > 1 ? ' ' + p.x + ' kali' : ''}"><span style="transform:rotate(${RKT_DIR[p.d][2]}deg)">${ARROW}</span>${p.x > 1 ? `<b>×${p.x}</b>` : ''}</button>`).join('')
     + (rkt.loop ? '<i class="rk-slot"></i>'.repeat(Math.max(0, rkt.max - n)) : n ? '' : '<span class="rk-empty">Panahmu muncul di sini</span>');
-  el.scrollTop = el.scrollHeight;
+  // Kartu yang salah atau sedang berjalan selalu terlihat
+  const seen = el.children[rkt.bad >= 0 ? rkt.bad : rkt.now >= 0 ? rkt.now : Math.max(0, n - 1)];
+  if (seen && n) el.scrollTop = seen.offsetTop - 30;
   // Mudah: jalur terlihat selama menyusun
   const path = document.getElementById('rkPath');
   if (path) {
@@ -3425,6 +3430,7 @@ function helpRkt() {
     if (rkt.prog.length + rktSolve(rkt.m, ...(r => [r.k, r.got])(rktSim(rkt.m, rkt.prog))).length > rkt.max) { rkt.prog = []; d = nextMove(); }
     rkt.prog.push({d, x: 1});
   }
+  rkt.helped = true;
   playSound('step'); drawProg();
   rktNote(`Tara menambahkan panah ke ${RKT_DIR[d][3].toLowerCase()}.`, true);
 }
@@ -3497,14 +3503,15 @@ function endFlight(res, at, ang) {
 function winRkt(res) {
   const copy = rkt.mode === 'copy', p = PLANETS[rkt.planet];
   const used = rkt.loop ? rkt.prog.length : res.steps.length, best = rkt.loop ? rkt.max - 1 : rkt.best;
-  const stars = used <= best ? 3 : used <= best + (rkt.loop ? 1 : 2) ? 2 : 1;
+  let stars = used <= best ? 3 : used <= best + (rkt.loop ? 1 : 2) ? 2 : 1;
+  if (rkt.helped) stars = Math.min(stars, 2);
   const fact = p.f[copy ? Math.floor(Math.random() * 3) : rkt.lv];
   if (!copy) setStars(rktKey(rkt.lv, rkt.i), stars);
   document.getElementById('winScene').innerHTML = `<svg viewBox="-150 -120 300 240" aria-hidden="true"><g class="win-planet"><g transform="scale(1.7)">${planetArt(rkt.planet)}</g></g><g class="win-orbit"><g transform="translate(0 -98) rotate(90) scale(.62)">${ROCKET}</g></g></svg>`;
   document.getElementById('winTitle').textContent = copy ? `${pion((rkt.maker + 1) % rkt.n)} sampai di ${p.n}!` : `Sampai di ${p.n}!`;
   document.getElementById('winFact').textContent = fact;
   document.getElementById('winStars').innerHTML = copy ? '' : [1,2,3].map(k => `<i class="${k <= stars ? 'on' : ''}" style="--d:${k * .25}s">★</i>`).join('');
-  document.getElementById('winTip').textContent = copy || stars === 3 ? '' : 'Ada jalan yang lebih singkat. Mau coba cari?';
+  document.getElementById('winTip').textContent = copy || stars === 3 ? '' : rkt.helped ? 'Hebat! Coba lagi tanpa bantuan untuk bintang ketiga.' : 'Ada jalan yang lebih singkat. Mau coba cari?';
   const next = document.getElementById('winNext');
   if (copy) { next.textContent = '🗺️ Buat peta baru'; next.onclick = () => { rkt.maker = (rkt.maker + 1) % rkt.n; startRktMake(); }; }
   else if (rkt.i < 7) { next.textContent = `Ke ${PLANETS[rkt.i + 1].n} ➜`; next.onclick = () => startRkt(rkt.i + 1); }
@@ -3513,7 +3520,7 @@ function winRkt(res) {
   updateAllStarBadges();
   showScreen('rktWin');
   confetti(); playSound('win');
-  speakFact(`${document.getElementById('winTitle').textContent.replace(/[^\p{L}\p{N} ,.!?-]/gu, '').trim()} ${fact}`);
+  speakFact(`${copy ? pionName((rkt.maker + 1) % rkt.n) + ' s' : 'S'}ampai di ${p.n}! ${fact} ${document.getElementById('winTip').textContent}`);
 }
 
 // Buku planet: fakta yang sudah terbuka
@@ -3522,6 +3529,8 @@ function showPlanetBook() {
   showScreen('rktBook');
 }
 
+const PION_NAMES = {'🦊':'Rubah','🐸':'Katak','🐻':'Beruang','🐼':'Panda','🐯':'Harimau','🐰':'Kelinci','🦁':'Singa','🐵':'Monyet','🐱':'Kucing','🐶':'Anjing','🐨':'Koala','🐷':'Babi','🐔':'Ayam','🐧':'Pinguin','🦄':'Kuda bertanduk','🐙':'Gurita','🐢':'Kura-kura','🦋':'Kupu-kupu','🐮':'Sapi','🐹':'Hamster','🦉':'Burung hantu','🐳':'Paus','🦖':'Dinosaurus','🐝':'Lebah'};
+const pionName = i => PION_NAMES[pion(i)] || `Pemain ${i + 1}`;
 // Mode keluarga: satu orang membuat peta, berikutnya memecahkan
 const MAKE_TOOLS = [['#','Asteroid'],['F','Bintang'],['R','Roket'],['P','Planet'],['.','Hapus']];
 function showRktFamily() {
@@ -3534,6 +3543,7 @@ function startRktMake() {
   rkt.planet = Math.floor(Math.random() * 8);
   document.getElementById('makeTitle').textContent = `${pion(rkt.maker)} membuat peta`;
   showScreen('rktMake'); drawMake();
+  speakFact(`${pionName(rkt.maker)}, ayo buat peta. Pilih benda, lalu ketuk kotak di peta.`);
 }
 function toolIcon(t) {
   const g = {'#': `<path d="${ASTEROID[0]}" fill="#a78bca" stroke="#6b4f94" stroke-width="4"/>`, F: FUEL, R: ROCKET, P: `<g transform="scale(${rkt.planet === 5 ? .68 : .9})">${planetArt(rkt.planet)}</g>`, '.': '<path d="M-20-20L20 20M20-20L-20 20" stroke="#c0263b" stroke-width="11" stroke-linecap="round"/>'}[t];
@@ -3553,11 +3563,12 @@ function putMake(k) {
 }
 function finishRktMake() {
   const str = [0,1,2,3,4,5].map(r => rkt.grid.slice(r * 6, r * 6 + 6).join('')).join('/'), m = parseMap(str), way = rktSolve(m);
-  if (!way) { showToast('Belum ada jalan ke planet. Buang beberapa asteroid, ya!', 3000); playSound('wrong'); return; }
+  if (!way) { showToast('Belum ada jalan ke planet. Buang beberapa asteroid, ya!', 3000); speakFact('Belum ada jalan ke planet. Buang beberapa asteroid, ya!'); playSound('wrong'); return; }
   if (way.length > 16) { showToast('Jalannya terlalu panjang. Dekatkan sedikit, ya!', 3000); return; }
   rkt.custom = m;
   document.getElementById('rktPassMsg').textContent = `Berikan HP ke ${pion((rkt.maker + 1) % rkt.n)}. Ayo terbangkan roketnya!`;
   showScreen('rktPass');
+  speakFact(`Berikan HP ke ${pionName((rkt.maker + 1) % rkt.n)}. Ayo terbangkan roketnya!`);
 }
 function flyCustom() { rkt.mode = 'copy'; openRkt(rkt.custom, rkt.planet, `Ke ${PLANETS[rkt.planet].n}`); }
 
@@ -3579,7 +3590,7 @@ function startSol() {
   speakFact(document.getElementById('solNote').textContent);
 }
 const solPos = i => { const a = SOL_A[i] * Math.PI / 180, r = solR(i); return {x: Math.cos(a) * r, y: Math.sin(a) * r}; };
-const SOL_S = [.1, .125, .13, .115, .19, .155, .155, .155];
+const SOL_S = [.075, .105, .11, .085, .205, .18, .135, .13];
 function solLayout() { return window.innerWidth > window.innerHeight * 1.05 ? {W:166, H:102, x0:106, y0:0, cols:2, cw:30, ch:25.5} : {W:102, H:148, x0:0, y0:104, cols:4, cw:25.5, ch:22}; }
 function trayXY(t) { const L = sol.L; return {x: L.x0 + (t % L.cols + .5) * L.cw, y: L.y0 + (Math.floor(t / L.cols) + .5) * L.ch}; }
 function drawSol() {
