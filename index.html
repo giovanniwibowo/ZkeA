@@ -505,6 +505,165 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 @media(max-width:340px){.seg-i{letter-spacing:-4px!important;font-size:12px!important;}}
 @media(max-width:400px){.hdr-title{font-size:19px;}}
 @media(prefers-reduced-motion:reduce){.splash-content,.ear,.cloud,.tara-eyes,.tara-hand,.tile.hop{animation:none;}}
+
+/* ══════════════ v11: LATAR BERGERAK ══════════════ */
+.cloud{left:0;right:auto;margin:0;animation:none;opacity:1;background:none;width:130px;height:62px;}
+.cloud::before,.cloud::after{display:none;}
+.cloud{will-change:transform;animation:cross var(--s,70s) linear var(--w,0s) infinite;}
+@keyframes cross{from{transform:translateX(-150px);}to{transform:translateX(calc(100vw + 30px));}}
+.cloud svg,.balloon svg,.sun svg,.birds svg{display:block;width:100%;height:auto;overflow:visible;}
+.sky button{position:absolute;border:none;background:none;padding:0;cursor:pointer;pointer-events:auto;}
+.sky button::before,.sky button::after{display:none;}
+.c1{top:11%;--s:64s;--w:-14s;}.c2{top:27%;--s:88s;--w:-60s;}.c3{top:45%;--s:76s;--w:-38s;}
+.sky .cloud{animation:cross var(--s) linear var(--w) infinite;}
+.sun{width:112px;height:112px;right:3%;top:4%;border-radius:50%;background:none;box-shadow:none;}
+.sun .rays{transform-origin:60px 60px;animation:turn 40s linear infinite;}
+@keyframes turn{to{transform:rotate(360deg);}}
+.balloon{width:58px;top:52%;animation:cross 95s linear -20s infinite;}
+.balloon svg{animation:bob 5s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-16px);}}
+.birds{position:absolute;width:74px;top:20%;animation:crossBack 48s linear -8s infinite;}
+@keyframes crossBack{from{transform:translateX(calc(100vw + 20px));}to{transform:translateX(-110px);}}
+.birds path{animation:flap .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center;}
+.birds path:nth-child(2){animation-delay:.2s;}.birds path:nth-child(3){animation-delay:.4s;}
+@keyframes flap{from{transform:scaleY(1);}to{transform:scaleY(.35);}}
+.cloud.poke svg{animation:puff .6s;}
+@keyframes puff{0%,100%{transform:scale(1);}35%{transform:scale(1.25,.8);}70%{transform:scale(.92,1.12);}}
+.sun.poke svg{animation:puff .6s;}
+.balloon.poke svg{animation:up 1.8s ease-in-out;}
+@keyframes up{0%,100%{transform:translateY(0);}50%{transform:translateY(-120px) rotate(8deg);}}
+@media(min-height:640px){#home .scroll-body,#home .home-wrap{pointer-events:none;}.hello,.tiles{pointer-events:auto;}}
+/* ubin lebar Misi Roket */
+.tile.t-rkt{grid-column:1/-1;flex-direction:row;align-items:center;--t:#5b3fc4;--d:#38238a;min-height:0;position:relative;}
+.t-rkt .tile-art{flex:none;width:52%;padding:4px 0;}
+.t-rkt .tile-art svg{height:clamp(66px,11.5vh,120px);}
+.t-rkt .tile-label{flex:1;background:none;color:#fff;font-size:25px;text-align:left;padding:6px 10px 6px 0;}
+.t-rkt .rk-fly{animation:tileFly 3.2s ease-in-out infinite;}
+@keyframes tileFly{0%,100%{transform:translate(0,3px);}50%{transform:translate(9px,-4px);}}
+.tile-new{position:absolute;right:12px;top:10px;background:#ffc928;color:#4a2c00;border-radius:20px;padding:3px 11px;font-size:13px;font-weight:800;}
+@media(max-width:699px) and (orientation:portrait){.hello-tara svg{height:clamp(76px,13vh,130px);}.tile-art svg{height:clamp(52px,9.2vh,96px);}.tile{min-height:0;}.home-wrap{gap:8px;}.tiles{gap:10px;}.tile-label{padding:6px 6px 8px;}.bubble{min-height:62px;padding-top:8px;padding-bottom:8px;}}
+@media(min-width:700px) and (min-height:481px){.tile-art svg{height:clamp(72px,13.5vh,150px);}.t-rkt .tile-art svg{height:clamp(80px,13vh,140px);}.t-rkt .tile-label{font-size:34px;}}
+@media(max-height:480px) and (orientation:landscape){.tile-art svg{height:15.5vh;}.t-rkt .tile-art svg{height:15vh;}.t-rkt .tile-label{font-size:21px;}.tile-label{padding:3px;}.tiles{gap:8px;}.tile-new{top:6px;}}
+
+/* ══════════════ MISI ROKET ══════════════ */
+.space{background:#4a35b0 linear-gradient(#3d2ba0 0%,#5a43c6 48%,#2f6fd0 100%);}
+.space::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1.4px,transparent 1.6px),radial-gradient(#ffe89a 1.8px,transparent 2px),radial-gradient(#fff 1px,transparent 1.2px);background-size:92px 92px,150px 150px,58px 58px;background-position:12px 20px,60px 74px,34px 8px;opacity:.75;}
+.space>*{position:relative;}
+.space .page-inner{gap:12px;}
+.pl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.pl-card{background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.35);border-radius:22px;padding:8px 2px 8px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:0;}
+.pl-card:active{transform:scale(.95);}
+.pl-card svg{width:100%;max-width:120px;height:clamp(54px,9.5vh,110px);}
+.pl-name{font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:clamp(14px,3.9vw,20px);}
+.pl-stars i,.win-stars i{font-style:normal;color:rgba(255,255,255,.45);}
+.pl-stars{font-size:18px;line-height:1;}
+.pl-stars i.on,.win-stars i.on{color:#ffd93b;}
+.rk-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.rk-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;border:none;border-radius:22px;background:#fff;color:var(--c-text);font-family:'Fredoka','Nunito',sans-serif;font-weight:600;font-size:18px;line-height:1.15;cursor:pointer;box-shadow:0 5px 0 #b9c4ec;padding:8px;text-align:center;}
+.rk-link:active{transform:translateY(4px);box-shadow:0 1px 0 #b9c4ec;}
+.rk-link i{font-style:normal;font-size:29px;line-height:1.1;}
+.rk-link.gold{background:#ffc928;color:#4a2c00;box-shadow:0 5px 0 #d99a00;grid-column:1/-1;flex-direction:row;gap:14px;font-size:21px;min-height:62px;}
+.rkt-body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 12px max(8px,var(--safe-bottom));}
+.rk-note{width:100%;max-width:640px;min-height:48px;background:#fff;color:var(--c-text);border-radius:16px;padding:6px 14px;font-size:15px;font-weight:700;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;}
+#rktSvg{width:100%;max-width:calc(100dvh - 388px);aspect-ratio:1;display:block;flex-shrink:0;}
+.rk-side{width:100%;max-width:640px;display:flex;flex-direction:column;gap:8px;}
+.rk-cell{fill:rgba(255,255,255,.13);stroke:rgba(255,255,255,.3);stroke-width:2;}
+.rk-goal{fill:rgba(255,225,77,.25);stroke:#ffe14d;stroke-width:4;stroke-dasharray:14 10;}
+.rk-line{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 20;}
+#rkRocket{transition:transform .42s ease-in-out;}
+.rk-flame{transform-origin:0 28px;transform:scaleY(.35);transition:transform .2s;}
+.fly .rk-flame{animation:flame .16s linear infinite alternate;}
+@keyframes flame{from{transform:scaleY(.85);}to{transform:scaleY(1.35);}}
+.rk-body.spin{animation:rkSpin .9s ease-out;}
+@keyframes rkSpin{0%{transform:rotate(0);}100%{transform:rotate(720deg) scale(.8);}}
+.rk-ast{animation:rock 6s ease-in-out infinite alternate;}
+@keyframes rock{from{transform:rotate(-7deg);}to{transform:rotate(7deg);}}
+.rk-ast.hit{animation:hit .45s linear 2;}
+@keyframes hit{0%,100%{transform:translate(0,0);}25%{transform:translate(-9px,5px);}75%{transform:translate(9px,-5px);}}
+.rk-planet{animation:bobS 3.4s ease-in-out infinite;}
+@keyframes bobS{0%,100%{transform:translateY(-3px);}50%{transform:translateY(4px);}}
+.rk-fuel{animation:glow 1.5s ease-in-out infinite;}
+@keyframes glow{0%,100%{transform:scale(.88);}50%{transform:scale(1.04);}}
+.got{opacity:0;transition:opacity .25s;}
+.rk-puff{fill:#fff;transform-box:fill-box;transform-origin:center;animation:puffOut 1.2s ease-out forwards;}
+@keyframes puffOut{from{opacity:.85;transform:scale(.6);}to{opacity:0;transform:scale(2);}}
+.rk-bit{animation:bit .8s ease-out forwards;transform-box:fill-box;transform-origin:center;}
+@keyframes bit{from{opacity:1;transform:rotate(var(--a)) translateX(0);}to{opacity:0;transform:rotate(var(--a)) translateX(75px) scale(.4);}}
+#rkCount{font-family:'Fredoka',sans-serif;font-weight:700;font-size:210px;fill:#ffe14d;stroke:#3d2ba0;stroke-width:14;paint-order:stroke;transform-box:fill-box;transform-origin:center;}
+#rkCount.pop{animation:pop3 .48s ease-out;}
+@keyframes pop3{0%{transform:scale(.3);opacity:0;}40%{transform:scale(1.12);opacity:1;}100%{transform:scale(1);opacity:.9;}}
+.rk-prog{height:100px;overflow-y:auto;background:rgba(20,14,80,.45);border-radius:18px;padding:7px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;}
+.rk-chip,.rk-slot{width:40px;height:40px;border-radius:12px;flex-shrink:0;}
+.rk-chip{position:relative;border:none;background:#fff;color:#1d63c4;padding:6px;cursor:pointer;}
+.rk-chip span,.rk-chip svg{display:block;width:100%;height:100%;}
+.rk-chip b{position:absolute;right:-5px;bottom:-5px;background:#ffc928;color:#4a2c00;border-radius:9px;font-size:14px;padding:0 5px;line-height:19px;}
+.rk-chip.now{background:#ffe14d;transform:scale(1.12);}
+.rk-chip.bad{background:#c0263b;color:#fff;animation:hit .4s linear 2;}
+.rk-slot{border:2px dashed rgba(255,255,255,.6);}
+.rk-empty{color:#fff;font-size:15px;font-weight:700;margin:auto;}
+.rk-keys{display:grid;grid-template-columns:repeat(4,1fr) .8fr;gap:8px;}
+.rk-ctl{border:none;border-radius:18px;min-height:60px;background:#fff;color:#1d63c4;box-shadow:0 5px 0 #b9c4ec;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:24px;font-family:'Fredoka','Nunito',sans-serif;font-weight:600;padding:0 6px;}
+.rk-ctl svg{width:38px;height:38px;}
+.rk-ctl:active{transform:translateY(4px);box-shadow:0 1px 0 #b9c4ec;}
+.rk-ctl:disabled,.rk-ctl.go:disabled{background:#a9a6dd;color:#4b4786;box-shadow:0 5px 0 #7f7bc0;}
+.rk-acts{display:grid;grid-template-columns:56px 56px 1fr;gap:8px;}
+.rk-ctl.go{background:#ffc928;color:#4a2c00;box-shadow:0 5px 0 #d99a00;font-size:22px;}
+.rk-ctl.nudge{animation:nudge .8s ease-in-out infinite;}
+@keyframes nudge{0%,100%{box-shadow:0 5px 0 #b9c4ec,0 0 0 0 rgba(255,225,77,.95);}50%{box-shadow:0 5px 0 #b9c4ec,0 0 0 9px rgba(255,225,77,.95);}}
+#rktWin{align-items:center;overflow-y:auto;text-align:center;color:#fff;padding:12px 18px;}
+.win-in{margin:auto;width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.win-scene{width:100%;}.win-scene svg{width:100%;max-height:36dvh;overflow:visible;display:block;}
+.win-planet{animation:rise 1s cubic-bezier(.2,1.3,.5,1) both;}
+@keyframes rise{from{transform:scale(.1);}to{transform:scale(1);}}
+.win-orbit{animation:turn 5s linear infinite;}
+.win-in h2{font-size:30px;line-height:1.1;}
+.win-stars{font-size:44px;line-height:1;height:46px;}
+.win-stars:empty,.win-tip:empty{display:none;}
+.win-stars i{display:inline-block;animation:starIn .5s cubic-bezier(.3,1.7,.5,1) var(--d) both;}
+@keyframes starIn{from{transform:scale(0) rotate(-120deg);}to{transform:scale(1);}}
+.win-fact{background:#fff;color:var(--c-text);border-radius:20px;padding:13px 18px;font-size:19px;font-weight:700;line-height:1.35;border:none;width:100%;font-family:inherit;cursor:pointer;}
+.win-tip{font-size:16px;font-weight:700;}
+.win-btns{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;}
+.win-btns .rk-ctl{min-height:56px;font-size:17px;}.win-btns .go{grid-column:1/-1;font-size:20px;}
+.book-row{display:flex;gap:12px;background:#fff;border-radius:22px;padding:12px;color:var(--c-text);align-items:flex-start;}
+.book-row>svg{width:86px;flex-shrink:0;}.book-row>div{flex:1;min-width:0;}
+.book-row h3{font-size:20px;margin-bottom:4px;}
+.book-fact{display:block;width:100%;text-align:left;border:none;background:#e6f0ff;border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.35;color:var(--c-text);margin-top:6px;cursor:pointer;font-weight:600;min-height:48px;}
+.book-lock{font-size:15px;color:var(--c-muted);margin-top:8px;}
+.mk-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%;max-width:min(560px,calc(100dvh - 310px));}
+.mk-cell{aspect-ratio:1;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);border-radius:12px;padding:2px;cursor:pointer;min-width:0;}
+.mk-cell svg,.mk-tool svg{display:block;width:100%;height:100%;overflow:visible;}
+.mk-tools{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:100%;max-width:560px;}
+.mk-tool{border:3px solid transparent;background:#d9dcf6;border-radius:16px;padding:4px 2px;cursor:pointer;color:var(--c-text);font-size:14px;font-weight:800;min-height:76px;display:flex;flex-direction:column;align-items:center;}
+.mk-tool svg{height:42px;}
+.mk-tool.on{border-color:#ffc928;background:#fff;}
+#rktPass{align-items:center;justify-content:center;padding:20px;text-align:center;}
+/* tata surya */
+#solSvg{width:100%;display:block;touch-action:none;}
+.sol-sky{fill:#2b1f80;}.sol-tray{fill:rgba(255,255,255,.2);}
+.sol-orbit{fill:none;stroke:rgba(255,255,255,.38);stroke-width:.35;}
+.sol-sun{animation:glow 3s ease-in-out infinite;}
+.sol-slot circle{fill:rgba(255,255,255,.14);stroke:#ffe14d;stroke-width:.6;stroke-dasharray:2 1.3;}
+#solSvg text{font-family:'Fredoka','Nunito',sans-serif;font-weight:600;fill:#fff;text-anchor:middle;font-size:4.300px;}
+#solSvg .sol-slot text{font-size:6.500px;fill:#ffe14d;}
+#solSvg .sol-lbl{font-size:3.900px;paint-order:stroke;stroke:#2b1f80;stroke-width:1px;}
+.sol-item{cursor:grab;}.sol-item.held text{opacity:0;}
+.sol-spin{animation:solGo var(--t) linear infinite;}
+@keyframes solGo{to{transform:rotate(-360deg);}}
+.sol-far{animation:solFar 1.4s ease-out;}
+@keyframes solFar{from{transform:scale(1.9) translate(50px,50px);}to{transform:none;}}
+@media(max-height:480px) and (orientation:landscape){
+  .rkt-body.two{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:6px 14px;padding:6px 14px;align-items:start;}
+  .two #rktSvg{grid-row:1/3;width:calc(100dvh - 72px);max-width:none;}
+  .two .rk-note{min-height:42px;font-size:14px;}.two .rk-prog{height:calc(100dvh - 256px);min-height:54px;}
+  .rk-ctl{min-height:52px;}
+  .two .mk-grid{grid-row:1/3;width:calc(100dvh - 72px);max-width:none;}
+  .pl-grid{grid-template-columns:repeat(8,1fr);gap:7px;}.pl-name{font-size:14px;}.rk-row{grid-template-columns:1.8fr 1fr 1fr;}.rk-link.gold{grid-column:auto;}
+  .win-in{max-width:none;display:grid;grid-template-columns:42% 1fr;gap:4px 18px;align-items:center;}
+  .win-scene{grid-row:1/7;}.win-scene svg{max-height:80dvh;}
+  .win-in h2{font-size:25px;}.win-fact{font-size:17px;padding:9px 14px;}
+}
+@media(prefers-reduced-motion:reduce){.sky *,.t-rkt .rk-fly,.rk-ast,.rk-planet,.rk-fuel,.win-orbit,.win-planet,.win-stars i,.sol-sun,.sol-spin,.sol-far,.rk-ctl.nudge,.rk-body.spin{animation:none!important;}.c1{transform:translateX(12vw);}.c2{transform:translateX(68vw);}.c3{transform:translateX(-20px);}.balloon{transform:translateX(78vw);}.birds{transform:translateX(40vw);}.rk-ctl.nudge{box-shadow:0 0 0 7px rgba(255,225,77,.95);}}
 </style>
 <!-- ══════════════ HTML SCREENS ══════════════ -->
 <body>
@@ -512,7 +671,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 
 <!-- ── SPLASH ── -->
 <div id="splash" class="screen active">
-  <div class="sky" aria-hidden="true"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i>
+  <div class="sky" aria-hidden="true"><button class="sun" tabindex="-1" onclick="pokeSky(this,'sun')"><svg viewBox="0 0 120 120" aria-hidden="true"><g class="rays" fill="#ffd84d" opacity=".75"><path d="M54 24L60 3 66 24Z" transform="rotate(0 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(30 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(60 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(90 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(120 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(150 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(180 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(210 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(240 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(270 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(300 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(330 60 60)"/></g><circle cx="60" cy="60" r="32" fill="#ffd21f"/><circle cx="50" cy="56" r="3.500" fill="#7a4a00"/><circle cx="70" cy="56" r="3.500" fill="#7a4a00"/><path d="M50 67Q60 76 70 67" stroke="#7a4a00" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="43" cy="65" r="4" fill="#ff9d5c" opacity=".7"/><circle cx="77" cy="65" r="4" fill="#ff9d5c" opacity=".7"/></svg></button><i class="birds"><svg viewBox="0 0 74 34" aria-hidden="true" fill="none" stroke="#33658a" stroke-width="3" stroke-linecap="round"><path d="M4 12q6-9 12 0 6-9 12 0"/><path d="M34 24q5-8 10 0 5-8 10 0"/><path d="M46 8q5-7 10 0 5-7 10 0"/></svg></i><button class="cloud c1" tabindex="-1" onclick="pokeSky(this,'cloud')"><svg viewBox="0 0 130 62" aria-hidden="true"><path d="M26 60a22 22 0 0 1-2-44 30 30 0 0 1 54-6 22 22 0 0 1 30 14 18 18 0 0 1-2 36Z" fill="#fff"/></svg></button><button class="cloud c2" tabindex="-1" onclick="pokeSky(this,'cloud')"><svg viewBox="0 0 130 62" aria-hidden="true"><path d="M26 60a22 22 0 0 1-2-44 30 30 0 0 1 54-6 22 22 0 0 1 30 14 18 18 0 0 1-2 36Z" fill="#fff"/></svg></button><button class="cloud c3" tabindex="-1" onclick="pokeSky(this,'cloud')"><svg viewBox="0 0 130 62" aria-hidden="true"><path d="M26 60a22 22 0 0 1-2-44 30 30 0 0 1 54-6 22 22 0 0 1 30 14 18 18 0 0 1-2 36Z" fill="#fff"/></svg></button><button class="balloon" tabindex="-1" onclick="pokeSky(this,'balloon')"><svg viewBox="0 0 60 92" aria-hidden="true"><path d="M30 2C8 2 2 18 2 30c0 16 16 26 20 36h16c4-10 20-20 20-36C58 18 52 2 30 2Z" fill="#ff6b6b"/><path d="M30 2C18 6 16 20 16 32c0 14 7 24 9 34h10c2-10 9-20 9-34C44 20 42 6 30 2Z" fill="#ffd84d"/><path d="M23 66l2 10M37 66l-2 10" stroke="#8a4b12" stroke-width="2"/><rect x="22" y="75" width="16" height="13" rx="3" fill="#b8692e"/></svg></button>
     <svg class="hills" viewBox="0 0 400 130" preserveAspectRatio="none"><path d="M0 60Q90 0 200 50T400 36V130H0Z" fill="#a5e07c"/><path d="M0 92Q110 44 230 86T400 74V130H0Z" fill="#7fcf5c"/></svg></div>
   <div class="splash-content">
     <h1 class="splash-title" aria-label="Dari Z ke A"><span style="color:#d6223b">D</span><span style="color:#c25700">a</span><span style="color:#1f7a3d">r</span><span style="color:#1d63c4">i</span> <span class="big" style="color:#7a3fc0">Z</span> <span style="color:#c2267a">k</span><span style="color:#0b7a75">e</span> <span class="big" style="color:#d6223b">A</span></h1>
@@ -523,7 +682,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 
 <!-- ── HOME ── -->
 <div id="home" class="screen">
-  <div class="sky" aria-hidden="true"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i>
+  <div class="sky" aria-hidden="true"><button class="sun" tabindex="-1" onclick="pokeSky(this,'sun')"><svg viewBox="0 0 120 120" aria-hidden="true"><g class="rays" fill="#ffd84d" opacity=".75"><path d="M54 24L60 3 66 24Z" transform="rotate(0 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(30 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(60 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(90 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(120 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(150 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(180 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(210 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(240 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(270 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(300 60 60)"/><path d="M54 24L60 3 66 24Z" transform="rotate(330 60 60)"/></g><circle cx="60" cy="60" r="32" fill="#ffd21f"/><circle cx="50" cy="56" r="3.500" fill="#7a4a00"/><circle cx="70" cy="56" r="3.500" fill="#7a4a00"/><path d="M50 67Q60 76 70 67" stroke="#7a4a00" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="43" cy="65" r="4" fill="#ff9d5c" opacity=".7"/><circle cx="77" cy="65" r="4" fill="#ff9d5c" opacity=".7"/></svg></button><i class="birds"><svg viewBox="0 0 74 34" aria-hidden="true" fill="none" stroke="#33658a" stroke-width="3" stroke-linecap="round"><path d="M4 12q6-9 12 0 6-9 12 0"/><path d="M34 24q5-8 10 0 5-8 10 0"/><path d="M46 8q5-7 10 0 5-7 10 0"/></svg></i><button class="cloud c1" tabindex="-1" onclick="pokeSky(this,'cloud')"><svg viewBox="0 0 130 62" aria-hidden="true"><path d="M26 60a22 22 0 0 1-2-44 30 30 0 0 1 54-6 22 22 0 0 1 30 14 18 18 0 0 1-2 36Z" fill="#fff"/></svg></button><button class="cloud c2" tabindex="-1" onclick="pokeSky(this,'cloud')"><svg viewBox="0 0 130 62" aria-hidden="true"><path d="M26 60a22 22 0 0 1-2-44 30 30 0 0 1 54-6 22 22 0 0 1 30 14 18 18 0 0 1-2 36Z" fill="#fff"/></svg></button><button class="cloud c3" tabindex="-1" onclick="pokeSky(this,'cloud')"><svg viewBox="0 0 130 62" aria-hidden="true"><path d="M26 60a22 22 0 0 1-2-44 30 30 0 0 1 54-6 22 22 0 0 1 30 14 18 18 0 0 1-2 36Z" fill="#fff"/></svg></button><button class="balloon" tabindex="-1" onclick="pokeSky(this,'balloon')"><svg viewBox="0 0 60 92" aria-hidden="true"><path d="M30 2C8 2 2 18 2 30c0 16 16 26 20 36h16c4-10 20-20 20-36C58 18 52 2 30 2Z" fill="#ff6b6b"/><path d="M30 2C18 6 16 20 16 32c0 14 7 24 9 34h10c2-10 9-20 9-34C44 20 42 6 30 2Z" fill="#ffd84d"/><path d="M23 66l2 10M37 66l-2 10" stroke="#8a4b12" stroke-width="2"/><rect x="22" y="75" width="16" height="13" rx="3" fill="#b8692e"/></svg></button>
     <svg class="hills" viewBox="0 0 400 130" preserveAspectRatio="none"><path d="M0 60Q90 0 200 50T400 36V130H0Z" fill="#a5e07c"/><path d="M0 92Q110 44 230 86T400 74V130H0Z" fill="#7fcf5c"/></svg></div>
   <div class="home-top">
     <button class="parent-btn" onclick="showScreen('parents')">Orang tua</button>
@@ -537,6 +696,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <span class="bubble"><b>Halo! Aku Tara.</b><span id="helloText">Mau main apa?</span><i class="ear" aria-hidden="true">🔊</i></span>
       </button>
       <nav class="tiles" aria-label="Pilih permainan">
+        <button class="tile t-rkt" data-say="Misi Roket" onclick="openTile(this, showRkt)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 190 84"><g fill="#fff"><circle cx="16" cy="18" r="2"/><circle cx="62" cy="10" r="1.500"/><circle cx="96" cy="70" r="2"/><circle cx="176" cy="74" r="1.800"/><circle cx="34" cy="66" r="1.500"/></g><circle cx="152" cy="40" r="24" fill="#efd08c"/><path d="M130 32H175M129 46H175" stroke="#d1a24e" stroke-width="4"/><ellipse cx="152" cy="40" rx="37" ry="9" fill="none" stroke="#ffe6b0" stroke-width="5" transform="rotate(-14 152 40)" stroke-dasharray="88 40" stroke-dashoffset="-4"/><path d="M20 62Q46 76 62 54" stroke="#fff" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round" fill="none"/><g class="rk-fly"><g class="fly" transform="translate(84 42) rotate(72) scale(.72)"><g class="rk-flame"><path d="M-13 30Q0 70 13 30Z" fill="#ff7a1a"/><path d="M-7 30Q0 54 7 30Z" fill="#ffe14d"/></g><path d="M-17 8L-32 32-15 27ZM17 8L32 32 15 27Z" fill="#e8364f"/><path d="M0-44Q21-20 17 28H-17Q-21-20 0-44Z" fill="#fff"/><path d="M0-44Q12-31 15-16H-15Q-12-31 0-44Z" fill="#e8364f"/><circle cy="-1" r="10.500" fill="#1d63c4"/><circle cy="-1" r="7" fill="#aee3ff"/><circle cx="-2.500" cy="-3.500" r="2.200" fill="#fff"/><rect x="-11" y="25" width="22" height="6" rx="2" fill="#7b8aa8"/></g></g></svg></span><span class="tile-label">Misi Roket</span><span class="tile-new">BARU</span></button>
         <button class="tile t-ut" data-say="Ular Tangga" onclick="openTile(this, showUtSetup)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><g stroke="#8a4b12" stroke-width="5" stroke-linecap="round"><path d="M20 76L38 10M40 80L58 14"/><path d="M24 62l20 5M29 45l20 5M33 29l20 5" stroke-width="4"/></g><path d="M108 74C84 86 72 66 88 56s18-24 0-26-20-10-10-18" fill="none" stroke="#2e9e4f" stroke-width="12" stroke-linecap="round"/><path d="M108 74C84 86 72 66 88 56s18-24 0-26-20-10-10-18" fill="none" stroke="#8fe08a" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/><circle cx="79" cy="13" r="10" fill="#2e9e4f"/><circle cx="75" cy="10" r="3" fill="#fff"/><circle cx="83" cy="10" r="3" fill="#fff"/><circle cx="75" cy="10.500" r="1.500"/><circle cx="83" cy="10.500" r="1.500"/><path d="M79 22v7" stroke="#e53950" stroke-width="2.500"/></svg></span><span class="tile-label">Ular Tangga</span></button>
         <button class="tile t-bld" data-say="Tukang Bangun" onclick="openTile(this, showBld)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><path d="M60 4L98 36H22Z" fill="#ef4b5f"/><rect x="30" y="38" width="42" height="42" fill="#ffd23f"/><rect x="74" y="38" width="18" height="42" fill="#2f80ed"/><path d="M44 80V64a8 8 0 0 1 16 0v16Z" fill="#8a4b12"/><circle cx="83" cy="52" r="5" fill="#fff"/><circle cx="106" cy="68" r="12" fill="#ff8c2b"/><path d="M4 80l12-24 12 24Z" fill="#27ae60"/></svg></span><span class="tile-label">Tukang Bangun</span></button>
         <button class="tile t-mem" data-say="Memori" onclick="openTile(this, showMemSetup)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><g transform="rotate(-10 38 44)"><rect x="12" y="10" width="46" height="64" rx="9" fill="#fff" stroke="#0f8f83" stroke-width="4"/><path d="M35 24l5.500 11.500 12.500 1.500-9.200 8.600 2.400 12.400L35 52l-11.200 6 2.400-12.400L17 37l12.500-1.500Z" fill="#ffb400"/></g><g transform="rotate(10 84 44)"><rect x="62" y="10" width="46" height="64" rx="9" fill="#fff" stroke="#0f8f83" stroke-width="4"/><path d="M85 24l5.500 11.500 12.500 1.500-9.200 8.600 2.400 12.400L85 52l-11.200 6 2.400-12.400L67 37l12.500-1.500Z" fill="#ffb400"/></g></svg></span><span class="tile-label">Memori</span></button>
@@ -606,6 +766,117 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
     <div class="mem-grid" id="memGrid"></div>
     <div class="gm-note" id="memNote" aria-live="polite"></div>
   </div></div>
+</div>
+
+<!-- ── MISI ROKET ── -->
+<div id="rktMenu" class="screen space">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showHome()">←</button>
+    <div class="hdr-title">🚀 Misi Roket</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="scroll-body"><div class="page-inner">
+    <div class="ut-player-count" id="rktLevels"></div>
+    <div class="pl-grid" id="rktGrid"></div>
+    <div class="rk-row">
+      <button class="rk-link gold" data-say="Susun Tata Surya" onclick="openTile(this, showSol)"><i>☀️</i>Bonus: Susun Tata Surya</button>
+      <button class="rk-link" data-say="Buku Planet" onclick="openTile(this, showPlanetBook)"><i>📖</i>Buku Planet</button>
+      <button class="rk-link" data-say="Buat peta untuk keluarga" onclick="openTile(this, showRktFamily)"><i>👨‍👩‍👧</i>Buat Peta</button>
+    </div>
+  </div></div>
+</div>
+<div id="rktGame" class="screen space">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="rkt.mode==='copy'?showRktFamily():showRkt()">←</button>
+    <div class="hdr-title" id="rktTitle"></div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="rkt-body two">
+    <svg id="rktSvg" role="img" aria-label="Peta misi"></svg>
+    <div class="rk-note" id="rktNote" aria-live="polite"></div>
+    <div class="rk-side">
+      <div class="rk-prog" id="rktProg"></div>
+      <div class="rk-keys"><button class="rk-ctl" id="rkL" aria-label="Kiri" onclick="addMove('L')"><svg viewBox="0 0 40 40" aria-hidden="true" style="transform:rotate(270deg)"><path d="M20 4L36 21H26V36H14V21H4Z" fill="currentColor"/></svg></button><button class="rk-ctl" id="rkU" aria-label="Atas" onclick="addMove('U')"><svg viewBox="0 0 40 40" aria-hidden="true" style="transform:rotate(0deg)"><path d="M20 4L36 21H26V36H14V21H4Z" fill="currentColor"/></svg></button><button class="rk-ctl" id="rkD" aria-label="Bawah" onclick="addMove('D')"><svg viewBox="0 0 40 40" aria-hidden="true" style="transform:rotate(180deg)"><path d="M20 4L36 21H26V36H14V21H4Z" fill="currentColor"/></svg></button><button class="rk-ctl" id="rkR" aria-label="Kanan" onclick="addMove('R')"><svg viewBox="0 0 40 40" aria-hidden="true" style="transform:rotate(90deg)"><path d="M20 4L36 21H26V36H14V21H4Z" fill="currentColor"/></svg></button><button class="rk-ctl" id="rktUndo" aria-label="Hapus panah terakhir" onclick="undoMove()">⌫</button></div>
+      <div class="rk-acts"><button class="rk-ctl" id="rktClear" aria-label="Kosongkan" onclick="clearMoves()">🗑️</button><button class="rk-ctl" aria-label="Bantu aku" onclick="helpRkt()">💡</button><button class="rk-ctl go" id="rktGo" onclick="launchRkt()">🚀 Luncurkan!</button></div>
+    </div>
+  </div>
+</div>
+<div id="rktWin" class="screen space">
+  <div class="win-in">
+    <div class="win-scene" id="winScene"></div>
+    <h2 id="winTitle"></h2>
+    <div class="win-stars" id="winStars"></div>
+    <button class="win-fact" onclick="speakFact(document.getElementById('winFact').textContent, true)">🔊 <span id="winFact"></span></button>
+    <div class="win-tip" id="winTip"></div>
+    <div class="win-btns"><button class="rk-ctl go" id="winNext"></button><button class="rk-ctl" id="winAgain" onclick="startRkt(rkt.i)">🔄 Coba lagi</button><button class="rk-ctl" onclick="showRkt()">🪐 Pilih planet</button></div>
+  </div>
+</div>
+<div id="rktBook" class="screen space">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showRkt()">←</button>
+    <div class="hdr-title">📖 Buku Planet</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="scroll-body"><div class="page-inner" id="bookBody"></div></div>
+</div>
+<div id="rktFamily" class="screen space">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showRkt()">←</button>
+    <div class="hdr-title">👨‍👩‍👧 Buat Peta</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="scroll-body"><div class="page-inner">
+    <div class="ut-player-count" id="rktPlayers"></div>
+    <div class="box rule"><p>Satu orang membuat peta dengan asteroid dan bintang. Lalu HP diberikan ke pemain berikutnya untuk menerbangkan roketnya. Setelah itu bergantian.</p><button class="ear-btn" aria-label="Bacakan aturan" onclick="speakFact(this.previousElementSibling.textContent, true)">🔊</button></div>
+    <button class="ut-start-btn" onclick="startRktMake()">🗺️ Mulai Membuat!</button>
+  </div></div>
+</div>
+<div id="rktMake" class="screen space">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showRktFamily()">←</button>
+    <div class="hdr-title" id="makeTitle"></div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="rkt-body two">
+    <div class="mk-grid" id="makeGrid"></div>
+    <div class="rk-note">Pilih benda, lalu ketuk kotak di peta.</div>
+    <div class="rk-side" style="align-items:center">
+      <div class="mk-tools" id="makeTools"></div>
+      <button class="rk-ctl go" style="width:100%;max-width:560px" onclick="finishRktMake()">Selesai ➜</button>
+    </div>
+  </div>
+</div>
+<div id="rktPass" class="screen space">
+  <div class="result-card">
+    <span class="result-emoji-big">🤝</span>
+    <div class="result-title" id="rktPassMsg"></div>
+    <div class="result-btns"><button class="result-btn primary" onclick="flyCustom()">Siap!</button></div>
+  </div>
+</div>
+<div id="solSetup" class="screen space">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showRkt()">←</button>
+    <div class="hdr-title">☀️ Susun Tata Surya</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="scroll-body"><div class="page-inner">
+    <div class="ut-player-count" id="solPlayers"></div>
+    <div class="ut-player-count" id="solLevels"></div>
+    <div class="box rule"><p>Geser delapan planet ke urutan yang benar, mulai dari yang paling dekat dengan Matahari.</p><button class="ear-btn" aria-label="Bacakan aturan" onclick="speakFact(this.previousElementSibling.textContent, true)">🔊</button></div>
+    <button class="ut-start-btn" onclick="startSol()">☀️ Mulai Menyusun!</button>
+  </div></div>
+</div>
+<div id="solGame" class="screen space">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showSol()">←</button>
+    <div class="hdr-title">☀️ Tata Surya</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="rkt-body">
+    <div class="rk-note" id="solNote" aria-live="polite"></div>
+    <div class="gm-bar" id="solBar"></div>
+    <svg id="solSvg"></svg>
+  </div>
 </div>
 
 <!-- ── TUKANG BANGUN ── -->
@@ -714,7 +985,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <li><b>2–3 tahun:</b> pangku anak, dengarkan soalnya, lalu biarkan ia menyentuh gambarnya.</li>
         <li><b>4–6 tahun:</b> satu atau dua level, lalu cari bendanya di rumah.</li>
         <li><b>7 tahun ke atas:</b> main Ular Tangga dan minta anak menceritakan ulang satu fakta.</li>
-        <li><b>Bersama keluarga:</b> Tukang Bangun, Memori Nusantara, dan Siapa Aku? bisa dimainkan bergantian dengan satu HP.</li>
+        <li><b>Bersama keluarga:</b> Misi Roket, Tukang Bangun, Memori Nusantara, dan Siapa Aku? bisa dimainkan bergantian dengan satu HP.</li>
       </ul>
     </div>
     <div class="box">
@@ -727,7 +998,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <li>Situs ini disajikan oleh GitHub Pages, yang mencatat alamat IP pengunjung untuk keamanan.</li>
       </ul>
     </div>
-    <p class="hint" style="text-align:center;">Dari Z ke A · versi 10.0 (uji coba gratis)</p>
+    <p class="hint" style="text-align:center;">Dari Z ke A · versi 11.0 (uji coba gratis)</p>
   </div></div>
 </div>
 
@@ -2330,7 +2601,7 @@ function totalStarsForAge(age) {
 }
 function totalStarsAll() {
   return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid') + (Number(state.progress.ut_total_stars) || 0)
-    + ['mem_easy','mem_mid','mem_hard','siapa_solo', ...PATTERNS.map(p => 'bld_' + p.id)].reduce((t, k) => t + getStars(k), 0);
+    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'sol', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
 }
 function updateAllStarBadges() {
   const el = (id) => document.getElementById(id);
@@ -2349,7 +2620,7 @@ function updateAllStarBadges() {
 let quizTimer = null, quizSpeakTimer = null;
 function showScreen(id) {
   stopTour();
-  clearTimeout(quizTimer); clearTimeout(quizSpeakTimer); clearTimeout(memTimer); clearTimeout(whoTimer); clearTimeout(bldTimer); bldDrag = null;
+  clearTimeout(quizTimer); clearTimeout(quizSpeakTimer); clearTimeout(memTimer); clearTimeout(whoTimer); clearTimeout(bldTimer); bldDrag = null; stopRkt();
   stopStory();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -2938,6 +3209,473 @@ function endMem() {
   }
 }
 
+// ── MISI ROKET ──
+const PLANETS = [
+  {n:'Merkurius', c:'#b7a99a', clue:'Planet terkecil, paling dekat dengan Matahari.', f:['Merkurius adalah planet terkecil dan paling dekat dengan Matahari.','Satu tahun di Merkurius hanya 88 hari Bumi.','Siang di Merkurius sangat panas, tetapi malamnya sangat dingin.']},
+  {n:'Venus', c:'#f2c66d', clue:'Planet terpanas, tetangga Bumi di sisi yang dekat Matahari.', f:['Venus adalah planet terpanas. Udaranya yang tebal menahan panas seperti selimut.','Venus berputar ke arah yang berlawanan dengan Bumi.','Venus butuh 243 hari Bumi untuk berputar satu kali. Lama sekali!']},
+  {n:'Bumi', c:'#3f97e8', clue:'Rumah kita, planet ketiga dari Matahari.', f:['Bumi adalah rumah kita, satu-satunya planet yang diketahui punya makhluk hidup.','Sebagian besar permukaan Bumi tertutup air.','Bumi butuh sekitar 365 hari untuk mengelilingi Matahari.']},
+  {n:'Mars', c:'#e0653c', clue:'Planet merah, tepat setelah Bumi.', f:['Mars tampak merah karena tanahnya mengandung besi yang berkarat.','Mars punya gunung berapi terbesar di tata surya, namanya Olympus Mons.','Mars punya dua bulan kecil, Phobos dan Deimos.']},
+  {n:'Jupiter', c:'#e3b382', clue:'Planet terbesar, tepat setelah Mars.', f:['Jupiter adalah planet terbesar di tata surya.','Bintik Merah Besar di Jupiter adalah badai raksasa.','Jupiter berputar sangat cepat. Satu harinya hanya sekitar 10 jam.']},
+  {n:'Saturnus', c:'#efd08c', clue:'Punya cincin besar, tepat setelah Jupiter.', f:['Cincin Saturnus terbuat dari bongkahan es dan batu.','Saturnus punya bulan paling banyak, lebih dari 270.','Saturnus butuh sekitar 29 tahun Bumi untuk mengelilingi Matahari.']},
+  {n:'Uranus', c:'#8fe0e6', clue:'Berputar miring, tepat setelah Saturnus.', f:['Uranus berputar miring, seperti bola yang menggelinding.','Uranus tampak biru kehijauan karena gas metana.','Uranus butuh sekitar 84 tahun Bumi untuk mengelilingi Matahari.']},
+  {n:'Neptunus', c:'#4a68e0', clue:'Planet paling jauh dari Matahari.', f:['Neptunus adalah planet yang paling jauh dari Matahari.','Angin di Neptunus adalah yang tercepat di tata surya.','Neptunus butuh sekitar 165 tahun Bumi untuk mengelilingi Matahari.']}
+];
+let planetUid = 0;
+// Gambar planet berjari-jari 40 dengan pusat di 0,0
+function planetArt(i) {
+  const id = 'pl' + (++planetUid), c = PLANETS[i].c;
+  const e = (x, y, rx, ry, f, o = 1) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" opacity="${o}"/>`;
+  const inside = [
+    e(-14,-12,9,8,'#8f8276') + e(14,6,12,11,'#8f8276') + e(-10,20,7,6,'#8f8276') + e(18,-22,5,5,'#8f8276'),
+    '<path d="M-44-18Q-10-30 44-14M-44 2Q0-10 44 6M-44 22Q0 10 44 24" stroke="#d99a3d" stroke-width="7" fill="none" opacity=".75"/>',
+    '<path d="M-30-22Q-12-38 4-26 10-12-6-6-18 6-28-4ZM8 2Q28-8 34 8 28 28 14 26 4 16 8 2ZM-24 20q10-6 14 4-4 12-14 6Z" fill="#54b948"/>' + e(-8,-38,16,6,'#fff') + e(4,38,18,6,'#fff'),
+    e(-12,6,13,8,'#b9431f') + e(16,-10,10,6,'#b9431f') + e(12,22,9,5,'#b9431f') + e(0,-38,17,7,'#fff'),
+    '<path d="M-44-22H44M-44 0H44M-44 22H44" stroke="#b9743f" stroke-width="8" opacity=".85"/>' + e(14,12,12,8,'#d8412f'),
+    '<path d="M-44-16H44M-44 6H44M-44 24H44" stroke="#d1a24e" stroke-width="6" opacity=".8"/>',
+    '<path d="M-44-10Q0-20 44-10M-44 14Q0 4 44 14" stroke="#d8fafc" stroke-width="6" fill="none" opacity=".7"/>',
+    '<path d="M-44-14Q0-22 44-14M-44 18Q0 10 44 18" stroke="#86a0ff" stroke-width="6" fill="none" opacity=".8"/>' + e(12,0,11,7,'#27409f')
+  ][i];
+  const ring = i === 5 ? ['<path d="M-62 10A64 17 -12 0 1 60-14" fill="none" stroke="#c79a52" stroke-width="9"/>', '<path d="M-62 10A64 17 -12 0 0 60-14" fill="none" stroke="#ffe6b0" stroke-width="9"/>']
+    : i === 6 ? ['', '<ellipse rx="12" ry="56" fill="none" stroke="#e9fdff" stroke-width="3" transform="rotate(14)" stroke-dasharray="90 60"/>'] : ['', ''];
+  return `${ring[0]}<clipPath id="${id}"><circle r="40"/></clipPath><g clip-path="url(#${id})"><circle r="40" fill="${c}"/>${inside}<path d="M10-48A44 44 0 0 1 10 48 60 60 0 0 0 10-48Z" fill="#0b1040" opacity=".22"/></g>${ring[1]}<ellipse cx="-16" cy="-20" rx="9" ry="6" fill="#fff" opacity=".45" transform="rotate(-35 -16 -20)"/>`;
+}
+const planetSvg = (i, cls = '') => `<svg viewBox="-66 -60 132 120" class="${cls}" aria-hidden="true">${planetArt(i)}</svg>`;
+const ROCKET = '<g class="rk-flame"><path d="M-13 30Q0 70 13 30Z" fill="#ff7a1a"/><path d="M-7 30Q0 54 7 30Z" fill="#ffe14d"/></g><path d="M-17 8L-32 32-15 27ZM17 8L32 32 15 27Z" fill="#e8364f"/><path d="M0-44Q21-20 17 28H-17Q-21-20 0-44Z" fill="#fff"/><path d="M0-44Q12-31 15-16H-15Q-12-31 0-44Z" fill="#e8364f"/><circle cy="-1" r="10.500" fill="#1d63c4"/><circle cy="-1" r="7" fill="#aee3ff"/><circle cx="-2.500" cy="-3.500" r="2.200" fill="#fff"/><rect x="-11" y="25" width="22" height="6" rx="2" fill="#7b8aa8"/>';
+const ASTEROID = ['M-30-8Q-26-32-4-32 22-34 30-12 38 10 20 26-4 38-24 24-38 12-30-8Z','M-26-20Q-6-38 16-28 38-14 30 8 22 32-2 30-30 30-34 6-34-10-26-20Z'];
+const FUEL = '<g class="rk-fuel"><circle r="34" fill="#ffe14d" opacity=".3"/><path d="M0-27L8-9 27-7 12.500 6 17 25 0 15-17 25-12.500 6-27-7-8-9Z" fill="#ffd21f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g>';
+const RKT_DIR = {U:[-1,0,0,'Atas'], D:[1,0,180,'Bawah'], L:[0,-1,270,'Kiri'], R:[0,1,90,'Kanan']};
+const ARROW = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4L36 21H26V36H14V21H4Z" fill="currentColor"/></svg>';
+const RKT_MAPS = [  ['...../.P.../...../.R.../.....','#..../....P/...../...R./.....','#..../#...P/#..../...../...R.','..#.#/..P#./...../...../#R...','...../...P./.#..#/...../#R#.#','##.P./....#/#..../..#../.R#..','..#.P/...#./...../###../#.R.#','#.P##/...../..###/...../.##R.'],
+  ['....#./#...P./..#.../....../..F.../..R###','....#./.#P.#./...#../..F.../..#.#./#....R','P.#.../#...../F...##/...#../..#.../R.#.#.','.#P##./....../#....#/.#..F./....#./..#R.#','P..F../..#..#/....#./###.#./..#.../..R..#','.P..../##..#./.....#/...#.#/F###../.R...#','...P.#/.....#/#.###./....##/.#...#/.#RF..','.##.../.PF.../..###./..##../.##R#./....#.'],
+  ['.##..#./.#.#.P./.F...../.....#./.F.#.#./#..R.../......#','.P...../.#.F.../#.#...#/##..##./#....../.R.#.../.F...##','..F...#/.#.F..P/#.#..../..#..#./#.#.#../....#../##.R..#','...#.../##...P./..F#..#/....F##/.#...##/..#.##./..R..#.','#....../#.#P##./#.#..../..##.../.#....F/#..#..#/#..F.R.','.##P.../.#.#.../..#..#F/....F#./#.#.#../.#..R../.##..##','..####./.###..P/#....#./#F####./...F.../...#.../....#.R','#..#..#/###P..#/F.#.#../..F..#./.#.#..#/...#.../#..#..R']];
+const RKT_LV = [['mudah','Mudah','lihat jalurnya'],['sedang','Sedang','ambil bintang'],['sulit','Sulit','pakai ×2 ×3']];
+const RKT_SAY = ['Susun panah menuju planet, lalu tekan Luncurkan!','Ambil bintangnya dulu, lalu pergi ke planet!','Kartunya sedikit. Ketuk kartu untuk mengulang panahnya!'];
+let rkt = {lv:0, i:0, n:2, maker:0, prog:[], run:0, busy:false}, rktTimer = null;
+const rktKey = (lv, i) => `rkt_${lv}_${i}`;
+
+function parseMap(str) {
+  const rows = str.split('/'), n = rows.length, m = {n, ast:new Set(), fuel:[]};
+  [...rows.join('')].forEach((ch, k) => { if (ch === 'R') m.s = k; if (ch === 'P') m.g = k; if (ch === '#') m.ast.add(k); if (ch === 'F') m.fuel.push(k); });
+  return m;
+}
+function moveCell(m, k, d) {
+  const r = Math.floor(k / m.n) + RKT_DIR[d][0], c = k % m.n + RKT_DIR[d][1];
+  return r < 0 || c < 0 || r >= m.n || c >= m.n ? -1 : r * m.n + c;
+}
+// Jalan terpendek dari keadaan tertentu: daftar arah, atau null bila buntu
+function rktSolve(m, from = m.s, got = 0) {
+  const full = (1 << m.fuel.length) - 1, key = (k, b) => k * 8 + b;
+  const seen = new Map([[key(from, got), null]]), q = [[from, got]];
+  while (q.length) {
+    const [k, b] = q.shift();
+    if (k === m.g && b === full) {
+      const out = []; let cur = key(k, b);
+      while (seen.get(cur)) { const [p, d] = seen.get(cur); out.unshift(d); cur = p; }
+      return out;
+    }
+    for (const d in RKT_DIR) {
+      const t = moveCell(m, k, d);
+      if (t < 0 || m.ast.has(t)) continue;
+      const f = m.fuel.indexOf(t), nb = f >= 0 ? b | (1 << f) : b;
+      if (!seen.has(key(t, nb))) { seen.set(key(t, nb), [key(k, b), d]); q.push([t, nb]); }
+    }
+  }
+  return null;
+}
+// Rencana dengan kartu paling sedikit bila satu kartu boleh diulang sampai 4 kali
+function rktPlan(m, from = m.s, got = 0) {
+  const full = (1 << m.fuel.length) - 1, seen = new Set([from * 8 + got]), q = [[from, got, []]];
+  while (q.length) {
+    const [k0, b0, plan] = q.shift();
+    for (const d in RKT_DIR) {
+      let k = k0, b = b0;
+      for (let x = 1; x <= 4; x++) {
+        k = moveCell(m, k, d);
+        if (k < 0 || m.ast.has(k)) break;
+        const f = m.fuel.indexOf(k); if (f >= 0) b |= 1 << f;
+        const next = [...plan, {d, x}];
+        if (k === m.g && b === full) return next;
+        if (!seen.has(k * 8 + b)) { seen.add(k * 8 + b); q.push([k, b, next]); }
+      }
+    }
+  }
+  return null;
+}
+// Jalankan rencana tanpa animasi
+function rktSim(m, prog) {
+  let k = m.s, got = 0; const steps = [], full = (1 << m.fuel.length) - 1;
+  for (let c = 0; c < prog.length; c++) for (let t = 0; t < prog[c].x; t++) {
+    const to = moveCell(m, k, prog[c].d);
+    if (to < 0 || m.ast.has(to)) { steps.push({c, d:prog[c].d, k, bad: to < 0 ? 'edge' : 'rock'}); return {steps, end:'bad', k, got}; }
+    k = to;
+    const f = m.fuel.indexOf(k), fresh = f >= 0 && !(got & (1 << f)); if (fresh) got |= 1 << f;
+    steps.push({c, d:prog[c].d, k, fuel: fresh ? f : -1});
+    if (k === m.g && got === full) return {steps, end:'win', k, got};
+  }
+  return {steps, end: k === m.g ? 'fuel' : 'short', k, got};
+}
+
+// Menu
+function showRkt() {
+  segButtons('rktLevels', RKT_LV.map(([k, t, s], i) => [i, t, s]), rkt.lv, 'setRktLv');
+  document.getElementById('rktGrid').innerHTML = PLANETS.map((p, i) => {
+    const s = getStars(rktKey(rkt.lv, i));
+    return `<button class="pl-card" data-say="Misi ke ${p.n}. ${RKT_SAY[rkt.lv]}" onclick="openTile(this, () => startRkt(${i}))">${planetSvg(i)}<span class="pl-name">${p.n}</span><span class="pl-stars" aria-label="${s} dari 3 bintang">${[1,2,3].map(k => `<i class="${k <= s ? 'on' : ''}">★</i>`).join('')}</span></button>`;
+  }).join('');
+  showScreen('rktMenu');
+}
+function setRktLv(i) { rkt.lv = i; showRkt(); }
+function startRkt(i) {
+  rkt.i = i; rkt.mode = 'solve';
+  openRkt(parseMap(RKT_MAPS[rkt.lv][i]), i, `Ke ${PLANETS[i].n}`);
+}
+function openRkt(m, planet, title) {
+  Object.assign(rkt, {m, planet, prog: [], busy: false, first: true, bad: -1, best: rktSolve(m).length});
+  rkt.loop = rkt.mode === 'solve' && rkt.lv === 2;
+  rkt.max = rkt.loop ? rktPlan(m).length + 1 : 16;
+  document.getElementById('rktTitle').textContent = title;
+  showScreen('rktGame');
+  rktNote(rkt.loop ? `Hanya ada ${rkt.max} kartu. Ketuk kartu untuk mengulang: ×2, ×3, ×4.`
+    : m.fuel.length ? 'Ambil bintangnya dulu, lalu pergi ke planet!' : 'Susun panah menuju planet, lalu tekan Luncurkan!', true);
+  drawRkt(); drawProg();
+}
+function rktNote(t, say) { document.getElementById('rktNote').textContent = t; if (say) speakFact(t); }
+const cellXY = k => ({x: (k % rkt.m.n) * 100 + 50, y: Math.floor(k / rkt.m.n) * 100 + 50});
+const setRocket = (x, y, a, s = 1) => { document.getElementById('rkRocket').style.transform = `translate(${x}px,${y}px) rotate(${a}deg) scale(${s})`; };
+function drawRkt() {
+  const m = rkt.m, W = m.n * 100, svg = document.getElementById('rktSvg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${W}`);
+  let h = '';
+  for (let k = 0; k < m.n * m.n; k++) {
+    const {x, y} = cellXY(k);
+    h += `<rect x="${x - 46}" y="${y - 46}" width="92" height="92" rx="20" class="rk-cell"/>`;
+  }
+  h += '<g id="rkPath"></g>';
+  const g = cellXY(m.g);
+  h += `<g transform="translate(${g.x} ${g.y})"><circle r="46" class="rk-goal"/><g transform="scale(${rkt.planet === 5 ? .68 : .92})"><g class="rk-planet">${planetArt(rkt.planet)}</g></g></g>`;
+  m.fuel.forEach((k, i) => { const p = cellXY(k); h += `<g transform="translate(${p.x} ${p.y})" id="rkFuel${i}">${FUEL}</g>`; });
+  [...m.ast].forEach((k, i) => { const p = cellXY(k); h += `<g transform="translate(${p.x} ${p.y})" id="rkAst${k}"><g class="rk-ast"><path d="${ASTEROID[i % 2]}" fill="#a78bca" stroke="#6b4f94" stroke-width="4"/><circle cx="-10" cy="-8" r="7" fill="#7d62a8"/><circle cx="12" cy="8" r="9" fill="#7d62a8"/><circle cx="9" cy="-17" r="4" fill="#7d62a8"/></g></g>`; });
+  h += `<g id="rkFx"></g><g id="rkRocket"><g class="rk-body">${ROCKET}</g></g><text id="rkCount" x="${W / 2}" y="${W / 2 + 70}" text-anchor="middle"></text>`;
+  svg.innerHTML = h;
+  const s = cellXY(m.s); setRocket(s.x, s.y, 0);
+}
+function drawProg() {
+  const el = document.getElementById('rktProg'), n = rkt.prog.length;
+  el.innerHTML = rkt.prog.map((p, i) => `<button class="rk-chip${rkt.bad === i ? ' bad' : ''}${rkt.now === i ? ' now' : ''}" onclick="tapChip(${i})" aria-label="${RKT_DIR[p.d][3]}${p.x > 1 ? ' ' + p.x + ' kali' : ''}"><span style="transform:rotate(${RKT_DIR[p.d][2]}deg)">${ARROW}</span>${p.x > 1 ? `<b>×${p.x}</b>` : ''}</button>`).join('')
+    + (rkt.loop ? '<i class="rk-slot"></i>'.repeat(Math.max(0, rkt.max - n)) : n ? '' : '<span class="rk-empty">Panahmu muncul di sini</span>');
+  el.scrollTop = el.scrollHeight;
+  // Mudah: jalur terlihat selama menyusun
+  const path = document.getElementById('rkPath');
+  if (path) {
+    let d = '';
+    if (rkt.mode === 'solve' && rkt.lv === 0 && n) {
+      const s = cellXY(rkt.m.s), r = rktSim(rkt.m, rkt.prog);
+      d = `<polyline points="${s.x},${s.y} ${r.steps.filter(t => !t.bad).map(t => { const p = cellXY(t.k); return p.x + ',' + p.y; }).join(' ')}" class="rk-line"/>`;
+      const p = cellXY(r.k); d += `<circle cx="${p.x}" cy="${p.y}" r="13" fill="#fff"/>`;
+    }
+    path.innerHTML = d;
+  }
+  document.querySelectorAll('#rktGame .rk-ctl').forEach(b => { b.disabled = rkt.busy; b.classList.remove('nudge'); });
+  document.getElementById('rktGo').disabled = rkt.busy || !n;
+  document.getElementById('rktUndo').disabled = document.getElementById('rktClear').disabled = rkt.busy || !n;
+  // Dua misi pertama: tombol yang tepat berdenyut sebagai contoh
+  if (rkt.mode === 'solve' && rkt.lv === 0 && rkt.i < 2 && !rkt.busy) {
+    const nx = nextMove();
+    const b = nx ? document.getElementById('rk' + nx) : nx === '' ? document.getElementById('rktGo') : null;
+    if (b) b.classList.add('nudge');
+  }
+}
+// Arah berikutnya yang benar; '' bila rencana sudah sampai; null bila rencana salah jalan
+function nextMove() {
+  const r = rktSim(rkt.m, rkt.prog);
+  if (r.end === 'win') return '';
+  if (r.end === 'bad') return null;
+  return rktSolve(rkt.m, r.k, r.got)[0];
+}
+function addMove(d) {
+  if (rkt.busy) return;
+  rkt.bad = -1;
+  const last = rkt.prog[rkt.prog.length - 1];
+  if (rkt.prog.length >= rkt.max) {
+    if (rkt.loop && last.d === d && last.x < 4) last.x++;
+    else { showToast(rkt.loop ? 'Kartunya habis. Ketuk kartu untuk mengulang ×2, ×3, ×4!' : 'Panahnya sudah penuh!'); return; }
+  } else rkt.prog.push({d, x: 1});
+  playSound('step'); drawProg();
+}
+function tapChip(i) {
+  if (rkt.busy) return;
+  rkt.bad = -1;
+  if (rkt.loop) rkt.prog[i].x = rkt.prog[i].x % 4 + 1; else rkt.prog.splice(i, 1);
+  playSound('step'); drawProg();
+}
+function undoMove() { if (rkt.busy) return; rkt.prog.pop(); rkt.bad = -1; playSound('step'); drawProg(); }
+function clearMoves() { if (rkt.busy) return; rkt.prog = []; rkt.bad = -1; playSound('step'); drawProg(); }
+function helpRkt() {
+  if (rkt.busy) return;
+  rkt.bad = -1;
+  while (rkt.prog.length && rktSim(rkt.m, rkt.prog).end === 'bad') rkt.prog.pop();
+  let d = nextMove();
+  if (d === '') { rktNote('Rencanamu sudah tepat. Tekan Luncurkan!', true); drawProg(); return; }
+  if (rkt.loop) {
+    const r = rktSim(rkt.m, rkt.prog);
+    let plan = rktPlan(rkt.m, r.k, r.got);
+    if (rkt.prog.length + plan.length > rkt.max) { rkt.prog = []; plan = rktPlan(rkt.m); }
+    d = plan[0].d; rkt.prog.push({...plan[0]});
+  } else {
+    if (rkt.prog.length + rktSolve(rkt.m, ...(r => [r.k, r.got])(rktSim(rkt.m, rkt.prog))).length > rkt.max) { rkt.prog = []; d = nextMove(); }
+    rkt.prog.push({d, x: 1});
+  }
+  playSound('step'); drawProg();
+  rktNote(`Tara menambahkan panah ke ${RKT_DIR[d][3].toLowerCase()}.`, true);
+}
+const later = (ms, fn) => { const run = rkt.run; rktTimer = setTimeout(() => { if (run === rkt.run) fn(); }, ms); };
+function stopRkt() { clearTimeout(rktTimer); rkt.run++; rkt.busy = false; rkt.now = -1; solDrag = null; }
+function fx(x, y, kind) {
+  const g = document.getElementById('rkFx'); if (!g) return;
+  if (kind === 'puff') g.insertAdjacentHTML('beforeend', `<circle cx="${x}" cy="${y}" r="13" class="rk-puff"/>`);
+  else g.insertAdjacentHTML('beforeend', Array.from({length: 10}, (_, i) => `<circle cx="${x}" cy="${y}" r="${kind === 'star' ? 7 : 9}" class="rk-bit" style="--a:${i * 36}deg" fill="${kind === 'star' ? '#ffe14d' : i % 2 ? '#ff8a3c' : '#c9b2ea'}"/>`).join(''));
+  while (g.childNodes.length > 60) g.firstChild.remove();
+}
+function launchRkt() {
+  if (rkt.busy || !rkt.prog.length) return;
+  rkt.run++; rkt.busy = true; rkt.bad = -1; stopTTS(); drawProg();
+  const svg = document.getElementById('rktSvg'), res = rktSim(rkt.m, rkt.prog), count = document.getElementById('rkCount');
+  document.getElementById('rkFx').innerHTML = '';
+  svg.classList.add('fly');
+  let ang = 0, at = cellXY(rkt.m.s);
+  const step = i => {
+    if (i >= res.steps.length) { later(250, () => endFlight(res, at, ang)); return; }
+    const s = res.steps[i], want = RKT_DIR[s.d][2];
+    if (rkt.now !== s.c) { rkt.now = s.c; drawProg(); }
+    ang += ((want - ang) % 360 + 540) % 360 - 180;
+    if (s.bad) {
+      const dx = RKT_DIR[s.d][1] * 42, dy = RKT_DIR[s.d][0] * 42;
+      setRocket(at.x + dx, at.y + dy, ang);
+      later(300, () => crash(s, {x: at.x + dx, y: at.y + dy}, ang));
+      return;
+    }
+    fx(at.x, at.y, 'puff');
+    at = cellXY(s.k); setRocket(at.x, at.y, ang); playSound('step');
+    later(430, () => {
+      if (s.fuel >= 0) { document.getElementById('rkFuel' + s.fuel).classList.add('got'); fx(at.x, at.y, 'star'); playSound('correct'); }
+      step(i + 1);
+    });
+  };
+  const count3 = k => {
+    if (!k) { count.textContent = ''; playSound('launch'); step(0); return; }
+    count.textContent = k; count.classList.remove('pop'); void count.getBoundingClientRect(); count.classList.add('pop'); playSound('step');
+    later(480, () => count3(k - 1));
+  };
+  if (rkt.first) { rkt.first = false; count3(3); } else { playSound('launch'); later(250, () => step(0)); }
+}
+function resetFlight(msg) {
+  rkt.busy = false; rkt.now = -1;
+  document.getElementById('rktSvg').classList.remove('fly');
+  rkt.m.fuel.forEach((_, i) => document.getElementById('rkFuel' + i).classList.remove('got'));
+  const s = cellXY(rkt.m.s); setRocket(s.x, s.y, 0);
+  drawProg(); rktNote(msg, true);
+}
+function crash(s, p, ang) {
+  playSound('boom'); fx(p.x, p.y, 'boom');
+  document.getElementById('rkRocket').firstChild.classList.add('spin');
+  if (s.bad === 'rock') { const a = document.getElementById('rkAst' + moveCell(rkt.m, s.k, s.d)); if (a) a.firstChild.classList.add('hit'); }
+  later(950, () => {
+    document.querySelectorAll('#rktSvg .spin,#rktSvg .hit').forEach(e => e.classList.remove('spin', 'hit'));
+    rkt.bad = s.c;
+    resetFlight(s.bad === 'rock' ? 'Duk! Kena asteroid. Lihat panah yang merah, lalu perbaiki.' : 'Ups, keluar peta! Lihat panah yang merah, lalu perbaiki.');
+  });
+}
+function endFlight(res, at, ang) {
+  if (res.end !== 'win') {
+    playSound('wrong');
+    later(500, () => resetFlight(res.end === 'fuel' ? 'Bintangnya belum terkumpul semua. Coba lewat sana dulu!' : 'Belum sampai. Tambah panahnya, yuk!'));
+    return;
+  }
+  setRocket(at.x, at.y, ang + 360, .05); playSound('correct');
+  later(650, () => winRkt(res));
+}
+function winRkt(res) {
+  const copy = rkt.mode === 'copy', p = PLANETS[rkt.planet];
+  const used = rkt.loop ? rkt.prog.length : res.steps.length, best = rkt.loop ? rkt.max - 1 : rkt.best;
+  const stars = used <= best ? 3 : used <= best + (rkt.loop ? 1 : 2) ? 2 : 1;
+  const fact = p.f[copy ? Math.floor(Math.random() * 3) : rkt.lv];
+  if (!copy) setStars(rktKey(rkt.lv, rkt.i), stars);
+  document.getElementById('winScene').innerHTML = `<svg viewBox="-150 -120 300 240" aria-hidden="true"><g class="win-planet"><g transform="scale(1.7)">${planetArt(rkt.planet)}</g></g><g class="win-orbit"><g transform="translate(0 -98) rotate(90) scale(.62)">${ROCKET}</g></g></svg>`;
+  document.getElementById('winTitle').textContent = copy ? `${pion((rkt.maker + 1) % rkt.n)} sampai di ${p.n}!` : `Sampai di ${p.n}!`;
+  document.getElementById('winFact').textContent = fact;
+  document.getElementById('winStars').innerHTML = copy ? '' : [1,2,3].map(k => `<i class="${k <= stars ? 'on' : ''}" style="--d:${k * .25}s">★</i>`).join('');
+  document.getElementById('winTip').textContent = copy || stars === 3 ? '' : 'Ada jalan yang lebih singkat. Mau coba cari?';
+  const next = document.getElementById('winNext');
+  if (copy) { next.textContent = '🗺️ Buat peta baru'; next.onclick = () => { rkt.maker = (rkt.maker + 1) % rkt.n; startRktMake(); }; }
+  else if (rkt.i < 7) { next.textContent = `Ke ${PLANETS[rkt.i + 1].n} ➜`; next.onclick = () => startRkt(rkt.i + 1); }
+  else { next.textContent = '☀️ Bonus: Susun Tata Surya'; next.onclick = showSol; }
+  document.getElementById('winAgain').hidden = copy;
+  updateAllStarBadges();
+  showScreen('rktWin');
+  confetti(); playSound('win');
+  speakFact(`${document.getElementById('winTitle').textContent.replace(/[^\p{L}\p{N} ,.!?-]/gu, '').trim()} ${fact}`);
+}
+
+// Buku planet: fakta yang sudah terbuka
+function showPlanetBook() {
+  document.getElementById('bookBody').innerHTML = PLANETS.map((p, i) => `<div class="book-row">${planetSvg(i)}<div><h3>${i + 1}. ${p.n}</h3>${p.f.map((f, lv) => getStars(rktKey(lv, i)) ? `<button class="book-fact" onclick="speakFact(this.textContent, true)">🔊 ${f}</button>` : `<p class="book-lock">🔒 Selesaikan misi ${RKT_LV[lv][1]} ke ${p.n}</p>`).join('')}</div></div>`).join('');
+  showScreen('rktBook');
+}
+
+// Mode keluarga: satu orang membuat peta, berikutnya memecahkan
+const MAKE_TOOLS = [['#','Asteroid'],['F','Bintang'],['R','Roket'],['P','Planet'],['.','Hapus']];
+function showRktFamily() {
+  segButtons('rktPlayers', [[2,'2'],[3,'3'],[4,'4']], rkt.n, 'setRktN');
+  showScreen('rktFamily');
+}
+function setRktN(n) { rkt.n = n; rkt.maker = 0; showRktFamily(); }
+function startRktMake() {
+  rkt.grid = Array(36).fill('.'); rkt.grid[30] = 'R'; rkt.grid[5] = 'P'; rkt.tool = '#';
+  rkt.planet = Math.floor(Math.random() * 8);
+  document.getElementById('makeTitle').textContent = `${pion(rkt.maker)} membuat peta`;
+  showScreen('rktMake'); drawMake();
+}
+function toolIcon(t) {
+  const g = {'#': `<path d="${ASTEROID[0]}" fill="#a78bca" stroke="#6b4f94" stroke-width="4"/>`, F: FUEL, R: ROCKET, P: `<g transform="scale(${rkt.planet === 5 ? .68 : .9})">${planetArt(rkt.planet)}</g>`, '.': '<path d="M-20-20L20 20M20-20L-20 20" stroke="#c0263b" stroke-width="11" stroke-linecap="round"/>'}[t];
+  return `<svg viewBox="-50 -50 100 100" aria-hidden="true">${g}</svg>`;
+}
+function drawMake() {
+  document.getElementById('makeGrid').innerHTML = rkt.grid.map((t, k) => `<button class="mk-cell" onclick="putMake(${k})" aria-label="Kotak ${k + 1}">${t === '.' ? '' : toolIcon(t)}</button>`).join('');
+  document.getElementById('makeTools').innerHTML = MAKE_TOOLS.map(([t, n]) => `<button class="mk-tool${t === rkt.tool ? ' on' : ''}" onclick="rkt.tool='${t}';speakFact('${n}');drawMake()">${toolIcon(t)}<span>${n}</span></button>`).join('');
+}
+function putMake(k) {
+  const g = rkt.grid, t = rkt.tool, now = g[k];
+  if (now === 'R' || now === 'P') { if (t !== now) showToast('Pilih Roket atau Planet untuk memindahkannya'); return; }
+  if (t === 'R' || t === 'P') { g[g.indexOf(t)] = '.'; g[k] = t; }
+  else if (t === 'F' && now !== 'F' && g.filter(x => x === 'F').length >= 3) { showToast('Bintangnya paling banyak 3'); return; }
+  else g[k] = now === t ? '.' : t;
+  playSound('step'); drawMake();
+}
+function finishRktMake() {
+  const str = [0,1,2,3,4,5].map(r => rkt.grid.slice(r * 6, r * 6 + 6).join('')).join('/'), m = parseMap(str), way = rktSolve(m);
+  if (!way) { showToast('Belum ada jalan ke planet. Buang beberapa asteroid, ya!', 3000); playSound('wrong'); return; }
+  if (way.length > 16) { showToast('Jalannya terlalu panjang. Dekatkan sedikit, ya!', 3000); return; }
+  rkt.custom = m;
+  document.getElementById('rktPassMsg').textContent = `Berikan HP ke ${pion((rkt.maker + 1) % rkt.n)}. Ayo terbangkan roketnya!`;
+  showScreen('rktPass');
+}
+function flyCustom() { rkt.mode = 'copy'; openRkt(rkt.custom, rkt.planet, `Ke ${PLANETS[rkt.planet].n}`); }
+
+// ── BONUS: SUSUN TATA SURYA ──
+const SOL_LV = [['mudah','Mudah','cocokkan gambar'],['sedang','Sedang','baca namanya'],['sulit','Sulit','ingat urutannya']];
+const SOL_A = [48, 22, 66, 38, 14, 58, 30, 50], solR = i => 26 + i * 10.2;
+let sol = {lv:0, n:1}, solDrag = null;
+function showSol() {
+  segButtons('solLevels', SOL_LV.map(([k, t, s], i) => [i, t, s]), sol.lv, 'setSolLv');
+  segButtons('solPlayers', [[1,'1','sendiri'],[2,'2'],[3,'3'],[4,'4']], sol.n, 'setSolN');
+  showScreen('solSetup');
+}
+function setSolLv(i) { sol.lv = i; showSol(); }
+function setSolN(n) { sol.n = n; showSol(); }
+function startSol() {
+  Object.assign(sol, {order: shuffle([0,1,2,3,4,5,6,7]), done: Array(8).fill(false), at: {}, miss: 0, turn: 0, scores: Array(sol.n).fill(0), over: false});
+  document.getElementById('solNote').textContent = sol.lv === 2 ? 'Geser planet ke urutannya. Nomor 1 paling dekat Matahari.' : 'Geser planet ke garis orbitnya!';
+  showScreen('solGame'); drawSol();
+  speakFact(document.getElementById('solNote').textContent);
+}
+const solPos = i => { const a = SOL_A[i] * Math.PI / 180, r = solR(i); return {x: Math.cos(a) * r, y: Math.sin(a) * r}; };
+const SOL_S = [.1, .125, .13, .115, .19, .155, .155, .155];
+function solLayout() { return window.innerWidth > window.innerHeight * 1.05 ? {W:166, H:102, x0:106, y0:0, cols:2, cw:30, ch:25.5} : {W:102, H:148, x0:0, y0:104, cols:4, cw:25.5, ch:22}; }
+function trayXY(t) { const L = sol.L; return {x: L.x0 + (t % L.cols + .5) * L.cw, y: L.y0 + (Math.floor(t / L.cols) + .5) * L.ch}; }
+function drawSol() {
+  const L = sol.L = solLayout(), svg = document.getElementById('solSvg');
+  svg.setAttribute('viewBox', `0 0 ${L.W} ${L.H}`);
+  svg.style.maxWidth = `calc((100dvh - ${L.W > L.H ? 116 : 186}px) * ${L.W / L.H})`;
+  let h = `<defs><clipPath id="solClip"><rect width="102" height="102" rx="5"/></clipPath></defs><rect width="102" height="102" rx="5" class="sol-sky"/><g clip-path="url(#solClip)">`;
+  for (let i = 0; i < 26; i++) h += `<circle cx="${(i * 37 + 13) % 101}" cy="${(i * 53 + 29) % 101}" r="${.25 + i % 3 * .18}" fill="#fff" opacity=".8"/>`;
+  for (let i = 0; i < 8; i++) h += `<circle r="${solR(i)}" class="sol-orbit"/>`;
+  h += '<g class="sol-sun"><circle r="21" fill="#ffb300" opacity=".35"/><circle r="17" fill="#ffc928"/></g><g fill="#7a4a00"><circle cx="5.500" cy="6" r="1.300"/><circle cx="10" cy="4" r="1.300"/></g><path d="M6.500 9.500Q10 11 12 7.500" stroke="#7a4a00" stroke-width="1" fill="none" stroke-linecap="round"/>';
+  for (let i = 0; i < 8; i++) {
+    const p = solPos(i);
+    if (sol.done[i]) { h += `<g><g transform="translate(${p.x} ${p.y}) scale(${SOL_S[i]})">${planetArt(i)}</g></g>`; continue; }
+    h += `<g transform="translate(${p.x} ${p.y})" class="sol-slot"><circle r="6.200"/>${sol.lv === 0 ? `<g transform="scale(${SOL_S[i]})" opacity=".45">${planetArt(i)}</g>` : `<text y="2.200">${i + 1}</text>`}</g>`;
+    if (sol.lv === 1) h += `<text x="${p.x}" y="${p.y + 10}" class="sol-lbl">${PLANETS[i].n}</text>`;
+  }
+  h += `</g><rect x="${L.x0}" y="${L.y0}" width="${L.W - L.x0}" height="${L.H - L.y0}" rx="5" class="sol-tray"/>`;
+  sol.order.forEach((i, t) => {
+    if (sol.done[i]) return;
+    const p = trayXY(t);
+    h += `<g data-s="${i}" class="sol-item" transform="translate(${p.x} ${p.y})"><rect x="${-L.cw / 2}" y="${-L.ch / 2}" width="${L.cw}" height="${L.ch}" fill="transparent"/><g transform="translate(0 -2) scale(${i === 5 ? .145 : .175})">${planetArt(i)}</g><text y="${L.ch / 2 - 1.500}">${PLANETS[i].n}</text></g>`;
+  });
+  svg.innerHTML = h;
+  drawSolBar();
+}
+function drawSolBar() {
+  if (sol.n > 1) scoreBar('solBar', sol.scores, sol.turn); else document.getElementById('solBar').innerHTML = '';
+}
+function solPoint(e) { const m = document.getElementById('solSvg').getScreenCTM().inverse(); return {x: e.clientX * m.a + m.e, y: e.clientY * m.d + m.f}; }
+function solDown(e) {
+  const g = e.target.closest('[data-s]');
+  if (!g || solDrag || sol.over) return;
+  e.preventDefault();
+  const i = +g.dataset.s;
+  solDrag = {i, g, id: e.pointerId, lift: e.pointerType === 'touch' ? 6 : 0, p: null};
+  document.getElementById('solSvg').setPointerCapture(e.pointerId);
+  g.parentNode.appendChild(g); g.classList.add('held');
+  document.getElementById('solNote').textContent = `${PLANETS[i].n}: ${PLANETS[i].clue}`;
+  speakFact(PLANETS[i].n);
+}
+function solMove(e) {
+  const d = solDrag; if (!d || d.id !== e.pointerId) return;
+  const p = solPoint(e); p.y -= d.lift; d.p = p;
+  d.g.setAttribute('transform', `translate(${Math.max(4, Math.min(sol.L.W - 4, p.x))} ${Math.max(4, Math.min(sol.L.H - 4, p.y))})`);
+}
+function solUp(e) {
+  const d = solDrag; if (!d || d.id !== e.pointerId) return;
+  solDrag = null;
+  if (e.type === 'pointercancel' || !d.p || d.p.x > 102 || d.p.y > 102) { drawSol(); return; }
+  const near = [0,1,2,3,4,5,6,7].filter(i => !sol.done[i]).map(i => { const q = solPos(i); return {i, q: Math.hypot(q.x - d.p.x, q.y - d.p.y)}; }).sort((a, b) => a.q - b.q)[0];
+  if (!near || near.q > 9) { drawSol(); return; }
+  const pl = PLANETS[d.i], note = document.getElementById('solNote');
+  if (near.i === d.i) {
+    sol.done[d.i] = true; sol.scores[sol.turn]++; playSound('correct');
+    note.textContent = `Betul! ${pl.n} urutan ke-${d.i + 1}.`; speakFact(note.textContent);
+  } else {
+    sol.miss++; playSound('wrong');
+    note.textContent = `Belum tepat. ${pl.n}: ${pl.clue}`; speakFact(`Belum tepat. ${pl.clue}`);
+  }
+  if (sol.done.every(Boolean)) { sol.over = true; drawSolBar(); winSol(); return; }
+  sol.turn = (sol.turn + 1) % sol.n;
+  drawSol();
+}
+function winSol() {
+  // Kamera menjauh: seluruh tata surya terlihat dan semua planet mengelilingi Matahari
+  const svg = document.getElementById('solSvg');
+  svg.setAttribute('viewBox', '-104 -104 208 208');
+  svg.style.maxWidth = `calc(100dvh - ${sol.L.W > sol.L.H ? 140 : 200}px)`;
+  let h = '<rect x="-104" y="-104" width="208" height="208" rx="10" class="sol-sky"/>';
+  for (let i = 0; i < 60; i++) h += `<circle cx="${(i * 37) % 200 - 100}" cy="${(i * 71) % 200 - 100}" r="${.4 + i % 3 * .3}" fill="#fff" opacity=".8"/>`;
+  h += '<g class="sol-far">';
+  for (let i = 0; i < 8; i++) h += `<circle r="${solR(i)}" class="sol-orbit"/>`;
+  h += '<g class="sol-sun"><circle r="21" fill="#ffb300" opacity=".35"/><circle r="17" fill="#ffc928"/></g><g fill="#7a4a00"><circle cx="-5" cy="-3" r="2"/><circle cx="5" cy="-3" r="2"/></g><path d="M-6 4Q0 9 6 4" stroke="#7a4a00" stroke-width="1.600" fill="none" stroke-linecap="round"/>';
+  for (let i = 0; i < 8; i++) { const a = (i * 137) * Math.PI / 180, r = solR(i); h += `<g class="sol-spin" style="--t:${[3, 4.5, 6, 8, 12, 16, 21, 26][i]}s"><g transform="translate(${Math.cos(a) * r} ${Math.sin(a) * r}) scale(${SOL_S[i] * 1.15})">${planetArt(i)}</g></g>`; }
+  svg.innerHTML = h + '</g>';
+  document.getElementById('solNote').textContent = 'Hebat! Semua planet mengelilingi Matahari. Yang dekat lebih cepat!';
+  speakFact('Hebat! Semua planet mengelilingi Matahari. Yang dekat lebih cepat!');
+  playSound('win'); confetti();
+  setStars('sol', sol.lv + 1);
+  rkt.run++;
+  later(9000, () => showGameResult({...(sol.n > 1 ? winners(sol.scores) : {emoji:'☀️', title:'Tata surya lengkap!'}), stars: sol.n > 1 ? 0 : sol.lv + 1,
+    msg: sol.n > 1 ? sol.scores.map((n, i) => `${pion(i)} ${n} planet`).join('  ·  ') : sol.miss ? `Selesai dengan ${sol.miss} kali mencoba ulang.` : 'Semua planet langsung tepat!', again: startSol, extra: ['🚀 Misi Roket', showRkt]}));
+}
+function initSol() {
+  const s = document.getElementById('solSvg');
+  s.addEventListener('pointerdown', solDown); s.addEventListener('pointermove', solMove);
+  s.addEventListener('pointerup', solUp); s.addEventListener('pointercancel', solUp);
+  window.addEventListener('resize', () => { if (document.getElementById('solGame').classList.contains('active') && !sol.over) { solDrag = null; drawSol(); } });
+}
+
+// Pemandangan beranda bereaksi saat disentuh
+function pokeSky(el, kind) {
+  el.classList.remove('poke'); void el.getBoundingClientRect(); el.classList.add('poke');
+  playSound(kind === 'sun' ? 'correct' : 'step');
+}
+
 // ── TUKANG BANGUN ──
 // 12 bentuk: [nama, fakta singkat, simetri putar (derajat)]
 const SHAPES = {
@@ -3461,6 +4199,16 @@ function playSound(type) {
       g.gain.exponentialRampToValueAtTime(0.001, now+delay+0.25);
       o.start(now+delay); o.stop(now+delay+0.25);
     });
+  } else if (type === 'launch' || type === 'boom') {
+    // Desis roket atau benturan lembut dari suara derau
+    const len = type === 'launch' ? 1.1 : 0.45, buf = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = buf; f.type = 'lowpass';
+    f.frequency.setValueAtTime(type === 'launch' ? 300 : 700, now);
+    f.frequency.exponentialRampToValueAtTime(type === 'launch' ? 1800 : 120, now + len);
+    g.gain.value = 0.3;
+    src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(now);
   } else if (type === 'step') {
     // Short soft blip for each hop
     const o = ctx.createOscillator();
@@ -3497,7 +4245,7 @@ function showToast(msg, duration=2200) {
 // ── INIT ──
 window.addEventListener('load', () => {
   loadProgress();
-  initBld();
+  initBld(); initSol();
   updateMuteButtons();
   buildSplashStars();
   updateAllStarBadges();
