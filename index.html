@@ -732,6 +732,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 /* ══════════════ v13: PERBAIKAN REVIEW ══════════════ */
 @font-face{font-family:'Bendera';src:url('bendera.woff2') format('woff2');unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E0063,U+E0065,U+E0067,U+E006C,U+E006E,U+E0073-E0074,U+E0077,U+E007F;font-display:swap;}
 .question-flag,.question-emoji,.ut-fact-emoji,.cat-item,.lvl-item{font-family:'Bendera','Nunito',sans-serif;}
+.screen.hold,.screen.hold *{pointer-events:none!important;}
 .choice-btn.say{border-color:#e07b00;background:#ffe9c7;transform:scale(1.04);}
 #utSetup input{min-height:44px;}.theme-chip{min-height:44px;}
 .ut-fact-event.ev-ladder{color:#1c6b2c;}
@@ -3091,8 +3092,14 @@ function showScreen(id) {
   stopTTS();
   // Setiap layar baru menambah satu langkah riwayat supaya tombol Back tidak keluar dari situs
   if (id !== 'home' && id !== 'splash' && id !== before && !backing) backPush();
+  // Tap dobel tidak boleh menekan tombol di layar berikutnya
+  if (id !== before) {
+    const el = document.getElementById(id);
+    el.classList.add('hold'); clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => document.querySelectorAll('.screen.hold').forEach(x => x.classList.remove('hold')), 350);
+  }
 }
-let backing = false, backDepth = 0;
+let backing = false, backDepth = 0, holdTimer = null;
 function backPush() { try { history.pushState({zkea: 1}, ''); backDepth++; } catch(e) {} }
 const activeScreen = () => (document.querySelector('.screen.active') || {}).id;
 window.addEventListener('popstate', () => {
@@ -5505,7 +5512,7 @@ const LAB_MAG = {
   mur:['Mur', 1, 'besi', 'Mur dari besi. Magnet menarik besi.'],
   gunting:['Gunting', 1, 'baja', 'Gunting ini dari baja yang ditarik magnet.'],
   kaleng:['Kaleng makanan', 1, 'baja', 'Kaleng makanan ini dari baja, jadi ditarik.'],
-  daun:['Daun', 0, 'daun', 'Daun tidak mengandung besi yang bisa ditarik.'],
+  daun:['Daun', 0, 'tumbuhan', 'Daun tidak mengandung besi yang bisa ditarik.'],
   kayu:['Balok kayu', 0, 'kayu', 'Magnet tidak menarik kayu.'],
   penghapus:['Penghapus', 0, 'karet', 'Magnet tidak menarik karet.'],
   kertas:['Kertas', 0, 'kertas', 'Magnet tidak menarik kertas.'],
@@ -5765,7 +5772,7 @@ function labFloatStart() {
     (salt ? [[80,270],[120,240],[165,278],[230,262],[290,236],[318,274],[95,200],[300,190]].map(p => `<rect x="${p[0]}" y="${p[1]}" width="6" height="6" fill="#fff" transform="rotate(30 ${p[0]} ${p[1]})"/>`).join('') : '') + `</g>` +
     `<path d="M50 105V282Q50 294 62 294H338Q350 294 350 282V105" fill="none" stroke="#3b7ea8" stroke-width="6" stroke-linecap="round"/><path d="M64 122V262" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>` +
     labTag(salt ? 263 : 297, 273, salt ? 'Air garam pekat' : 'Air biasa', '#fff', '#1d3557', 15) +
-    `<g id="labFx"></g><g id="labOver">${labTag(200, 14, name, '#fff')}</g>`;
+    `<g id="labFx"></g><g id="labOver">${labTag(200, 21, name, '#fff')}</g>`;
   labPos('labObj', LAB_HOME.x, LAB_HOME.y);
   labCtl(`<div class="lab-row"><button class="lab-btn lab-up" onclick="labGuess(true)">${LAB_UPDOWN(true)}Terapung</button><button class="lab-btn lab-down" onclick="labGuess(false)">${LAB_UPDOWN(false)}Tenggelam</button></div>`);
   const where = salt ? 'Sekarang di air garam pekat.' : id === 'telur' ? 'Di air biasa.' : id === 'kapal' ? 'Bentuknya berongga.' : '';
@@ -5777,7 +5784,7 @@ function labFloatHint(id) {
   labEl('labFx').innerHTML = `<g transform="translate(${up ? 148 : 200} ${up ? 228 : 158}) scale(${up ? .8 : 1})"><g class="lab-pop"><rect x="-112" y="-50" width="224" height="112" rx="18" fill="#fff" opacity=".96"/>` +
     `<path d="M-64 ${dy}L64 ${-dy}" stroke="#3b4a63" stroke-width="6" stroke-linecap="round"/><path d="M0 0L-14 24H14Z" fill="#f4b400"/>` +
     `<g transform="translate(-64 ${dy - 17}) scale(.5)">${LAB_ART[labFid(id)]}</g><rect x="50" y="${-dy - 31}" width="28" height="28" rx="5" fill="#3fb4ee" stroke="#3b4a63" stroke-width="2"/>` +
-    `<text y="42" text-anchor="middle" font-size="14" fill="#1d3557">benda ⚖ air sebesar itu</text><text y="57" text-anchor="middle" font-size="12" fill="#48637d">yang berat turun</text></g></g>`;
+    `<text y="48" text-anchor="middle" font-size="17" font-weight="700" fill="#1d3557">${up ? 'lebih ringan dari air' : 'lebih berat dari air'}</text></g></g>`;
 }
 function labGuess(v) {
   if (lab.phase !== 'guess' || !labReady()) return;
@@ -5867,7 +5874,7 @@ function labResult(right, head, reason) {
 function labFloatEnd(x) {
   const id = lab.item, [name, up, , why] = LAB_FLOAT[id];
   if (!labEl('labFx').querySelector('.lab-ripple')) labSplash(x, up);
-  labEl('labOver').innerHTML = labTag(200, 14, up ? '⬆ Terapung!' : '⬇ Tenggelam!', up ? '#c3ecff' : '#dccdfb', '#1d3557', 22);
+  labEl('labOver').innerHTML = labTag(200, 23, up ? '⬆ Terapung!' : '⬇ Tenggelam!', up ? '#c3ecff' : '#dccdfb', '#1d3557', 22);
   labResult(lab.answer === !!up, `${name} ${up ? 'terapung' : 'tenggelam'}`, why);
 }
 
@@ -6017,9 +6024,9 @@ function labMix(drops) {
     else base = n.k === n.b ? 'hijau' : n.k > n.b ? 'hijau muda' : 'hijau kebiruan';
   }
   if (!n.p && !n.h) return base;
-  if (n.p && n.h) return 'abu-abu';
   const root = base.split(' ')[0];
-  if (n.p) return root + ' muda';
+  if (n.p && n.h) return root + ' pudar';
+  if (n.p) return root === 'hijau' ? 'hijau pucat' : root + ' muda';
   return root === 'kuning' ? 'hijau zaitun' : root + ' tua';
 }
 const LAB_TUBE = c => `<svg viewBox="0 0 34 44" aria-hidden="true"><path d="M9 12H25Q29 17 29 24V38Q29 42 25 42H9Q5 42 5 38V24Q5 17 9 12Z" fill="${LAB_PAINT[c][1]}" stroke="#3b4a63" stroke-width="2.500"/><path d="M11 12L14 3H20L23 12Z" fill="#dbe2ea" stroke="#3b4a63" stroke-width="2.500"/><path d="M10 22V34" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg>`;
@@ -6101,7 +6108,7 @@ function labClear() {
 function labStirGo() {
   if (lab.phase !== 'guess' || lab.drops.length < 2 || !labReady()) return;
   lab.phase = 'try'; labGuard(); stopTTS();
-  const res = labMix(lab.drops), hex = LAB_HEX[res];
+  const res = labMix(lab.drops), hex = LAB_HEX[res] || {'merah pudar':'#b98a8a','kuning pudar':'#b9b48a','biru pudar':'#8a9ab9','oranye pudar':'#b99f86','ungu pudar':'#9d8bab','hijau pudar':'#8faa90','cokelat pudar':'#9b8a7f','hijau pucat':'#b4e3b4'}[res];
   lab.answer = res;
   labEl('labCtl').innerHTML = labNextBtn('Lanjut ⏭');
   labEl('labFx').innerHTML = `<ellipse id="labBlend" cx="200" cy="212" rx="106" ry="24" fill="${hex}" opacity="0"/>` +
