@@ -12,6 +12,7 @@ Coba di: https://giovanniwibowo.github.io/ZkeA/
 | `contoh-paket.pdf` | Contoh paket cetak "Keliling Indonesia" (5 halaman A4) |
 | `sumber/contoh-paket.html` | Sumber PDF: buka di Chrome, lalu Cetak > Simpan sebagai PDF |
 | `nunito.woff2` | Huruf Nunito, lisensi SIL Open Font License 1.1 |
+| `fredoka.woff2` | Huruf judul Fredoka, lisensi SIL Open Font License 1.1 |
 
 ## Privasi
 
