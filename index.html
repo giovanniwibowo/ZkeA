@@ -358,8 +358,10 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 .mem-card{aspect-ratio:1;border-radius:14px;border:2px solid #0f766e;background:#0f766e;color:#fff;font-size:26px;font-family:inherit;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;overflow:hidden;min-width:0;}
 .mem-card.open,.mem-card.done{background:var(--c-card);color:var(--c-text);}
 .mem-card.done{border-color:var(--c-green);}
-.mem-card .e{font-size:clamp(28px,9vw,46px);line-height:1.15;}
-.mem-card .t{font-size:clamp(10px,2.9vw,14px);line-height:1.15;text-align:center;font-weight:800;}
+.mem-card{container-type:inline-size;}
+.mem-card .e{font-size:30px;font-size:46cqw;line-height:1.1;}
+.mem-card .t{font-size:11px;font-size:clamp(9px,13.5cqw,15px);line-height:1.1;text-align:center;font-weight:800;}
+@container (max-width:62px){.mem-card .t{display:none;}.mem-card .e{font-size:66cqw;}}
 .gm-note{min-height:64px;background:var(--c-card);border:1px solid var(--c-border);border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.45;color:var(--c-text);text-align:center;font-weight:600;display:flex;align-items:center;justify-content:center;}
 .who-clue{background:var(--c-card);border:1px solid var(--c-border);border-radius:16px;padding:14px 16px;font-size:18px;line-height:1.45;font-weight:700;color:var(--c-text);}
 .who-clue b{color:#c2410c;margin-right:6px;}
@@ -1493,6 +1495,8 @@ function showFactCard(cellNum, preEvent) {
 
   // Build TTS text
   const parts = fact.body.split(/(?<=[.!?])\s+(?=[A-Z0-9"])/);
+  const keep = {85:2, 95:2, 100:3}[factIndex(cellNum)] || 1; // fakta yang baru jelas setelah beberapa kalimat
+  parts.splice(0, keep, parts.slice(0, keep).join(' '));
   const more = parts.slice(1).join(' ');
   const ttsText = `${fact.title}. ${parts[0]}`;
   utFactText = ttsText;
@@ -2832,7 +2836,7 @@ const WHO = [
   ['Kunci','🔑','benda',['Aku kecil dan sering digantung.','Kalau aku hilang, orang jadi bingung.','Aku membuka pintu yang terkunci.']],
   ['Balon','🎈','benda',['Aku ringan dan berwarna-warni.','Aku sering ada di pesta ulang tahun.','Aku diisi udara dan bisa meletus.']],
   ['Sikat gigi','🪥','benda',['Kamu memakaiku pagi dan malam.','Aku tinggal di kamar mandi.','Aku membersihkan gigimu.']],
-  ['Layang-layang','🪁','benda',['Aku suka angin.','Aku terbang, tetapi tidak punya mesin.','Aku diikat benang supaya tidak hilang.']],
+  ['Layang-layang','🪁','benda',['Aku suka angin.','Tubuhku dibuat dari kertas dan rangka bambu tipis.','Kamu menerbangkanku dengan menarik dan mengulur benang.']],
   ['Matahari','☀️','alam',['Aku ada di langit.','Aku membuat jemuran cepat kering.','Aku bersinar di siang hari.']],
   ['Bulan','🌙','alam',['Aku ada di langit.','Bentukku tampak berubah-ubah.','Aku sering terlihat di malam hari, dan aku bukan bintang.']],
   ['Pelangi','🌈','alam',['Aku muncul sebentar, lalu hilang.','Aku kadang datang setelah hujan.','Aku melengkung dan berwarna-warni.']],
@@ -2863,7 +2867,7 @@ function nextWho() {
   drawWho();
   if (who.n === 1) whoTimer = setTimeout(readClue, 500);
 }
-function readClue() { speakFact('Siapa aku? ' + who.item[3][who.clues - 1], true); }
+function readClue(tapped) { speakFact('Siapa aku? ' + who.item[3][who.clues - 1], tapped === true); }
 function drawWho() {
   const it = who.item, solo = who.n === 1;
   const clues = it[3].slice(0, who.over ? 3 : who.clues).map((c, i) => `<div class="who-clue"><b>${i + 1}.</b>${c}</div>`).join('');
@@ -2875,7 +2879,7 @@ function drawWho() {
   if (solo) {
     act = who.over
       ? `<div class="gm-turn">${who.msg}</div>${answer}${nextBtn}`
-      : `<div class="row-btns"><button class="link-btn" onclick="readClue()">🔊 Dengarkan</button>${more}</div>
+      : `<div class="row-btns"><button class="link-btn" onclick="readClue(true)">🔊 Dengarkan</button>${more}</div>
          <div class="who-grid">${who.opts.map((o, i) => `<button class="choice-btn pic${who.gone.includes(i) ? ' wrong' : ''}" ${who.gone.includes(i) ? 'disabled' : ''} onclick="guessWho(${i})"><span class="pic-e">${o[1]}</span><span class="pic-t">${o[0]}</span></button>`).join('')}</div>`;
   } else if (who.over) {
     act = answer + (who.given
@@ -2883,7 +2887,7 @@ function drawWho() {
       : `<div class="gm-turn">Siapa yang menebak dengan benar?</div><div class="row-btns">${who.scores.map((_, i) => `<button class="link-btn" style="font-size:28px;min-width:64px" aria-label="Pemain ${i + 1}" onclick="giveWho(${i})">${pion(i)}</button>`).join('')}</div>
          <button class="link-btn" onclick="giveWho(-1)">Belum ada yang benar</button>`);
   } else {
-    act = `<div class="row-btns">${more}<button class="link-btn" onclick="readClue()">🔊 Bacakan</button></div>
+    act = `<div class="row-btns">${more}<button class="link-btn" onclick="readClue(true)">🔊 Bacakan</button></div>
       <button class="link-btn" onclick="who.peek=!who.peek;drawWho()">${who.peek ? `🙈 Sembunyikan: ${it[1]} ${it[0]}` : '👀 Intip jawaban (khusus pembaca)'}</button>
       <button class="big-btn" onclick="who.over=true;who.given=false;drawWho()">Ada yang benar / buka jawaban</button>`;
   }
