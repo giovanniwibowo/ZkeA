@@ -1,1 +1,18 @@
-# Gamebocil
+# Dari Z ke A (ZkeA)
+
+Game edukasi anak berbasis web: kuis per usia, Ular Tangga Pintar, dan Dongeng Sebelum Tidur.
+
+Coba di: https://giovanniwibowo.github.io/ZkeA/
+
+## Isi
+
+| File | Fungsi |
+|---|---|
+| `index.html` | Seluruh game |
+| `contoh-paket.pdf` | Contoh paket cetak "Keliling Indonesia" (5 halaman A4) |
+| `sumber/contoh-paket.html` | Sumber PDF: buka di Chrome, lalu Cetak > Simpan sebagai PDF |
+| `nunito.woff2` | Huruf Nunito, lisensi SIL Open Font License 1.1 |
+
+## Privasi
+
+Tidak ada login, iklan, atau pelacak. Bintang dan pilihan suara disimpan di perangkat pemakai saja.

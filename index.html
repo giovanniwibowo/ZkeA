@@ -10,7 +10,7 @@
 <meta name="format-detection" content="telephone=no">
 <title>Dari Z ke A</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+@font-face{font-family:'Nunito';src:url('nunito.woff2') format('woff2');font-weight:200 1000;font-style:normal;font-display:swap;}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
 html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:#0d1b2a;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-family:'Nunito',-apple-system,BlinkMacSystemFont,sans-serif;}
 body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
@@ -71,9 +71,9 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 .splash-content{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;animation:popIn .8s cubic-bezier(.34,1.56,.64,1);}
 @keyframes popIn{from{opacity:0;transform:scale(.4)translateY(40px);}to{opacity:1;transform:scale(1)translateY(0);}}
 .splash-globe{width:clamp(120px,26vw,180px);height:auto;}
-.splash-title{font-size:clamp(32px,8vw,52px);font-weight:900;color:var(--c-text);letter-spacing:-1px;line-height:1;}
-.splash-sub{font-size:clamp(13px,3.5vw,16px);color:var(--c-muted);font-weight:600;letter-spacing:3px;text-transform:uppercase;}
-.splash-tagline{font-size:clamp(11px,2.8vw,14px);color:var(--c-muted);margin-top:4px;}
+.splash-title{font-size:clamp(32px,8vw,52px);font-weight:900;color:#ffffff;letter-spacing:-1px;line-height:1;}
+.splash-sub{font-size:clamp(13px,3.5vw,16px);color:#b8d4e8;font-weight:600;letter-spacing:3px;text-transform:uppercase;}
+.splash-tagline{font-size:clamp(11px,2.8vw,14px);color:#b8d4e8;margin-top:4px;}
 .splash-btn{margin-top:12px;background:linear-gradient(135deg,#4fc3f7,#0288d1);color:#fff;border:none;border-radius:50px;padding:16px 44px;font-size:18px;font-weight:800;cursor:pointer;letter-spacing:.5px;box-shadow:0 8px 24px rgba(79,195,247,0.35);}
 .splash-btn:active{transform:scale(.95);}
 
@@ -232,7 +232,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 .ut-pchip-pos{font-size:11px;color:var(--c-muted);}
 
 /* Board container */
-.ut-board-wrap{padding:12px;flex-shrink:0;}
+.ut-board-wrap{padding:8px;flex-shrink:0;width:100%;max-width:640px;margin:0 auto;}
 .ut-board{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;border-radius:12px;overflow:hidden;border:2px solid var(--c-border);background:var(--c-border);position:relative;}
 /* SVG overlay for drawn snakes & ladders */
 .ut-board-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;}
@@ -304,7 +304,30 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 .ut-fact-continue:active{transform:scale(.97);}
 .ut-fact-tts{display:inline-flex;align-items:center;gap:6px;background:rgba(79,195,247,0.12);border:1px solid rgba(79,195,247,0.25);border-radius:50px;padding:6px 14px;font-size:12px;font-weight:700;color:#4fc3f7;cursor:pointer;margin-bottom:12px;}
 
+/* ── SUARA, DONGENG, ORANG TUA (v7) ── */
+.mute-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--c-border);background:var(--c-card);color:var(--c-text);font-size:18px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:inherit;}
+.home-inner,.page-inner,.cat-grid,.lvl-grid,.ut-setup-body>*,.play-body>*,.ut-action-area{width:100%;max-width:720px;margin-left:auto;margin-right:auto;}
+.ut-card.story{border-color:rgba(168,85,247,0.35);background:linear-gradient(135deg,rgba(168,85,247,0.16),rgba(79,195,247,0.08));}
+.ut-card.story .ut-icon-wrap{background:rgba(168,85,247,0.2);}
+.ut-player-color{cursor:pointer;padding:0;font-family:inherit;}
+.ut-player-color.pick{width:46px;height:46px;font-size:22px;}
+.hint{font-size:13px;color:var(--c-muted);line-height:1.5;}
+#storyList,#storyRead,#parents{background:var(--c-bg);}
+.page-inner{padding:18px 16px 32px;display:flex;flex-direction:column;gap:14px;}
+.story-cover{font-size:52px;text-align:center;line-height:1.2;}
+.story-title{font-size:24px;font-weight:900;color:var(--c-text);text-align:center;line-height:1.25;text-wrap:balance;}
+.story-p{font-size:18px;line-height:1.7;color:var(--c-text);font-weight:600;border-radius:12px;padding:4px 8px;margin:0 -8px;}
+.story-p.on{background:rgba(245,200,66,0.22);}
+.box{background:var(--c-card);border:1px solid var(--c-border);border-radius:18px;padding:16px 18px;color:var(--c-text);}
+.box h3{font-size:16px;font-weight:800;margin-bottom:6px;}
+.box p,.box li{font-size:15px;line-height:1.6;}
+.box ul,.box ol{padding-left:20px;}
+.box li+li{margin-top:4px;}
+.big-btn{display:block;width:100%;text-align:center;text-decoration:none;border:none;border-radius:50px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;background:#0277bd;color:#fff;}
+.link-btn{background:none;border:1.5px solid var(--c-border);border-radius:50px;padding:13px;color:var(--c-text);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;width:100%;}
+
 /* UT Result / Winner */
+#result,#utResult{overflow-y:auto;}
 #utResult{background:var(--c-bg);align-items:center;justify-content:center;text-align:center;padding:20px;}
 .ut-result-card{background:var(--c-card);border:0.5px solid var(--c-border);border-radius:24px;padding:28px 24px;width:100%;max-width:360px;}
 .ut-podium{display:flex;flex-direction:column;gap:10px;margin:16px 0;}
@@ -360,6 +383,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
   <div class="hdr">
     <div class="hdr-title">🌍 Dari Z ke A</div>
     <div class="hdr-stars">⭐ <span id="totalStarsMain">0</span></div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
   </div>
   <div class="scroll-body">
     <div class="home-inner">
@@ -375,7 +399,14 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
           <div class="ut-label">Ular Tangga Pintar</div>
           <div class="ut-desc">Fun fact seru tiap kotak · 1–4 pemain · Papan 100 kotak</div>
         </div>
-        <div class="ut-badge">BARU 🔥</div>
+      </div>
+      <div class="ut-card story" onclick="showStories()">
+        <div class="ut-icon-wrap">🌙</div>
+        <div class="ut-info">
+          <div class="ut-label">Dongeng Sebelum Tidur</div>
+          <div class="ut-desc">3 cerita untuk dibaca bersama · bisa dibacakan</div>
+        </div>
+        <div class="ut-badge">BARU</div>
       </div>
       <div class="section-label" style="margin-top:4px;">Belajar per Kelompok Usia</div>
       <div class="age-cards">
@@ -404,8 +435,61 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
           <div class="age-stars-badge" id="starsBigkid">0 ⭐</div>
         </div>
       </div>
+      <button class="link-btn" onclick="showScreen('parents')">👨‍👩‍👧 Untuk Orang Tua</button>
     </div>
   </div>
+</div>
+
+<!-- ── DONGENG ── -->
+<div id="storyList" class="screen">
+  <div class="hdr">
+    <button class="back-btn" onclick="showHome()">←</button>
+    <div class="hdr-title">🌙 Dongeng Sebelum Tidur</div>
+  </div>
+  <div class="scroll-body"><div class="lvl-grid" id="storyGrid"></div></div>
+</div>
+<div id="storyRead" class="screen">
+  <div class="hdr">
+    <button class="back-btn" onclick="showStories()">←</button>
+    <div class="hdr-title">🌙 Dongeng</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="scroll-body" id="storyScroll"><div class="page-inner" id="storyBody"></div></div>
+</div>
+
+<!-- ── UNTUK ORANG TUA ── -->
+<div id="parents" class="screen">
+  <div class="hdr">
+    <button class="back-btn" onclick="showHome()">←</button>
+    <div class="hdr-title">👨‍👩‍👧 Untuk Orang Tua</div>
+  </div>
+  <div class="scroll-body"><div class="page-inner">
+    <div class="box">
+      <h3>🖨️ Main tanpa layar: Keliling Indonesia</h3>
+      <p>Contoh gratis berisi 5 halaman A4: papan ular tangga, 8 kartu fakta, pion dan dadu gunting-lipat, serta 1 dongeng. Untuk 2–4 pemain, usia 4–8 tahun.</p>
+      <p style="margin:8px 0 12px;">Cetak dengan skala 100%. Bisa berwarna atau hitam-putih.</p>
+      <a class="big-btn" href="contoh-paket.pdf" download="Keliling-Indonesia-contoh.pdf" id="pdfLink">Unduh contoh (PDF)</a>
+    </div>
+    <div class="box">
+      <h3>💡 Cara memakai ZkeA</h3>
+      <ul>
+        <li><b>2–3 tahun:</b> pangku anak, dengarkan soalnya, lalu tunjuk jawabannya bersama.</li>
+        <li><b>4–6 tahun:</b> satu atau dua level, lalu cari bendanya di rumah.</li>
+        <li><b>7 tahun ke atas:</b> main Ular Tangga dan minta anak menceritakan ulang satu fakta.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>🔒 Privasi anak</h3>
+      <ul>
+        <li>Tidak ada pendaftaran, iklan, atau pelacak di dalam permainan.</li>
+        <li>Nama pemain hanya dipakai selama permainan dan tidak disimpan.</li>
+        <li>Bintang dan pilihan suara disimpan di perangkat ini saja. Menghapus data situs di browser akan menghapusnya.</li>
+        <li>Suara pembaca memakai fitur browser. Pada sebagian perangkat, teks soal dapat diproses oleh penyedia suara browser. Nama pemain tidak ikut dibacakan.</li>
+        <li>Situs ini disajikan oleh GitHub Pages, yang mencatat alamat IP pengunjung untuk keamanan.</li>
+      </ul>
+    </div>
+    <p class="hint" style="text-align:center;">Dari Z ke A · versi 7.0 (uji coba gratis)</p>
+  </div></div>
 </div>
 
 <!-- ── CATEGORY ── -->
@@ -448,6 +532,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     <button class="back-btn" onclick="confirmBack()">←</button>
     <div class="hdr-title" id="playTitle">Level 1</div>
     <div class="hdr-stars" id="playScore">0/0</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
   </div>
   <div class="play-progress-bar"><div class="play-progress-fill" id="progressFill" style="width:0%"></div></div>
   <div class="play-body" id="playBody">
@@ -471,7 +556,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
       <span class="question-flag" id="qFlag" style="display:none"></span>
       <div class="question-text" id="qText"></div>
       <div class="question-desc" id="qDesc"></div>
-      <button class="tts-btn" id="ttsBtn" onclick="speakQuestion()">
+      <button class="tts-btn" id="ttsBtn" onclick="speakQuestion(true)">
         <span>🔊</span><span>Dengarkan Soal</span>
       </button>
     </div>
@@ -505,6 +590,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     <button class="back-btn" onclick="showHome()">←</button>
     <div class="hdr-title">🎲 Ular Tangga Pintar</div>
     <div class="hdr-stars">⭐ <span id="utTotalStars">0</span></div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
   </div>
   <div class="ut-setup-body">
     <div class="ut-setup-banner">
@@ -522,6 +608,7 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     </div>
 
     <div class="ut-section-lbl">Nama pemain</div>
+    <p class="hint">Ketuk gambar hewan untuk ganti pion.</p>
     <div class="ut-players-form" id="utPlayersForm"></div>
 
     <button class="ut-start-btn" onclick="startUtGame()">🎲 Mulai Main!</button>
@@ -533,7 +620,8 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
   <div class="hdr">
     <button class="back-btn" onclick="confirmUtBack()">←</button>
     <div class="hdr-title">🎲 Ular Tangga</div>
-    <div class="hdr-stars" id="utRoundBadge">Giliran 1</div>
+    <div class="hdr-stars" id="utRoundBadge">Babak 1</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
   </div>
   <div class="ut-game-body">
     <!-- Players status bar -->
@@ -598,7 +686,15 @@ const UT_COLORS = [
   {bg:'#4cde7c', emoji:'🟢'},
   {bg:'#f5c842', emoji:'🟡'}
 ];
-const UT_PION_ICONS = ['🦊','🐸','🐻','🐼'];
+const UT_PION_ICONS = ['🦊','🐸','🐻','🐼','🐯','🐰','🐵','🦁','🐨','🐧','🐙','🦄'];
+let utAvatars = [0,1,2,3]; // indeks ikon tiap pemain
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function cycleAvatar(i) {
+  let n = utAvatars[i];
+  do { n = (n + 1) % UT_PION_ICONS.length; } while (utAvatars.some((a, j) => j !== i && a === n));
+  utAvatars[i] = n;
+  document.getElementById('utAva'+i).textContent = UT_PION_ICONS[n];
+}
 const UT_DEFAULT_NAMES = ['Pemain 1','Pemain 2','Pemain 3','Pemain 4'];
 
 // ── 100 FUN FACTS (1 per kotak) ──
@@ -630,13 +726,13 @@ const UT_FACTS = {
   13:{zone:'Buah & Makanan',emoji:'🥥',title:'Kelapa Disebut Pohon Seribu Manfaat!',body:'Di Indonesia, pohon kelapa punya nama istimewa "pohon kehidupan" karena nyaris semua bagiannya berguna — buahnya diminum dan dimakan, daunnya untuk atap dan anyaman, batangnya untuk bangunan, dan tempurungnya untuk kerajinan!'},
   14:{zone:'Buah & Makanan',emoji:'🍜',title:'Mie Goreng Indonesia Terkenal Sedunia!',body:'Indomie Goreng dari Indonesia termasuk dalam daftar makanan instan paling enak di dunia versi berbagai media internasional! Mi instan Indonesia bahkan dikoleksi dan dijual sebagai oleh-oleh di banyak negara!'},
   15:{zone:'Buah & Makanan',emoji:'🍛',title:'Nasi Goreng Masuk Daftar Makanan Terbaik Dunia!',body:'CNN Travel pernah menempatkan Nasi Goreng Indonesia di urutan ke-2 dalam daftar 50 makanan terbaik dunia! Dibuat dari nasi kemarin yang digoreng dengan kecap manis, bawang, dan telur — sederhana tapi lezat!'},
-  16:{zone:'Buah & Makanan',emoji:'🫙',title:'Tempe Makanan Super dari Indonesia!',body:'Tempe adalah makanan asli Indonesia yang kini populer di seluruh dunia sebagai sumber protein nabati! Dibuat dari kedelai yang difermentasi, tempe mengandung protein lebih tinggi dari daging ayam per kalorinya.'},
+  16:{zone:'Buah & Makanan',emoji:'🫙',title:'Tempe, Makanan Bergizi dari Indonesia!',body:'Tempe adalah makanan asli Indonesia yang kini dikenal di banyak negara! Dibuat dari kedelai yang difermentasi, tempe kaya akan protein nabati yang membantu tubuhmu tumbuh kuat.'},
   17:{zone:'Buah & Makanan',emoji:'🍢',title:'Sate Ada Ratusan Variasinya!',body:'Indonesia punya lebih dari 200 jenis sate yang berbeda! Ada sate ayam Madura, sate lilit Bali, sate buntel Solo, sate padang yang berkuah kuning, sampai sate klatak Jogja yang dibakar dengan jeruji besi!'},
   18:{zone:'Buah & Makanan',emoji:'🍱',title:'Rendang Punya Awet Berminggu-minggu!',body:'Rendang Padang bisa tahan berminggu-minggu tanpa kulkas! Proses memasaknya yang lama membuat air habis dan rempah-rempah menjadi pengawet alami. Ini yang membuat rendang jadi makanan populer bagi pelaut dan pedagang zaman dulu!'},
   19:{zone:'Buah & Makanan',emoji:'🧆',title:'Gado-gado Makanan Sehat Asli Betawi!',body:'Gado-gado adalah salad sayur khas Indonesia yang disiram bumbu kacang. Kata "gado-gado" berarti campuran — mencerminkan keberagaman bahan di dalamnya yang bisa berupa tauge, kentang, tempe, tahu, dan telur!'},
   20:{zone:'Buah & Makanan',emoji:'🍡',title:'Durian Raja Buah yang Kontroversial!',body:'Durian punya bau yang sangat kuat sehingga dilarang dibawa ke hotel, pesawat, dan transportasi umum di beberapa negara Asia! Tapi di Indonesia, durian sangat dicintai dan ada festival durian setiap tahunnya di berbagai daerah.'},
 
-  21:{zone:'Warna & Bentuk',emoji:'🌈',title:'Pelangi Selalu Setengah Lingkaran!',body:'Pelangi sebenarnya adalah lingkaran penuh, bukan setengah! Tapi karena kita berdiri di tanah, kita hanya bisa melihat setengahnya. Dari pesawat, kamu bisa melihat pelangi berbentuk lingkaran sempurna!'},
+  21:{zone:'Warna & Bentuk',emoji:'🌈',title:'Pelangi Sebenarnya Lingkaran Penuh!',body:'Pelangi sebenarnya berbentuk lingkaran penuh! Tapi karena kita berdiri di tanah, kita biasanya hanya melihat setengahnya. Dari pesawat, kadang pelangi terlihat sebagai lingkaran utuh!'},
   22:{zone:'Warna & Bentuk',emoji:'🔵',title:'Biru Warna Paling Sedikit di Alam!',body:'Warna biru alami sangat langka di alam! Sebagian besar bunga biru, burung biru, dan kupu-kupu biru sebenarnya menggunakan trik cahaya, bukan pigmen biru sejati. Hanya sedikit makhluk hidup yang benar-benar punya pigmen biru!'},
   23:{zone:'Warna & Bentuk',emoji:'⭕',title:'Lingkaran Adalah Bentuk Paling Efisien!',body:'Lingkaran adalah satu-satunya bentuk yang punya luas terbesar dengan keliling terkecil! Itulah kenapa banyak benda di alam berbentuk bulat — dari gelembung sabun, tetes air, hingga bulan — semuanya mencari bentuk paling efisien.'},
   24:{zone:'Warna & Bentuk',emoji:'🔺',title:'Segitiga Paling Kuat dari Semua Bentuk!',body:'Segitiga adalah bentuk yang paling kuat secara struktural! Itulah kenapa jembatan, menara Eiffel, dan atap rumah banyak menggunakan segitiga. Kalau didorong dari samping, segitiga tidak berubah bentuknya!'},
@@ -655,7 +751,7 @@ const UT_FACTS = {
   36:{zone:'Profesi',emoji:'✈️',title:'Pilot Tidak Boleh Makan Makanan yang Sama!',body:'Di sebagian besar maskapai, pilot dan co-pilot tidak diizinkan memakan makanan yang sama di dalam pesawat! Ini aturan keselamatan — jika satu makanan menyebabkan keracunan, setidaknya satu pilot masih bisa menerbangkan pesawat!'},
   37:{zone:'Profesi',emoji:'👮',title:'Polisi Indonesia Memakai Seragam Cokelat!',body:'Polisi Indonesia dikenal dengan seragam khasnya yang berwarna cokelat khaki. Warna ini dipilih karena memberi kesan netral dan profesional. Berbeda dengan polisi di banyak negara yang memakai biru gelap atau hitam!'},
   38:{zone:'Profesi',emoji:'🏗️',title:'Arsitek Merancang Bangunan Ribuan Tahun!',body:'Candi Borobudur dibangun sekitar tahun 800 Masehi dan masih berdiri kokoh sampai sekarang — lebih dari 1200 tahun! Para arsitek dan pembangun kuno Indonesia memiliki pengetahuan luar biasa tentang struktur bangunan yang tahan lama.'},
-  39:{zone:'Profesi',emoji:'⚽',title:'Atlet Lari Usain Bolt Lebih Cepat dari Mobil Kota!',body:'Usain Bolt dari Jamaika pernah mencatat kecepatan 44,72 km/jam — lebih cepat dari batas kecepatan mobil di dalam kota! Kecepatan maksimumnya bahkan mendekati kecepatan kuda yang berlari kencang.'},
+  39:{zone:'Profesi',emoji:'⚽',title:'Usain Bolt, Manusia Tercepat!',body:'Usain Bolt dari Jamaika pernah berlari dengan kecepatan puncak sekitar 44 km/jam! Itu hampir secepat mobil yang melaju di jalan kota.'},
   40:{zone:'Profesi',emoji:'🎭',title:'Wayang Kulit Diakui UNESCO!',body:'Wayang Kulit Indonesia diakui UNESCO sebagai Warisan Budaya Tak Benda Manusia pada tahun 2003! Dalang wayang adalah seniman sekaligus filsuf — mereka harus hafal ratusan cerita, menguasai musik gamelan, dan bisa tampil semalam suntuk!'},
 
   41:{zone:'Alam & Cuaca',emoji:'🌊',title:'Indonesia di Atas "Cincin Api" Dunia!',body:'Indonesia berada di atas "Cincin Api Pasifik" — jalur gunung berapi paling aktif di dunia! Itulah kenapa Indonesia punya lebih dari 120 gunung berapi aktif, paling banyak di dunia. Gunung Krakatau, Merapi, dan Rinjani adalah yang paling terkenal.'},
@@ -665,13 +761,13 @@ const UT_FACTS = {
   45:{zone:'Alam & Cuaca',emoji:'🌊',title:'Raja Ampat Punya Terumbu Karang Terkaya di Dunia!',body:'Raja Ampat di Papua Barat adalah salah satu kawasan dengan keanekaragaman hayati laut tertinggi di dunia! Terdapat lebih dari 1.500 spesies ikan, 700 jenis moluska, dan 75% spesies karang dunia ditemukan di sini.'},
   46:{zone:'Alam & Cuaca',emoji:'🌿',title:'Hutan Indonesia Paru-paru Dunia!',body:'Hutan hujan tropis Indonesia adalah yang terbesar ketiga di dunia setelah Amazon (Brasil) dan Kongo (Afrika). Hutan ini menghasilkan oksigen dan menyerap karbon dioksida untuk seluruh bumi, itulah kenapa disebut paru-paru dunia!'},
   47:{zone:'Alam & Cuaca',emoji:'☀️',title:'Indonesia Dapat Sinar Matahari Sepanjang Tahun!',body:'Karena terletak di garis khatulistiwa, Indonesia mendapat sinar matahari hampir sama sepanjang tahun — sekitar 12 jam sehari! Ini membuat Indonesia ideal untuk pertanian tropis dan tanaman seperti kelapa sawit, kakao, dan kopi.'},
-  48:{zone:'Alam & Cuaca',emoji:'🌊',title:'Lombok Punya 3 Gunung Rinjani yang Cantik!',body:'Gunung Rinjani di Lombok adalah gunung berapi aktif kedua tertinggi di Indonesia (3.726 m). Di puncaknya terdapat danau kawah bernama Segara Anak yang cantik, dan di tengah danau itu muncul gunung baru bernama Gunung Baru Jari!'},
+  48:{zone:'Alam & Cuaca',emoji:'🌊',title:'Gunung Rinjani Punya Danau di Kawahnya!',body:'Gunung Rinjani di Lombok adalah gunung berapi tertinggi kedua di Indonesia (3.726 m), setelah Gunung Kerinci. Di kawahnya ada danau cantik bernama Segara Anak, dan di danau itu muncul gunung kecil bernama Gunung Barujari!'},
   49:{zone:'Alam & Cuaca',emoji:'🌙',title:'Bulan Selalu Menunjukkan Sisi yang Sama!',body:'Bulan berotasi dengan kecepatan yang sama persis dengan revolusinya mengelilingi Bumi — sehingga kita selalu melihat sisi yang sama! Sisi lain bulan yang tidak pernah terlihat dari Bumi disebut "sisi gelap bulan" dan baru difoto pertama kali tahun 1959.'},
   50:{zone:'Alam & Cuaca',emoji:'⭐',title:'⭐ KOTAK BINTANG! Bumi Berputar dengan Kecepatan 1.670 km/jam!',body:'Bumi berputar pada sumbunya dengan kecepatan sekitar 1.670 km/jam di khatulistiwa — termasuk Indonesia! Tapi kita tidak merasakannya karena udara, benda-benda, dan kita sendiri bergerak bersama Bumi. Kalau Bumi tiba-tiba berhenti... bisa berbahaya!'},
 
-  51:{zone:'Kota Indonesia',emoji:'🏙️',title:'Jakarta Kota Terbesar ke-2 di Asia Tenggara!',body:'Jakarta adalah ibu kota Indonesia sekaligus kota terbesar di Asia Tenggara setelah Manila. Luas wilayahnya sekitar 661 km² dengan populasi lebih dari 10 juta jiwa di kota, dan sekitar 30 juta jiwa di area metropolitannya!'},
+  51:{zone:'Kota Indonesia',emoji:'🏙️',title:'Jakarta, Kota Terbesar di Indonesia!',body:'Jakarta adalah kota terbesar di Indonesia. Luasnya sekitar 661 km² dengan lebih dari 10 juta penduduk. Kalau digabung dengan kota-kota di sekitarnya, jumlahnya menjadi puluhan juta orang!'},
   52:{zone:'Kota Indonesia',emoji:'🌺',title:'Bali Pulau Seribu Pura!',body:'Bali disebut "Pulau Seribu Pura" karena terdapat lebih dari 20.000 pura di seluruh pulau — rata-rata setiap desa punya beberapa pura! Bali adalah satu-satunya daerah di Indonesia dengan mayoritas penduduk beragama Hindu.'},
-  53:{zone:'Kota Indonesia',emoji:'🎭',title:'Yogyakarta Kota Seniman!',body:'Yogyakarta adalah pusat kebudayaan Jawa dan seni Indonesia. Kota ini terkenal dengan batik, kerajinan perak, dan wayang kulitnya. Yogyakarta juga punya dua keajaiban dunia yang sangat dekat: Borobudur dan Prambanan!'},
+  53:{zone:'Kota Indonesia',emoji:'🎭',title:'Yogyakarta Kota Seniman!',body:'Yogyakarta adalah pusat kebudayaan Jawa dan seni Indonesia. Kota ini terkenal dengan batik, kerajinan perak, dan wayang kulitnya. Dua warisan dunia UNESCO, Borobudur dan Prambanan, juga tidak jauh dari sini!'},
   54:{zone:'Kota Indonesia',emoji:'☕',title:'Medan Kota Kopi Terbaik Dunia!',body:'Kopi Luwak dari Sumatera Utara (sekitar Medan) adalah salah satu kopi paling mahal dan unik di dunia — biji kopinya telah dimakan dan dikeluarkan oleh musang luwak! Proses fermentasi alami ini menghasilkan cita rasa yang sangat khas.'},
   55:{zone:'Kota Indonesia',emoji:'🌊',title:'Surabaya Kota Pahlawan!',body:'Surabaya disebut Kota Pahlawan karena pertempuran heroik 10 November 1945 yang kini diperingati sebagai Hari Pahlawan. Surabaya adalah kota terbesar kedua di Indonesia dan dikenal sebagai kota bisnis dan perdagangan utama Jawa Timur.'},
   56:{zone:'Kota Indonesia',emoji:'🌿',title:'Makassar Kota di Timur Indonesia!',body:'Makassar adalah ibu kota Sulawesi Selatan dan kota terbesar di Indonesia Timur. Kota ini terkenal dengan Coto Makassar (sup daging), Mie Titi, dan Pantai Losari yang indah. Makassar juga merupakan pelabuhan penting sejak era Kerajaan Gowa.'},
@@ -681,15 +777,15 @@ const UT_FACTS = {
   60:{zone:'Kota Indonesia',emoji:'🏔️',title:'Jayapura Kota di Ujung Timur Indonesia!',body:'Jayapura adalah ibu kota Provinsi Papua dan merupakan kota paling timur di Indonesia. Kota ini berbatasan langsung dengan Papua Nugini! Jayapura memiliki keindahan alam yang luar biasa dengan pegunungan, hutan, dan pantai yang masih sangat alami.'},
 
   61:{zone:'Bendera & ASEAN',emoji:'🇮🇩',title:'Bendera Indonesia Sama Persis dengan Monaco!',body:'Bendera Indonesia (merah di atas, putih di bawah) hampir identik dengan bendera Monaco dari Eropa! Bedanya hanya pada rasio ukurannya. Warna merah melambangkan keberanian dan putih melambangkan kesucian dalam filosofi Indonesia.'},
-  62:{zone:'Bendera & ASEAN',emoji:'🇸🇬',title:'Singapura Negara Terkecil Asia Tenggara!',body:'Singapura adalah negara terkecil di Asia Tenggara dengan luas hanya sekitar 728 km² — lebih kecil dari kota Jakarta! Tapi Singapura punya salah satu ekonomi terkuat di dunia dan bandara terbaik versi berbagai survei internasional.'},
+  62:{zone:'Bendera & ASEAN',emoji:'🇸🇬',title:'Singapura Negara Terkecil di Asia Tenggara!',body:'Singapura adalah negara terkecil di Asia Tenggara. Luasnya hanya sekitar 730 km², sedikit lebih besar dari kota Jakarta! Meski kecil, Singapura punya salah satu bandara tersibuk di dunia.'},
   63:{zone:'Bendera & ASEAN',emoji:'🇲🇾',title:'Malaysia Punya Hubungan Erat dengan Indonesia!',body:'Indonesia dan Malaysia berbagi banyak kesamaan — bahasa Melayu dan Indonesia sangat mirip, budaya dan kuliner punya banyak kemiripan, bahkan ada beberapa lagu dan tarian yang sama! Ini karena keduanya berasal dari rumpun bangsa Melayu yang sama.'},
   64:{zone:'Bendera & ASEAN',emoji:'🇹🇭',title:'Thailand Satu-satunya di ASEAN yang Tidak Pernah Dijajah!',body:'Thailand (dulu Siam) adalah satu-satunya negara di Asia Tenggara yang tidak pernah dijajah oleh bangsa Eropa! Para raja Thailand sangat cerdas dalam diplomasi — mereka menjadikan Thailand sebagai "zona penyangga" antara koloni Inggris dan Prancis.'},
   65:{zone:'Bendera & ASEAN',emoji:'🇵🇭',title:'Filipina Punya 7.641 Pulau!',body:'Filipina terdiri dari 7.641 pulau — menjadikannya salah satu negara kepulauan terbanyak di dunia setelah Indonesia! Filipina juga merupakan salah satu negara dengan tingkat keanekaragaman bahasa tertinggi, dengan lebih dari 170 bahasa daerah!'},
   66:{zone:'Bendera & ASEAN',emoji:'🇻🇳',title:'🎁 KOTAK HADIAH! Vietnam Bentuknya Seperti Huruf S!',body:'Jika dilihat di peta, Vietnam berbentuk seperti huruf S! Negara ini memanjang dari utara ke selatan sejauh 1.650 km tetapi di beberapa titik lebarnya hanya 50 km. Vietnam terkenal dengan Teluk Ha Long yang indah dan Phở — sup mie yang terkenal sedunia.'},
-  67:{zone:'Bendera & ASEAN',emoji:'🇧🇳',title:'Brunei Negara Terkaya di Asia Tenggara!',body:'Brunei Darussalam adalah negara kecil di Kalimantan dengan pendapatan per kapita tertinggi di Asia Tenggara berkat cadangan minyak dan gas alam yang besar! Rakyat Brunei tidak membayar pajak pendapatan dan mendapat subsidi besar dari pemerintah.'},
+  67:{zone:'Bendera & ASEAN',emoji:'🇧🇳',title:'Brunei, Negara Kecil di Pulau Kalimantan!',body:'Brunei Darussalam adalah negara kecil di Pulau Kalimantan yang kaya minyak dan gas alam. Pulau Kalimantan istimewa karena dibagi oleh tiga negara: Indonesia, Malaysia, dan Brunei!'},
   68:{zone:'Bendera & ASEAN',emoji:'🇲🇲',title:'Myanmar Punya Ribu-an Kuil!',body:'Myanmar (Burma) terkenal dengan Bagan — kota kuno berisi lebih dari 2.000 candi dan pagoda yang tersebar di dataran luas! Pemandangan ribuan kuil saat matahari terbenam adalah salah satu yang paling indah di Asia Tenggara.'},
   69:{zone:'Bendera & ASEAN',emoji:'🇰🇭',title:'Angkor Wat Kuil Terbesar di Dunia!',body:'Angkor Wat di Kamboja adalah kompleks kuil agama terbesar di dunia, dibangun pada abad ke-12! Luasnya mencapai 162 hektar dan memiliki menara-menara ikonik yang kini jadi simbol Kamboja di bendera mereka.'},
-  70:{zone:'Bendera & ASEAN',emoji:'🌏',title:'ASEAN Punya 10 Negara Anggota!',body:'ASEAN (Association of Southeast Asian Nations) didirikan pada 8 Agustus 1967 oleh 5 negara pendiri: Indonesia, Malaysia, Filipina, Singapura, dan Thailand. Kini ASEAN punya 10 anggota dan merupakan salah satu blok ekonomi terbesar di dunia!'},
+  70:{zone:'Bendera & ASEAN',emoji:'🌏',title:'ASEAN Punya 11 Negara Anggota!',body:'ASEAN didirikan pada 8 Agustus 1967 oleh 5 negara: Indonesia, Malaysia, Filipina, Singapura, dan Thailand. Anggota ke-11 adalah Timor-Leste, yang resmi bergabung pada 26 Oktober 2025!'},
 
   71:{zone:'Kuliner Nusantara',emoji:'🍲',title:'Soto Ada di Hampir Setiap Daerah!',body:'Soto adalah sup khas Indonesia yang punya ratusan variasi! Ada Soto Betawi (pakai santan), Soto Lamongan (pakai koya), Soto Bandung (pakai lobak), Soto Mie Bogor, sampai Coto Makassar. Setiap daerah punya versi soto yang unik dan berbeda!'},
   72:{zone:'Kuliner Nusantara',emoji:'🥜',title:'Kacang Indonesia Masuk di Berbagai Masakan!',body:'Kacang tanah adalah bahan kunci dalam banyak masakan Indonesia — dari bumbu satai, saus gado-gado, bumbu ketoprak, hingga pecel. Indonesia adalah salah satu produsen kacang tanah terbesar di Asia Tenggara!'},
@@ -711,7 +807,7 @@ const UT_FACTS = {
   87:{zone:'Sains & Tubuh',emoji:'💧',title:'60% Tubuh Kita adalah Air!',body:'Tubuh manusia dewasa sekitar 60% terdiri dari air! Otak bahkan mengandung sekitar 73% air. Itulah kenapa kita harus minum cukup air setiap hari — kekurangan air hanya 2% saja sudah bisa membuat kita merasa lelah dan kurang fokus!'},
   88:{zone:'Sains & Tubuh',emoji:'🫁',title:'Paru-paru Kita Tidak Simetris!',body:'Paru-paru kiri manusia sedikit lebih kecil dari paru-paru kanan! Ini karena ada "ruang" di dada sebelah kiri untuk jantung. Paru-paru kanan punya 3 lobus, sementara paru-paru kiri hanya 2 lobus. Bersama-sama, mereka bisa menampung sekitar 6 liter udara!'},
   89:{zone:'Sains & Tubuh',emoji:'🔬',title:'DNA Kita Mirip 99,9% dengan Manusia Lain!',body:'Semua manusia di Bumi berbagi 99,9% DNA yang sama! Perbedaan kita — warna kulit, warna rambut, tinggi badan — hanya ditentukan oleh 0,1% DNA. Uniknya, DNA manusia juga mirip 60% dengan pisang dan 85% dengan tikus!'},
-  90:{zone:'Sains & Tubuh',emoji:'⚡',title:'Sinyal Saraf Bergerak 430 km/jam!',body:'Sinyal listrik di sistem saraf manusia bisa bergerak dengan kecepatan hingga 430 km/jam — lebih cepat dari kereta cepat manapun di dunia! Itulah kenapa kita hampir langsung merasakan sakit ketika kulit kita tersentuh benda panas.'},
+  90:{zone:'Sains & Tubuh',emoji:'⚡',title:'Sinyal Saraf Bergerak Sangat Cepat!',body:'Sinyal di sistem saraf manusia bisa bergerak hingga sekitar 430 km/jam, lebih cepat dari mobil balap! Itulah kenapa tanganmu langsung menjauh ketika menyentuh benda panas.'},
 
   91:{zone:'Sejarah Indonesia',emoji:'🏛️',title:'Kerajaan Majapahit Menguasai Nusantara!',body:'Kerajaan Majapahit (1293–1527) adalah kerajaan Hindu-Buddha terbesar dalam sejarah Indonesia yang menguasai hampir seluruh kepulauan Nusantara! Di bawah kepemimpinan Mahapatih Gajah Mada dengan Sumpah Palapa-nya, Majapahit jadi empire maritim yang luar biasa.'},
   92:{zone:'Sejarah Indonesia',emoji:'⚓',title:'VOC Pernah Jadi Perusahaan Terkaya di Dunia!',body:'VOC (Vereenigde Oostindische Compagnie) — perusahaan dagang Belanda yang menjajah Indonesia — pernah menjadi perusahaan paling bernilai dalam sejarah umat manusia! Nilai perusahaannya pada puncaknya setara dengan 8 triliun dolar AS jika diukur sekarang.'},
@@ -781,19 +877,22 @@ function setPlayerCount(n) {
   renderPlayerSetupForm(n);
 }
 
+let utNames = ['','','',''];
 function renderPlayerSetupForm(n) {
   const form = document.getElementById('utPlayersForm');
+  // Simpan nama yang sudah diketik sebelum form digambar ulang
+  for (let i = 0; i < 4; i++) { const el = document.getElementById('utName'+i); if (el) utNames[i] = el.value; }
   form.innerHTML = '';
   for (let i = 0; i < n; i++) {
     const c = UT_COLORS[i];
     const row = document.createElement('div');
     row.className = 'ut-player-row';
     row.innerHTML = `
-      <div class="ut-player-color" style="background:${c.bg}">${UT_PION_ICONS[i]}</div>
+      <button class="ut-player-color pick" id="utAva${i}" aria-label="Ganti pion pemain ${i+1}" onclick="cycleAvatar(${i})" style="background:${c.bg}">${UT_PION_ICONS[utAvatars[i]]}</button>
       <input class="ut-player-name-input" id="utName${i}" 
         type="text" maxlength="12" 
         placeholder="${UT_DEFAULT_NAMES[i]}" 
-        value="${utState.players[i]?.name || ''}">`;
+        value="${esc(utNames[i])}">`;
     form.appendChild(row);
   }
 }
@@ -807,7 +906,7 @@ function startUtGame() {
     utState.players.push({
       name, 
       color: UT_COLORS[i].bg,
-      emoji: UT_PION_ICONS[i],
+      emoji: UT_PION_ICONS[utAvatars[i]],
       colorEmoji: UT_COLORS[i].emoji,
       pos: 0,
       stars: 0
@@ -1040,7 +1139,7 @@ function updatePlayersBar() {
     chip.id = 'utChip'+i;
     chip.innerHTML = `
       <div class="ut-pchip-dot" style="background:${p.color}"></div>
-      <div class="ut-pchip-name">${p.emoji} ${p.name}</div>
+      <div class="ut-pchip-name">${p.emoji} ${esc(p.name)}</div>
       <div class="ut-pchip-pos">${p.pos === 0 ? 'Start' : 'Kotak '+p.pos}</div>`;
     bar.appendChild(chip);
   });
@@ -1235,11 +1334,12 @@ function showFactCard(cellNum, preEvent) {
   } else if (isStar) {
     eventHtml = `<div class="ut-fact-event ev-star">⭐ Kotak Bintang! Bonus +20 bintang!</div>`;
   } else if (isFinish) {
-    eventHtml = `<div class="ut-fact-event ev-ladder">🏆 FINISH! ${player.emoji} ${player.name} menang!</div>`;
+    eventHtml = `<div class="ut-fact-event ev-ladder">🏆 FINISH! ${player.emoji} ${esc(player.name)} menang!</div>`;
   }
 
   // Build TTS text
   const ttsText = `${fact.title}. ${fact.body}`;
+  utFactText = ttsText;
 
   const overlay = document.createElement('div');
   overlay.className = 'ut-fact-overlay';
@@ -1251,19 +1351,23 @@ function showFactCard(cellNum, preEvent) {
       <div class="ut-fact-title">${fact.title}</div>
       <div class="ut-fact-body">${fact.body}</div>
       ${eventHtml}
-      <button class="ut-fact-tts" onclick="speakFact('${ttsText.replace(/'/g,"\\'")}')">🔊 Dengarkan</button><br>
+      <button class="ut-fact-tts" onclick="speakFact(utFactText, true)">🔊 Dengarkan</button>
+      <button class="ut-fact-tts mute-inline" onclick="toggleMute()"></button><br>
       <button class="ut-fact-continue" onclick="closeFactCard(${cellNum},${starsEarned},${hasSnake?UT_SNAKES[cellNum]:-1},${hasLadder?UT_LADDERS[cellNum]:-1},${isFinish})">
         ${isFinish ? '🏆 Lihat Hasil!' : hasSnake ? '🐍 Lanjut...' : hasLadder ? '🪜 Naik Tangga!' : '✅ Keren! Lanjut ▶'}
       </button>
     </div>`;
   document.body.appendChild(overlay);
+  updateMuteButtons();
 
   // Auto TTS
-  setTimeout(() => speakFact(ttsText), 400);
+  setTimeout(() => { if (document.getElementById('utFactOverlay') === overlay) speakFact(ttsText); }, 400);
 }
 
-function speakFact(text) {
+let utFactText = '';
+function speakFact(text, tapped) {
   if (!window.speechSynthesis) return;
+  if (muted) { if (tapped) showToast('🔇 Suara sedang dimatikan'); return; }
   stopTTS();
   const utt = new SpeechSynthesisUtterance(text);
   utt.lang = 'id-ID';
@@ -1386,38 +1490,24 @@ function showUtResult() {
     row.innerHTML = `
       <div class="ut-podium-rank">${medals[i]}</div>
       <div class="ut-podium-dot" style="background:${p.color}"></div>
-      <div class="ut-podium-name">${p.emoji} ${p.name}</div>
+      <div class="ut-podium-name">${p.emoji} ${esc(p.name)}</div>
       <div class="ut-podium-stars">Kotak ${p.pos} · ⭐${p.stars}</div>`;
     podium.appendChild(row);
   });
 
-  // Save stars to main game progress
-  const totalNewStars = utState.players.reduce((s,p) => s+p.stars, 0);
-  try {
-    const raw = localStorage.getItem('dzka_progress_v5');
-    const prog = raw ? JSON.parse(raw) : {};
-    prog['ut_total_stars'] = (prog['ut_total_stars'] || 0) + totalNewStars;
-    localStorage.setItem('dzka_progress_v5', JSON.stringify(prog));
-  } catch(e){}
+  // Simpan ke progres yang sama dengan kuis supaya tidak saling menimpa
+  state.progress.ut_total_stars = (state.progress.ut_total_stars || 0) + utState.players.reduce((t,p) => t + p.stars, 0);
+  saveProgress();
+  updateAllStarBadges();
 
   confetti();
   showScreen('utResult');
 }
 
-function getTotalStars() {
-  try {
-    const raw = localStorage.getItem('dzka_progress_v5');
-    if (!raw) return 0;
-    const prog = JSON.parse(raw);
-    return Object.values(prog).reduce((s, v) => {
-      if (typeof v === 'object' && v.stars) return s + v.stars;
-      if (typeof v === 'number') return s + v;
-      return s;
-    }, 0);
-  } catch(e) { return 0; }
-}
+function getTotalStars() { return totalStarsAll(); }
 
 function confirmUtBack() {
+  if (utState.rolling && !utState.gameOver) { showToast('Tunggu pionnya berhenti dulu, ya!'); return; }
   stopTTS();
   if (!utState.gameOver && utState.players.some(p=>p.pos > 0)) {
     if (confirm('Keluar dari permainan? Progress akan hilang.')) {
@@ -1530,7 +1620,7 @@ const TODDLER_LEVELS = [
     {q:'Buah apa ini?',emoji:'🍍',desc:'Berkulit bersisik kuning, rasanya manis segar!',correct:'Nanas',choices:['Nanas','Kelapa','Pepaya','Rambutan']},
     {q:'Buah berbulu merah ini namanya...',emoji:'🍒',desc:'Kulitnya berambut merah, dalamnya putih!',correct:'Rambutan',choices:['Leci','Rambutan','Langsat','Manggis']},
     {q:'Buah apa ini?',emoji:'🥥',desc:'Air dan dagingnya enak, tumbuh di pantai!',correct:'Kelapa',choices:['Kelapa','Salak','Durian','Nangka']},
-    {q:'Buah kuning panjang yang kaya vitamin...',emoji:'🍈',desc:'Bijinya bisa dimakan, kaya vitamin C!',correct:'Pepaya',choices:['Pepaya','Mangga','Pisang','Semangka']},
+    {q:'Buah oranye dengan banyak biji hitam kecil...',emoji:'🍈',desc:'Daging buahnya lembut dan manis!',correct:'Pepaya',choices:['Pepaya','Mangga','Pisang','Jeruk']},
   ]},
   // ── KENDARAAN ──
   {id:'t_kend1', cat:'kendaraan', name:'Kendaraan Darat', icon:'🚗',
@@ -1559,7 +1649,7 @@ const KID_LEVELS = [
   {id:'k_alfa1', cat:'alfabet', name:'Huruf A – M', icon:'🔤',
    qs:[
     {q:'Huruf pertama dalam alfabet adalah...',emoji:'🅰️',desc:'A adalah huruf pertama!',correct:'A',choices:['A','B','C','D']},
-    {q:'B adalah singkatan dari...',emoji:'🐝',desc:'B... b... Bunga!',correct:'Bunga',choices:['Bunga','Apel','Mobil','Pohon']},
+    {q:'Kata yang dimulai dengan huruf B adalah...',emoji:'🐝',desc:'B... b... Bunga!',correct:'Bunga',choices:['Apel','Mobil','Bunga','Pohon']},
     {q:'Huruf setelah C adalah...',emoji:'📝',desc:'C, D, E...',correct:'D',choices:['D','E','B','F']},
     {q:'Kata "Ibu" dimulai dengan huruf...',emoji:'👩',desc:'I... bu...!',correct:'I',choices:['H','I','J','A']},
     {q:'Kata "Mangga" dimulai dengan huruf...',emoji:'🥭',desc:'M... angga...',correct:'M',choices:['L','N','M','K']},
@@ -1599,7 +1689,7 @@ const KID_LEVELS = [
     {q:'Siapa yang merawat orang sakit di rumah sakit?',emoji:'🏥',desc:'Pakai baju putih, punya stetoskop!',correct:'Dokter',choices:['Dokter','Guru','Polisi','Tentara']},
     {q:'Siapa yang memadamkan api saat kebakaran?',emoji:'🚒',desc:'Pemberani! Pakai helm dan selang besar!',correct:'Pemadam Kebakaran',choices:['Polisi','Tentara','Pemadam Kebakaran','Satpam']},
     {q:'Siapa yang menjaga keamanan dan menangkap penjahat?',emoji:'🚔',desc:'Pakai seragam biru, punya pistol!',correct:'Polisi',choices:['Tentara','Polisi','Satpam','Hakim']},
-    {q:'Siapa yang mengantar surat dan paket ke rumah?',emoji:'📬',desc:'Naik motor, bawa tas besar!',correct:'Tukang Pos',choices:['Kurir','Tukang Pos','Driver','Sopir']},
+    {q:'Siapa yang mengantar surat dan paket ke rumah?',emoji:'📬',desc:'Naik motor, bawa tas besar!',correct:'Tukang Pos',choices:['Tukang Pos','Masinis','Koki','Dokter']},
     {q:'Siapa yang merawat hewan yang sakit?',emoji:'🐾',desc:'Dokter khusus untuk hewan!',correct:'Dokter Hewan',choices:['Dokter','Dokter Hewan','Penjaga Kebun Binatang','Ahli Biologi']},
     {q:'Siapa yang mengoperasikan pesawat terbang?',emoji:'✈️',desc:'Pakai seragam dan topi keren!',correct:'Pilot',choices:['Pilot','Masinis','Kapten Kapal','Astronot']},
   ]},
@@ -1607,9 +1697,9 @@ const KID_LEVELS = [
    qs:[
     {q:'Siapa yang mengajar murid di sekolah?',emoji:'🏫',desc:'Pakai buku, berdiri di depan kelas!',correct:'Guru',choices:['Dosen','Guru','Pelatih','Tutor']},
     {q:'Siapa yang memasak makanan di restoran?',emoji:'👨‍🍳',desc:'Pakai topi putih tinggi, jago masak!',correct:'Koki',choices:['Koki','Pelayan','Kasir','Manajer Restoran']},
-    {q:'Siapa yang membuat bangunan dan gedung?',emoji:'🏗️',desc:'Pakai helm, tahu cara menggambar denah!',correct:'Arsitek',choices:['Tukang Bangunan','Arsitek','Insinyur','Desainer']},
+    {q:'Siapa yang menggambar rancangan gedung?',emoji:'🏗️',desc:'Pakai helm, tahu cara menggambar denah!',correct:'Arsitek',choices:['Arsitek','Pilot','Petani','Dokter']},
     {q:'Siapa yang melukis gambar dan karya seni?',emoji:'🖼️',desc:'Punya kuas dan cat warna!',correct:'Pelukis',choices:['Fotografer','Desainer','Pelukis','Pematung']},
-    {q:'Siapa yang menulis berita untuk koran?',emoji:'📰',desc:'Punya buku catatan dan sering wawancara!',correct:'Wartawan',choices:['Penulis','Jurnalis','Wartawan','Editor']},
+    {q:'Siapa yang menulis berita untuk koran?',emoji:'📰',desc:'Punya buku catatan dan sering wawancara!',correct:'Wartawan',choices:['Wartawan','Koki','Pelukis','Masinis']},
     {q:'Siapa yang menjual sayur dan buah di pasar?',emoji:'🛒',desc:'Ada di pasar tradisional setiap hari!',correct:'Pedagang',choices:['Petani','Pedagang','Distributor','Kasir']},
   ]},
   // ── ALAM & CUACA ──
@@ -1624,10 +1714,10 @@ const KID_LEVELS = [
   ]},
   {id:'k_alam2', cat:'alam', name:'Bumi & Langit', icon:'🌍',
    qs:[
-    {q:'Bintang terbesar yang memberikan cahaya siang hari...',emoji:'☀️',desc:'Tanpanya, bumi akan gelap dan dingin!',correct:'Matahari',choices:['Matahari','Bulan','Bintang','Planet']},
+    {q:'Bintang yang memberi kita cahaya di siang hari...',emoji:'☀️',desc:'Tanpanya, bumi akan gelap dan dingin!',correct:'Matahari',choices:['Matahari','Bulan','Mars','Bumi']},
     {q:'Benda langit yang bersinar di malam hari...',emoji:'🌙',desc:'Kadang bulat penuh, kadang seperti sabit!',correct:'Bulan',choices:['Matahari','Bulan','Bintang','Meteor']},
     {q:'Planet tempat kita tinggal bernama...',emoji:'🌍',desc:'Biru, hijau, ada air dan daratan!',correct:'Bumi',choices:['Mars','Bumi','Jupiter','Venus']},
-    {q:'Tempat berkumpulnya air asin yang sangat luas...',emoji:'🌊',desc:'Sangat luas, ada ikan paus di sini!',correct:'Samudra',choices:['Danau','Sungai','Laut','Samudra']},
+    {q:'Tempat berkumpulnya air asin yang sangat luas...',emoji:'🌊',desc:'Sangat luas, ada ikan paus di sini!',correct:'Samudra',choices:['Danau','Sungai','Samudra','Kolam']},
     {q:'Tanaman besar yang punya batang keras...',emoji:'🌳',desc:'Rumah burung dan tupai!',correct:'Pohon',choices:['Pohon','Semak','Tanaman','Bunga']},
     {q:'Warna langit yang cerah di siang hari...',emoji:'🌤️',desc:'Karena cahaya matahari memantul di atmosfer!',correct:'Biru',choices:['Putih','Abu-abu','Biru','Hijau']},
   ]},
@@ -1648,7 +1738,7 @@ const KID_LEVELS = [
     {q:'Lawan kata dari "Panas" adalah...',emoji:'🌡️',desc:'Kalau panas lawannya...!',correct:'Dingin',choices:['Hangat','Sejuk','Dingin','Lembap']},
     {q:'Lawan kata dari "Tinggi" adalah...',emoji:'📏',desc:'Kalau tinggi lawannya...!',correct:'Pendek',choices:['Kecil','Pendek','Rendah','Datar']},
     {q:'Lawan kata dari "Siang" adalah...',emoji:'🌓',desc:'Kalau siang lawannya...!',correct:'Malam',choices:['Sore','Pagi','Malam','Subuh']},
-    {q:'Lawan kata dari "Cepat" adalah...',emoji:'⏱️',desc:'Kalau cepat lawannya...!',correct:'Lambat',choices:['Pelan','Lambat','Santai','Berhenti']},
+    {q:'Lawan kata dari "Cepat" adalah...',emoji:'⏱️',desc:'Kalau cepat lawannya...!',correct:'Lambat',choices:['Lambat','Kuat','Tinggi','Terang']},
     {q:'Lawan kata dari "Gelap" adalah...',emoji:'💡',desc:'Kalau gelap lawannya...!',correct:'Terang',choices:['Cerah','Terang','Bersinar','Siang']},
   ]},
 ];
@@ -1665,7 +1755,7 @@ const BIGKID_LEVELS = [
       {q:'Bendera negara mana ini?',flag:'🇹🇭',desc:'Merah putih biru, 3 garis',correct:'Thailand',choices:['Thailand','Laos','Myanmar','Kamboja']},
       {q:'Bendera negara mana ini?',flag:'🇻🇳',desc:'Merah, ada bintang kuning',correct:'Vietnam',choices:['Vietnam','China','Laos','Kamboja']},
       {q:'Bendera negara mana ini?',flag:'🇵🇭',desc:'Biru merah, ada matahari',correct:'Filipina',choices:['Malaysia','Filipina','Thailand','Indonesia']},
-      {q:'Berapa negara anggota ASEAN?',emoji:'🌏',desc:'ASEAN didirikan tahun 1967',correct:'10',choices:['8','9','10','12']},
+      {q:'Berapa negara anggota ASEAN?',emoji:'🌏',desc:'ASEAN didirikan tahun 1967',correct:'11',choices:['9','10','11','12']},
     ],
     medium:[
       {q:'Bendera negara mana ini?',flag:'🇲🇾',desc:'Mirip bendera USA tapi ada bulan bintang',correct:'Malaysia',choices:['Indonesia','Malaysia','Brunei','Filipina']},
@@ -1705,7 +1795,7 @@ const BIGKID_LEVELS = [
     hard:[
       {q:'Bendera negara mana ini?',flag:'🇨🇭',desc:'Merah, salib putih — tapi bentuk KOTAK',correct:'Swiss',choices:['Austria','Swiss','Liechtenstein','Denmark']},
       {q:'Bendera negara mana ini?',flag:'🇲🇨',desc:'Merah putih, mirip Indonesia tapi lebih kecil',correct:'Monako',choices:['Polandia','Monako','Singapura','Kanada']},
-      {q:'Negara Eropa yang tidak punya laut (landlocked)...',emoji:'🗺️',desc:'Dikelilingi negara lain sepenuhnya',correct:'Swiss',choices:['Austria','Swiss','Hungaria','Semua benar']},
+      {q:'Negara Eropa yang tidak punya laut (landlocked)...',emoji:'🗺️',desc:'Dikelilingi negara lain sepenuhnya',correct:'Semua benar',choices:['Swiss','Austria','Hungaria','Semua benar']},
       {q:'Ibu kota Portugal adalah...',emoji:'🇵🇹',desc:'Kota pelabuhan di tepi Samudra Atlantik',correct:'Lisbon',choices:['Porto','Madrid','Lisbon','Seville']},
       {q:'Negara terkecil di Eropa sekaligus dunia...',emoji:'🏛️',desc:'Ada di dalam kota Roma, Italia',correct:'Vatikan',choices:['Monako','San Marino','Vatikan','Liechtenstein']},
       {q:'Uni Eropa memiliki berapa negara anggota?',emoji:'🇪🇺',desc:'Per 2024, setelah Brexit',correct:'27',choices:['25','26','27','28']},
@@ -1734,7 +1824,7 @@ const BIGKID_LEVELS = [
       {q:'Negara Afrika yang paling banyak penduduknya...',emoji:'🌍',desc:'Lebih dari 200 juta jiwa!',correct:'Nigeria',choices:['Mesir','Ethiopia','Nigeria','Kongo']},
       {q:'Bahasa resmi Brasil adalah...',emoji:'🇧🇷',desc:'Bukan Spanyol, tapi bahasa Eropa lainnya!',correct:'Portugis',choices:['Spanyol','Inggris','Portugis','Brasil']},
       {q:'Bendera negara mana ini?',flag:'🇨🇱',desc:'Merah putih biru, ada bintang',correct:'Cile',choices:['Kuba','Cile','Bolivia','Venezuela']},
-      {q:'Sungai Nil mengalir melalui negara...',emoji:'🌊',desc:'Sungai terpanjang di dunia!',correct:'Mesir',choices:['Sudan','Ethiopia','Uganda','Mesir']},
+      {q:'Sungai Nil mengalir melalui negara...',emoji:'🌊',desc:'Sungai terpanjang di dunia!',correct:'Mesir',choices:['Mesir','Brasil','India','Jepang']},
       {q:'Ibu kota Argentina adalah...',emoji:'🇦🇷',desc:'Kota terbesar di Amerika Selatan Selatan',correct:'Buenos Aires',choices:['Santiago','Lima','Montevideo','Buenos Aires']},
     ]
   }},
@@ -1799,7 +1889,7 @@ const BIGKID_LEVELS = [
     easy:[
       {q:'Kota Bogor terkenal dengan...',emoji:'🌧️',desc:'Hampir setiap hari turun hujan!',correct:'Hujan yang sering',choices:['Pantai','Gunung berapi','Hujan yang sering','Batu besar']},
       {q:'Kota Solo (Surakarta) terkenal dengan...',emoji:'🎭',desc:'Keraton dan seni tradisional Jawa!',correct:'Budaya Jawa dan Batik',choices:['Pelabuhan','Budaya Jawa dan Batik','Pertambangan','Industri otomotif']},
-      {q:'Kota Lombok adalah kota terbesar di provinsi...',emoji:'🌶️',desc:'Pulau di sebelah timur Bali!',correct:'Nusa Tenggara Barat',choices:['Bali','Nusa Tenggara Timur','Nusa Tenggara Barat','Maluku']},
+      {q:'Pulau Lombok ada di provinsi...',emoji:'🌶️',desc:'Pulau di sebelah timur Bali!',correct:'Nusa Tenggara Barat',choices:['Nusa Tenggara Barat','Bali','Nusa Tenggara Timur','Maluku']},
       {q:'Kota Balikpapan ada di provinsi...',emoji:'🛢️',desc:'Terkenal sebagai kota minyak di Kalimantan!',correct:'Kalimantan Timur',choices:['Kalimantan Selatan','Kalimantan Barat','Kalimantan Tengah','Kalimantan Timur']},
       {q:'Malang terletak di provinsi...',emoji:'🍎',desc:'Kota apel di pegunungan!',correct:'Jawa Timur',choices:['Jawa Barat','Jawa Tengah','Jawa Timur','Banten']},
       {q:'Kota yang dijuluki Paris van Java adalah...',emoji:'🌸',desc:'Kota kembang yang sejuk!',correct:'Bandung',choices:['Jakarta','Surabaya','Yogyakarta','Bandung']},
@@ -1860,15 +1950,15 @@ const BIGKID_LEVELS = [
       {q:'Opor Ayam biasanya disajikan saat...',emoji:'🍗',desc:'Tradisi tahunan di Indonesia!',correct:'Hari Raya Lebaran',choices:['Hari Natal','Hari Raya Lebaran','Tahun Baru','Ulang Tahun']},
     ],
     medium:[
-      {q:'Makanan khas Batak dari Sumatera Utara yang dari babi...',emoji:'🍲',desc:'Makanan adat yang disajikan dalam upacara!',correct:'Naniura',choices:['Arsik','Saksang','Naniura','Lapet']},
+      {q:'Makanan khas Batak dari Sumatera Utara yang dari babi...',emoji:'🍲',desc:'Makanan adat yang disajikan dalam upacara!',correct:'Saksang',choices:['Naniura','Arsik','Saksang','Lapet']},
       {q:'Kue Dadar Gulung berisi...',emoji:'🍃',desc:'Bungkusan hijau yang manis!',correct:'Kelapa parut dan gula merah',choices:['Kacang merah','Cokelat','Kelapa parut dan gula merah','Durian']},
       {q:'Es Teler adalah minuman khas yang berisi...',emoji:'🍹',desc:'Minuman es yang menyegarkan!',correct:'Alpukat, kelapa muda, dan kolang-kaling',choices:['Es krim dan buah','Jus alpukat murni','Alpukat, kelapa muda, dan kolang-kaling','Cincau dan leci']},
-      {q:'Pisang Goreng Nugget adalah kreasi modern dari daerah...',emoji:'🍌',desc:'Dimulai dari Kalimantan Timur!',correct:'Kalimantan',choices:['Jawa','Sumatera','Kalimantan','Sulawesi']},
+      {q:'Pisang Epe adalah camilan khas kota...',emoji:'🍌',desc:'Pisang bakar pipih dengan gula merah!',correct:'Makassar',choices:['Makassar','Medan','Bandung','Padang']},
       {q:'Ikan Arsik adalah masakan ikan khas suku...',emoji:'🐟',desc:'Dimasak dengan kunyit dan andaliman!',correct:'Batak',choices:['Minang','Batak','Dayak','Bugis']},
       {q:'Makanan khas Sulawesi yang terbuat dari sagu dan ikan...',emoji:'🫕',desc:'Disebut juga bubur sagu!',correct:'Kapurung',choices:['Tinutuan','Pallubasa','Kapurung','Konro']},
     ],
     hard:[
-      {q:'Rempah apa yang membuat Rendang berwarna hitam dan tahan lama?',emoji:'🌶️',desc:'Rempah khusus yang jadi rahasia Rendang!',correct:'Kelapa gongseng',choices:['Kunyit','Ketumbar','Kelapa gongseng','Serai']},
+      {q:'Kelapa parut yang disangrai untuk bumbu rendang disebut...',emoji:'🌶️',desc:'Membuat rendang gurih dan berwarna gelap!',correct:'Kelapa gongseng',choices:['Kelapa gongseng','Kunyit','Ketumbar','Serai']},
       {q:'Makanan khas Lombok yang sangat pedas...',emoji:'🌶️',desc:'Sangat populer di seluruh Indonesia!',correct:'Ayam Taliwang',choices:['Ayam Betutu','Sate Rembiga','Ayam Taliwang','Plecing Kangkung']},
       {q:'Bir Pletok adalah minuman tradisional khas suku...',emoji:'🍵',desc:'Minuman rempah yang menyehatkan, tidak mengandung alkohol!',correct:'Betawi',choices:['Sunda','Betawi','Jawa','Madura']},
       {q:'Makanan khas Papua yang dibuat dalam lubang tanah namanya...',emoji:'🥩',desc:'Cara memasak tradisional dengan batu panas!',correct:'Bakar Batu',choices:['Panggang Batu','Bakar Batu','Rebus Batu','Kukus Tanah']},
@@ -1882,7 +1972,7 @@ const BIGKID_LEVELS = [
     easy:[
       {q:'Indonesia terletak di antara dua samudra, yaitu...',emoji:'🌊',desc:'Di antara dua samudra besar dunia!',correct:'Hindia dan Pasifik',choices:['Atlantik dan Pasifik','Hindia dan Atlantik','Hindia dan Pasifik','Arktik dan Pasifik']},
       {q:'Pulau terbesar di Indonesia adalah...',emoji:'🏝️',desc:'Pulau yang terletak di barat!',correct:'Kalimantan',choices:['Papua','Kalimantan','Sumatera','Jawa']},
-      {q:'Gunung berapi tertinggi di Indonesia adalah...',emoji:'🌋',desc:'Di Pulau Jawa!',correct:'Semeru',choices:['Rinjani','Bromo','Semeru','Merapi']},
+      {q:'Gunung berapi tertinggi di Indonesia adalah...',emoji:'🌋',desc:'Ada di Pulau Sumatera!',correct:'Kerinci',choices:['Kerinci','Semeru','Rinjani','Merapi']},
       {q:'Sungai terpanjang di Indonesia ada di Pulau...',emoji:'🌊',desc:'Sungai Kapuas ada di sini!',correct:'Kalimantan',choices:['Papua','Sumatera','Jawa','Kalimantan']},
       {q:'Indonesia disebut negara kepulauan karena...',emoji:'🏝️',desc:'Terdiri dari puluhan ribu pulau!',correct:'Terdiri dari ribuan pulau',choices:['Punya banyak gunung','Dikelilingi lautan','Terdiri dari ribuan pulau','Letaknya di khatulistiwa']},
       {q:'Bali terletak di sebelah... Pulau Jawa.',emoji:'🌴',desc:'Dipisahkan oleh Selat Bali!',correct:'Timur',choices:['Barat','Utara','Selatan','Timur']},
@@ -1893,14 +1983,14 @@ const BIGKID_LEVELS = [
       {q:'Selat yang memisahkan Pulau Jawa dan Bali namanya...',emoji:'🌊',desc:'Selat sempit tapi terkenal!',correct:'Selat Bali',choices:['Selat Madura','Selat Lombok','Selat Bali','Selat Sunda']},
       {q:'Indonesia dilalui oleh garis...',emoji:'🌐',desc:'Garis yang membagi bumi menjadi dua bagian!',correct:'Khatulistiwa',choices:['Bujur Nol','Bujur Timur 180','Khatulistiwa','Balik Utara']},
       {q:'Gunung Rinjani ada di Pulau...',emoji:'🌋',desc:'Gunung berapi tertinggi di pulau ini!',correct:'Lombok',choices:['Sumbawa','Bali','Flores','Lombok']},
-      {q:'Provinsi yang berbatasan langsung dengan negara Papua Nugini...',emoji:'🗺️',desc:'Di ujung timur Indonesia!',correct:'Papua Pegunungan',choices:['Papua','Papua Pegunungan','Papua Selatan','Papua Tengah']},
+      {q:'Provinsi yang berbatasan langsung dengan negara Papua Nugini...',emoji:'🗺️',desc:'Di ujung timur Indonesia!',correct:'Papua Selatan',choices:['Papua Selatan','Papua Barat','Maluku','Papua Barat Daya']},
     ],
     hard:[
       {q:'Garis Wallace adalah garis yang membagi...',emoji:'🦘',desc:'Garis yang dirumuskan naturalis Alfred Russel Wallace!',correct:'Fauna Asia dan Australia di Indonesia',choices:['Benua Asia dan Australia','Waktu Indonesia Barat dan Timur','Fauna Asia dan Australia di Indonesia','Wilayah laut Indonesia']},
       {q:'Indonesia memiliki berapa zona waktu?',emoji:'🕐',desc:'WIB, WITA, dan WIT!',correct:'3',choices:['2','3','4','5']},
       {q:'Titik terdalam laut Indonesia ada di Palung...',emoji:'🌊',desc:'Palung terdalam di perairan Indonesia!',correct:'Weber',choices:['Mariana','Jawa','Weber','Banda']},
       {q:'Luas wilayah Indonesia kira-kira berapa km persegi?',emoji:'🗺️',desc:'Angka perkiraan luas daratan Indonesia',correct:'1,9 juta km²',choices:['500 ribu km²','1 juta km²','1,9 juta km²','3 juta km²']},
-      {q:'Pulau yang disebut sebagai "Garis Wallace" memisahkan...',emoji:'🦅',desc:'Fauna berbeda di barat dan timur!',correct:'Kalimantan dan Sulawesi',choices:['Jawa dan Bali','Sumatera dan Kalimantan','Kalimantan dan Sulawesi','Bali dan Lombok']},
+      {q:'Garis Wallace melewati laut di antara pulau...',emoji:'🦅',desc:'Fauna berbeda di barat dan timur!',correct:'Kalimantan dan Sulawesi',choices:['Kalimantan dan Sulawesi','Jawa dan Bali','Sumatera dan Kalimantan','Jawa dan Sumatera']},
       {q:'Kepulauan Banda yang terkenal secara sejarah karena rempah ada di provinsi...',emoji:'🌶️',desc:'Rempah yang dulu diperebutkan bangsa Eropa!',correct:'Maluku',choices:['Maluku Utara','Papua Barat','Nusa Tenggara Timur','Maluku']},
     ]
   }},
@@ -1945,7 +2035,7 @@ const BIGKID_LEVELS = [
     ],
     medium:[
       {q:'Provinsi Kalimantan Utara berbatasan langsung dengan negara...',emoji:'🌳',desc:'Tetangga di utara Borneo!',correct:'Malaysia',choices:['Brunei Darussalam','Malaysia','Filipina','Vietnam']},
-      {q:'Provinsi Sulawesi Selatan terkenal dengan suku...',emoji:'⛵',desc:'Pelaut ulung yang terkenal di seluruh dunia!',correct:'Bugis',choices:['Toraja','Minahasa','Bugis','Makassar']},
+      {q:'Provinsi Sulawesi Selatan terkenal dengan suku...',emoji:'⛵',desc:'Pelaut ulung yang terkenal di seluruh dunia!',correct:'Bugis',choices:['Bugis','Minahasa','Betawi','Dayak']},
       {q:'Provinsi penghasil kopi robusta terbesar di Indonesia...',emoji:'☕',desc:'Di daratan Sumatera bagian selatan!',correct:'Lampung',choices:['Aceh','Toraja','Lampung','Flores']},
       {q:'Provinsi yang memiliki Taman Nasional Komodo adalah...',emoji:'🦎',desc:'Di kepulauan Nusa Tenggara!',correct:'Nusa Tenggara Timur',choices:['Nusa Tenggara Barat','Bali','Maluku','Nusa Tenggara Timur']},
       {q:'Provinsi Papua terbagi menjadi berapa provinsi setelah pemekaran 2022?',emoji:'🗺️',desc:'Papua dimekarkan menjadi beberapa provinsi baru!',correct:'6',choices:['3','4','5','6']},
@@ -1957,7 +2047,7 @@ const BIGKID_LEVELS = [
       {q:'Provinsi yang terletak di Kepulauan Maluku dan baru dimekarkan...',emoji:'🏝️',desc:'Pemekaran provinsi terbaru di kepulauan timur!',correct:'Maluku Utara',choices:['Maluku Tenggara','Maluku Barat Daya','Maluku Utara','Kepulauan Aru']},
       {q:'Ibu kota provinsi Sulawesi Barat adalah...',emoji:'🌊',desc:'Kota di tepi Selat Makassar!',correct:'Mamuju',choices:['Majene','Pasangkayu','Mamuju','Polewali']},
       {q:'Bahasa daerah dengan penutur terbanyak di Indonesia adalah...',emoji:'🗣️',desc:'Bahasa ibu jutaan orang Indonesia!',correct:'Jawa',choices:['Sunda','Batak','Minang','Jawa']},
-      {q:'Satu-satunya provinsi di Indonesia yang tidak memiliki laut adalah...',emoji:'🗺️',desc:'Dikelilingi provinsi lain!',correct:'Daerah Istimewa Yogyakarta',choices:['Jawa Tengah','Daerah Istimewa Yogyakarta','Sumatera Selatan','Kalimantan Tengah']},
+      {q:'Satu-satunya provinsi di Indonesia yang tidak memiliki laut adalah...',emoji:'🗺️',desc:'Dikelilingi provinsi lain!',correct:'Papua Pegunungan',choices:['Papua Pegunungan','Jawa Tengah','Sumatera Selatan','Kalimantan Tengah']},
     ]
   }},
   // ── SEJARAH ──
@@ -2041,7 +2131,8 @@ let state = {
 function loadProgress() {
   try {
     const raw = localStorage.getItem('dzka_progress_v5');
-    if (raw) state.progress = JSON.parse(raw);
+    const p = raw ? JSON.parse(raw) : null;
+    if (p && typeof p === 'object' && !Array.isArray(p)) state.progress = p;
   } catch(e) { state.progress = {}; }
 }
 function saveProgress() {
@@ -2057,7 +2148,7 @@ function totalStarsForAge(age) {
   return levels.reduce((s, lv) => s + getStars(lv.id), 0);
 }
 function totalStarsAll() {
-  return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid');
+  return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid') + (state.progress.ut_total_stars || 0);
 }
 function updateAllStarBadges() {
   const el = (id) => document.getElementById(id);
@@ -2073,7 +2164,10 @@ function updateAllStarBadges() {
 }
 
 // ── SCREEN MANAGEMENT ──
+let quizTimer = null, quizSpeakTimer = null;
 function showScreen(id) {
+  clearTimeout(quizTimer); clearTimeout(quizSpeakTimer);
+  stopStory();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   stopTTS();
@@ -2292,7 +2386,8 @@ function renderQuestion() {
 
   // Auto-TTS for toddler / kid
   if (state.age === 'toddler' || state.age === 'kid') {
-    setTimeout(speakQuestion, 600);
+    clearTimeout(quizSpeakTimer);
+    quizSpeakTimer = setTimeout(speakQuestion, 600);
   }
 }
 
@@ -2324,7 +2419,8 @@ function answerQ(chosen, correct, btn) {
   document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
 
   // Next after delay
-  setTimeout(() => {
+  clearTimeout(quizSpeakTimer);
+  quizTimer = setTimeout(() => {
     state.qi++;
     if (state.qi < state.questions.length) {
       renderQuestion();
@@ -2394,11 +2490,116 @@ function confirmBack() {
   backToCategories();
 }
 
+// ── SUARA NYALA / MATI ──
+let muted = false;
+try { muted = localStorage.getItem('zkea_muted') === '1'; } catch(e) {}
+function updateMuteButtons() {
+  const label = muted ? 'Nyalakan suara' : 'Matikan suara';
+  document.querySelectorAll('.mute-btn').forEach(b => { b.textContent = muted ? '🔇' : '🔊'; b.setAttribute('aria-label', label); });
+  document.querySelectorAll('.mute-inline').forEach(b => { b.textContent = (muted ? '🔊 ' : '🔇 ') + label; });
+}
+function toggleMute() {
+  muted = !muted;
+  try { localStorage.setItem('zkea_muted', muted ? '1' : '0'); } catch(e) {}
+  if (muted) { stopTTS(); stopStory(); }
+  updateMuteButtons();
+  showToast(muted ? '🔇 Suara dimatikan' : '🔊 Suara dinyalakan', 1400);
+}
+
+// ── DONGENG ──
+const STORIES = [
+  {icon:'🐢', title:'Kiko dan Lampu Kecil', mins:3, theme:'Keberanian', p:[
+    'Di tepi pantai yang tenang, hiduplah Kiko, seekor penyu kecil. Kiko suka berenang, suka bernyanyi, tetapi tidak suka gelap.',
+    'Setiap malam, Kiko minta ditemani ubur-ubur bernama Lula. Tubuh Lula bercahaya lembut seperti lampu kecil. "Selama ada cahayamu, aku berani," kata Kiko.',
+    'Suatu malam, Lula tidak datang. Kiko menunggu dan menunggu. Lalu terdengar suara pelan dari balik karang. "Kiko, aku tersangkut!"',
+    'Laut di balik karang sangat gelap. Jantung Kiko berdebar. Ia menarik napas panjang, lalu berenang perlahan. Satu kayuhan. Dua kayuhan. Tiga kayuhan.',
+    'Kiko menemukan Lula terjepit rumput laut. Dengan sabar, ia menarik rumput itu satu per satu sampai Lula bebas. Cahaya Lula pun menyala lagi.',
+    '"Tadi kamu berenang dalam gelap tanpa cahayaku," kata Lula. Kiko terkejut, lalu tersenyum. "Aku tetap takut sedikit," katanya. "Tapi aku tetap jalan."',
+    'Malam itu Kiko tidur nyenyak. Sekarang ia tahu, berani bukan berarti tidak takut. Berani berarti tetap melangkah pelan-pelan, sambil menarik napas panjang.'],
+   ask:['Apa yang dilakukan Kiko saat ia merasa takut?','Kapan kamu pernah merasa takut, tetapi tetap mencoba?']},
+  {icon:'🥭', title:'Mangga Terakhir', mins:3, theme:'Berbagi', p:[
+    'Di halaman rumah Nenek ada pohon mangga tua. Musim ini buahnya tinggal satu, besar dan kuning, tergantung di dahan paling rendah.',
+    '"Itu punyaku!" kata Bimo. "Aku yang melihatnya duluan." "Tapi aku yang menyiram pohonnya," kata Sari. Mereka berdua cemberut di bawah pohon.',
+    'Nenek datang membawa tikar. "Kalau begitu, kita duduk dulu," katanya. "Coba dengar, siapa lagi yang menunggu mangga ini?"',
+    'Mereka diam dan melihat ke atas. Ada seekor burung kecil di dahan. Ada barisan semut di batang. Dan ada Nenek, yang menanam pohon itu sejak masih muda.',
+    'Bimo memetik mangga itu dengan hati-hati. Sari mengambil piring. Nenek memotongnya: sepotong untuk Bimo, sepotong untuk Sari, sepotong untuk Nenek. Sedikit sisa dagingnya mereka letakkan di dekat pohon.',
+    '"Potonganku jadi kecil," bisik Bimo. Ia menggigitnya, lalu matanya membesar. "Tapi kok rasanya lebih manis?" Nenek tertawa.',
+    'Biji mangga itu mereka tanam bersama di sudut halaman. "Suatu hari," kata Sari, "akan ada mangga pertama lagi." Dan mereka pulang sambil bergandengan tangan.'],
+   ask:['Mengapa mangga itu terasa lebih manis bagi Bimo?','Hari ini, apa yang bisa kamu bagi dengan orang lain?']},
+  {icon:'☁️', title:'Awan yang Ingin Marah', mins:3, theme:'Mengenal perasaan', p:[
+    'Di atas sebuah desa, ada awan putih kecil bernama Mega. Pagi itu, angin menyenggolnya tanpa minta maaf. Mega jadi kesal.',
+    'Rasa kesal itu membuat Mega berubah abu-abu. Lalu lebih gelap. Lalu lebih besar. "Aku mau berteriak!" gumamnya. Guruh kecil terdengar dari perutnya.',
+    'Matahari melihatnya. "Kamu sedang marah, ya?" tanyanya lembut. "Marah itu boleh. Tapi ceritakan dulu, apa yang membuatmu marah?"',
+    'Mega berpikir. "Aku didorong. Aku kaget. Dan aku sedih karena tidak ada yang bertanya." Setelah mengatakannya, perut Mega terasa lebih ringan.',
+    '"Kalau airmu terlalu penuh, lepaskan pelan-pelan," kata Matahari. Mega pun menarik napas, lalu menurunkan gerimis yang halus. Tik, tik, tik.',
+    'Di bawah, padi-padi bergoyang senang. Anak-anak katak bernyanyi. Angin datang kembali dan berkata, "Maaf, tadi aku terburu-buru."',
+    'Mega menjadi putih lagi. Di sampingnya muncul pelangi. Malam pun tiba, dan Mega tidur di langit yang tenang, empuk seperti bantal.'],
+   ask:['Apa yang membuat perut Mega terasa lebih ringan?','Kalau kamu marah, apa yang bisa membantumu tenang?']}
+];
+let storyIdx = 0, storyPlaying = false, storyRun = 0;
+function showStories() {
+  document.getElementById('storyGrid').innerHTML = STORIES.map((st, i) => `
+    <div class="lvl-item" onclick="openStory(${i})">
+      <div class="lvl-num" style="font-size:22px;">${st.icon}</div>
+      <div class="lvl-info"><div class="lvl-name">${st.title}</div><div class="lvl-detail">${st.theme} · sekitar ${st.mins} menit</div></div>
+    </div>`).join('');
+  showScreen('storyList');
+}
+function openStory(i) {
+  storyIdx = i;
+  const st = STORIES[i];
+  document.getElementById('storyBody').innerHTML = `
+    <div class="story-cover">${st.icon}</div>
+    <div class="story-title">${st.title}</div>
+    <button class="link-btn" id="storyBtn" onclick="toggleStory()">🔊 Bacakan untukku</button>
+    ${st.p.map((t, k) => `<p class="story-p" id="sp${k}">${t}</p>`).join('')}
+    <div class="box"><h3>💬 Ngobrol yuk</h3><ol>${st.ask.map(q => `<li>${q}</li>`).join('')}</ol></div>
+    <button class="big-btn" onclick="showStories()">Selesai, selamat tidur 🌙</button>`;
+  showScreen('storyRead');
+  document.getElementById('storyScroll').scrollTop = 0;
+}
+function toggleStory() {
+  if (storyPlaying) { stopStory(); return; }
+  if (!window.speechSynthesis) { showToast('Perangkat ini belum mendukung suara'); return; }
+  if (muted) { showToast('🔇 Suara sedang dimatikan'); return; }
+  storyPlaying = true;
+  document.getElementById('storyBtn').textContent = '⏹ Berhenti';
+  readStoryPart(0, ++storyRun);
+}
+// Dibaca per paragraf karena sebagian browser memotong teks yang terlalu panjang
+function readStoryPart(k, run) {
+  if (run !== storyRun) return;
+  document.querySelectorAll('.story-p.on').forEach(e => e.classList.remove('on'));
+  const parts = STORIES[storyIdx].p;
+  if (k >= parts.length) { stopStory(); return; }
+  const el = document.getElementById('sp'+k);
+  el.classList.add('on');
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  const u = new SpeechSynthesisUtterance(parts[k]);
+  u.lang = 'id-ID'; u.rate = 0.85;
+  const v = speechSynthesis.getVoices().find(x => x.lang.startsWith('id'));
+  if (v) u.voice = v;
+  u.onend = () => readStoryPart(k + 1, run);
+  u.onerror = () => { if (run === storyRun) { stopStory(); showToast('Suara tidak bisa diputar di perangkat ini'); } };
+  ttsUtterance = u;
+  speechSynthesis.speak(u);
+}
+function stopStory() {
+  storyRun++;
+  if (!storyPlaying) return;
+  storyPlaying = false;
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  document.querySelectorAll('.story-p.on').forEach(e => e.classList.remove('on'));
+  const b = document.getElementById('storyBtn');
+  if (b) b.textContent = '🔊 Bacakan untukku';
+}
+
 // ── TTS (Text-to-Speech) ──
 let ttsUtterance = null;
 
-function speakQuestion() {
+function speakQuestion(tapped) {
   if (!window.speechSynthesis) return;
+  if (muted) { if (tapped === true) showToast('🔇 Suara sedang dimatikan'); return; }
   stopTTS();
 
   const q = state.questions[state.qi];
@@ -2452,6 +2653,7 @@ function getAudioCtx() {
 }
 
 function playSound(type) {
+  if (muted) return;
   const ctx = getAudioCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
@@ -2525,6 +2727,7 @@ function showToast(msg, duration=2200) {
 // ── INIT ──
 window.addEventListener('load', () => {
   loadProgress();
+  updateMuteButtons();
   buildSplashStars();
   updateAllStarBadges();
 
@@ -2544,7 +2747,7 @@ window.addEventListener('load', () => {
 
 // Prevent iOS safari bounce
 document.addEventListener('touchmove', (e) => {
-  if (!e.target.closest('.scroll-body')) e.preventDefault();
+  if (!e.target.closest('.scroll-body,.play-body,.ut-setup-body,.ut-game-body,.ut-fact-overlay')) e.preventDefault();
 }, {passive: false});
 </script>
 </body></html>
