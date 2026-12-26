@@ -424,7 +424,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 .lvl-name{display:block;font-size:19px;color:inherit;line-height:1.2;}
 .lvl-detail{font-size:15px;}
 .lvl-stars-row{display:block;font-size:24px;line-height:1.1;margin-top:2px;}
-.lvl-stars-row i{font-style:normal;color:#c3d3df;}
+.lvl-stars-row i{font-style:normal;color:#7f98aa;}
 .lvl-stars-row i.on{color:#f0a400;}
 .lvl-go{width:44px;height:44px;border-radius:50%;background:#ffc928;color:#4a2c00;display:flex;align-items:center;justify-content:center;font-size:18px;padding-left:3px;flex-shrink:0;}
 .diff-row{width:100%;max-width:720px;margin:0 auto;}
@@ -467,6 +467,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 .ut-cell.special-star{background:#fff0b8;}.ut-cell.has-snake{background:#ffdfe3;}.ut-cell.has-ladder{background:#d8f5df;}
 .ut-turn-banner{background:#ffe9c7;border-color:#ffce8a;}
 @media(max-height:600px) and (orientation:portrait){.home-wrap{gap:6px;}.tiles{gap:9px;}.tile{min-height:0;}.tile-label{padding:6px;}}
+.seg-i{display:block;font-style:normal;font-size:24px;line-height:1.15;white-space:nowrap;}
+.ut-player-count .ut-pc-btn{padding:9px 4px;min-width:0;}
+.ut-pc-btn b{font-weight:600;}
+#pc1 .seg-i,#pc2 .seg-i,#pc3 .seg-i,#pc4 .seg-i,#memPlayers .seg-i,#whoPlayers .seg-i,#bldPlayers .seg-i{font-size:clamp(13px,4vw,20px);letter-spacing:-2px;min-height:24px;}
+.rule{display:flex;align-items:center;gap:12px;}.rule p{flex:1;}
+.ear-btn{width:56px;height:56px;border-radius:50%;border:none;background:#dcebff;font-size:26px;flex-shrink:0;cursor:pointer;}
 /* tablet dan layar lebar */
 @media(min-width:700px){
   .tiles{grid-template-columns:repeat(3,1fr);gap:18px;}
@@ -494,7 +500,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
   .tile{min-height:0;}.tile-art svg{height:19vh;}.tile-label{font-size:17px;padding:5px;}
   .ages{grid-template-columns:repeat(3,1fr);}.age{flex-direction:column;text-align:center;gap:4px;padding:14px 8px;}
 }
-@media(prefers-reduced-motion:reduce){.cloud,.tara-eyes,.tara-hand,.tile.hop{animation:none;}}
+.ear{animation:ear 1.6s ease-in-out infinite;}
+@keyframes ear{0%,100%{transform:translateY(-50%) scale(1);}50%{transform:translateY(-50%) scale(1.25);}}
+@media(max-width:400px){.hdr-title{font-size:19px;}}
+@media(prefers-reduced-motion:reduce){.splash-content,.ear,.cloud,.tara-eyes,.tara-hand,.tile.hop{animation:none;}}
 </style>
 <!-- ══════════════ HTML SCREENS ══════════════ -->
 <body>
@@ -505,9 +514,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
   <div class="sky" aria-hidden="true"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i>
     <svg class="hills" viewBox="0 0 400 130" preserveAspectRatio="none"><path d="M0 60Q90 0 200 50T400 36V130H0Z" fill="#a5e07c"/><path d="M0 92Q110 44 230 86T400 74V130H0Z" fill="#7fcf5c"/></svg></div>
   <div class="splash-content">
-    <h1 class="splash-title" aria-label="Dari Z ke A"><span style="color:#e8364f">D</span><span style="color:#c25700">a</span><span style="color:#1f7a3d">r</span><span style="color:#1d63c4">i</span> <span class="big" style="color:#7a3fc0">Z</span> <span style="color:#c2267a">k</span><span style="color:#0b7a75">e</span> <span class="big" style="color:#e8364f">A</span></h1>
+    <h1 class="splash-title" aria-label="Dari Z ke A"><span style="color:#d6223b">D</span><span style="color:#c25700">a</span><span style="color:#1f7a3d">r</span><span style="color:#1d63c4">i</span> <span class="big" style="color:#7a3fc0">Z</span> <span style="color:#c2267a">k</span><span style="color:#0b7a75">e</span> <span class="big" style="color:#d6223b">A</span></h1>
     <div class="splash-tara"><svg viewBox="0 0 200 210" aria-hidden="true"><path d="M136 176C182 184 194 150 176 134c-14-12-30 4-19 15" fill="none" stroke="#a9683a" stroke-width="11" stroke-linecap="round"/><ellipse cx="100" cy="160" rx="45" ry="43" fill="#c98549"/><ellipse cx="100" cy="168" rx="28" ry="31" fill="#fbe3c0"/><circle cx="45" cy="50" r="25" fill="#c98549"/><circle cx="155" cy="50" r="25" fill="#c98549"/><circle cx="45" cy="50" r="14" fill="#f9b9a6"/><circle cx="155" cy="50" r="14" fill="#f9b9a6"/><ellipse cx="100" cy="82" rx="63" ry="52" fill="#d9965a"/><path d="M62 122Q100 146 138 122L134 138Q100 158 66 138Z" fill="#19a7b8"/><path d="M118 142l20 22-19 3Z" fill="#138494"/><g class="tara-eyes"><circle cx="73" cy="80" r="28" fill="#fff"/><circle cx="127" cy="80" r="28" fill="#fff"/><circle cx="75" cy="81" r="20" fill="#f7a325"/><circle cx="125" cy="81" r="20" fill="#f7a325"/><circle cx="76" cy="81" r="12" fill="#2b1a10"/><circle cx="124" cy="81" r="12" fill="#2b1a10"/><circle cx="81" cy="75" r="4.5" fill="#fff"/><circle cx="129" cy="75" r="4.5" fill="#fff"/></g><ellipse cx="100" cy="101" rx="6" ry="4.5" fill="#6b3d1f"/><path d="M87 110Q100 124 113 110" fill="none" stroke="#6b3d1f" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="105" r="8" fill="#f79a86" opacity=".7"/><circle cx="150" cy="105" r="8" fill="#f79a86" opacity=".7"/><g class="tara-hand"><path d="M142 150Q164 138 166 116" fill="none" stroke="#c98549" stroke-width="13" stroke-linecap="round"/><circle cx="166" cy="112" r="10" fill="#d9965a"/></g><path d="M60 152Q46 166 56 184" fill="none" stroke="#c98549" stroke-width="13" stroke-linecap="round"/><ellipse cx="78" cy="200" rx="19" ry="9" fill="#a9683a"/><ellipse cx="122" cy="200" rx="19" ry="9" fill="#a9683a"/></svg></div>
-    <button class="splash-btn" onclick="showHome()"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6 3.500v17a1.500 1.500 0 0 0 2.300 1.250l13-8.500a1.500 1.500 0 0 0 0-2.500l-13-8.500A1.500 1.500 0 0 0 6 3.500Z" fill="#4a2c00"/></svg>Ayo Main!</button>
+    <button class="splash-btn" onclick="showHome();speakFact('Halo! Aku Tara. Mau main apa?')"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6 3.500v17a1.500 1.500 0 0 0 2.300 1.250l13-8.500a1.500 1.500 0 0 0 0-2.500l-13-8.500A1.500 1.500 0 0 0 6 3.500Z" fill="#4a2c00"/></svg>Ayo Main!</button>
   </div>
 </div>
 
@@ -532,7 +541,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <button class="tile t-mem" data-say="Memori" onclick="openTile(this, showMemSetup)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><g transform="rotate(-10 38 44)"><rect x="12" y="10" width="46" height="64" rx="9" fill="#fff" stroke="#0f8f83" stroke-width="4"/><path d="M35 24l5.500 11.500 12.500 1.500-9.200 8.600 2.400 12.400L35 52l-11.200 6 2.400-12.400L17 37l12.500-1.500Z" fill="#ffb400"/></g><g transform="rotate(10 84 44)"><rect x="62" y="10" width="46" height="64" rx="9" fill="#fff" stroke="#0f8f83" stroke-width="4"/><path d="M85 24l5.500 11.500 12.500 1.500-9.200 8.600 2.400 12.400L85 52l-11.200 6 2.400-12.400L67 37l12.500-1.500Z" fill="#ffb400"/></g></svg></span><span class="tile-label">Memori</span></button>
         <button class="tile t-who" data-say="Siapa Aku?" onclick="openTile(this, showWhoSetup)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><path d="M78 56l24 22" stroke="#8a4b12" stroke-width="12" stroke-linecap="round"/><circle cx="56" cy="36" r="32" fill="#7a3fc0"/><circle cx="56" cy="36" r="25" fill="#eaf9ff"/><path d="M46 28c0-14 21-13 21 0 0 9-11 8-11 17" fill="none" stroke="#e83e8c" stroke-width="7" stroke-linecap="round"/><circle cx="56" cy="54.500" r="4.200" fill="#e83e8c"/></svg></span><span class="tile-label">Siapa Aku?</span></button>
         <button class="tile t-story" data-say="Dongeng" onclick="openTile(this, showStories)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><path d="M80 4a22 22 0 1 0 18 34A26 26 0 0 1 80 4Z" fill="#ffd23f"/><g fill="#fff"><circle cx="24" cy="14" r="3"/><circle cx="44" cy="26" r="2.200"/><circle cx="106" cy="14" r="2.600"/></g><path d="M60 50Q38 36 10 44v32q28-8 50 6 22-14 50-6V44Q82 36 60 50Z" fill="#fff"/><path d="M60 50v32" stroke="#8d6bd8" stroke-width="3"/><path d="M20 54q16-3 30 4M20 64q16-3 30 4M100 54q-16-3-30 4M100 64q-16-3-30 4" stroke="#c3b0ee" stroke-width="3.500" fill="none" stroke-linecap="round"/></svg></span><span class="tile-label">Dongeng</span></button>
-        <button class="tile t-learn" data-say="Belajar" onclick="openTile(this, showLearn)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><g font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#fff"><rect x="8" y="42" width="38" height="38" rx="8" fill="#ef4b5f"/><text x="27" y="71">A</text><rect x="74" y="42" width="38" height="38" rx="8" fill="#2f80ed"/><text x="93" y="71">C</text><rect x="41" y="3" width="38" height="38" rx="8" fill="#ff8c2b"/><text x="60" y="32">B</text></g></svg></span><span class="tile-label">Belajar</span></button>
+        <button class="tile t-learn" data-say="Belajar. Berapa umurmu?" onclick="openTile(this, showLearn)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><g font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="28" text-anchor="middle" fill="#fff"><rect x="8" y="42" width="38" height="38" rx="8" fill="#ef4b5f"/><text x="27" y="71">A</text><rect x="74" y="42" width="38" height="38" rx="8" fill="#2f80ed"/><text x="93" y="71">C</text><rect x="41" y="3" width="38" height="38" rx="8" fill="#ff8c2b"/><text x="60" y="32">B</text></g></svg></span><span class="tile-label">Belajar</span></button>
       </nav>
     </div>
   </div>
@@ -581,7 +590,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
     <div class="ut-player-count" id="memPlayers"></div>
     <div class="ut-section-lbl">Berapa kartu?</div>
     <div class="ut-player-count" id="memLevels"></div>
-    <div class="box"><p>Buka dua kartu. Kalau gambarnya sama, kartu tetap terbuka dan kamu boleh jalan lagi. Kalau berbeda, giliran berpindah.</p></div>
+    <div class="box rule"><p>Buka dua kartu. Kalau gambarnya sama, kartu tetap terbuka dan kamu boleh jalan lagi. Kalau berbeda, giliran berpindah.</p><button class="ear-btn" aria-label="Bacakan aturan" onclick="speakFact(this.previousElementSibling.textContent, true)">🔊</button></div>
     <button class="ut-start-btn" onclick="startMem()">🃏 Mulai Main!</button>
   </div></div>
 </div>
@@ -623,7 +632,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
     <div class="ut-player-count" id="bldPlayers"></div>
     <div class="ut-section-lbl">Seberapa sulit menirunya?</div>
     <div class="ut-player-count" id="bldFamLevels"></div>
-    <div class="box"><p>Satu orang membuat gambar dari bentuk. Lalu HP diberikan ke pemain berikutnya untuk menirunya. Setelah itu bergantian.</p></div>
+    <div class="box rule"><p>Satu orang membuat gambar dari bentuk. Lalu HP diberikan ke pemain berikutnya untuk menirunya. Setelah itu bergantian.</p><button class="ear-btn" aria-label="Bacakan aturan" onclick="speakFact(this.previousElementSibling.textContent, true)">🔊</button></div>
     <button class="ut-start-btn" onclick="startMake()">🧱 Mulai Membuat!</button>
   </div></div>
 </div>
@@ -657,7 +666,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
   <div class="scroll-body"><div class="page-inner">
     <div class="ut-section-lbl">Main dengan siapa?</div>
     <div class="ut-player-count" id="whoPlayers"></div>
-    <div class="box"><p id="whoRule"></p></div>
+    <div class="box rule"><p id="whoRule"></p><button class="ear-btn" aria-label="Bacakan aturan" onclick="speakFact(this.previousElementSibling.textContent, true)">🔊</button></div>
     <button class="ut-start-btn" onclick="startWho()">🕵️ Mulai Main!</button>
   </div></div>
 </div>
@@ -794,8 +803,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
     <div class="result-score" id="resultScore">6 dari 6 benar</div>
     <div class="result-btns">
       <button class="result-btn primary" id="nextBtn" onclick="goNext()">Level Berikutnya ➜</button>
-      <button class="result-btn secondary" onclick="replayLevel()">🔄 Coba Lagi</button>
-      <button class="result-btn secondary" onclick="backToCategories()">📚 Kembali ke Kategori</button>
+      <button class="result-btn secondary" id="replayBtn" onclick="replayLevel()">🔄 Coba Lagi</button>
+      <button class="result-btn secondary" onclick="backToCategories()">🏠 Pilih topik lain</button>
     </div>
   </div>
 </div>
@@ -812,16 +821,16 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
   <div class="ut-setup-body">
     <div class="ut-section-lbl">Pilih papan</div>
     <div class="ut-player-count">
-      <button class="ut-pc-btn seg active" id="utQuick" onclick="setUtMode('quick')">⚡ Cepat<small>48 kotak</small></button>
-      <button class="ut-pc-btn seg" id="utLong" onclick="setUtMode('long')">🗺️ Panjang<small>100 kotak</small></button>
+      <button class="ut-pc-btn seg active" id="utQuick" onclick="setUtMode('quick')"><i class="seg-i" aria-hidden="true">🐇</i><b>Cepat</b><small>48 kotak</small></button>
+      <button class="ut-pc-btn seg" id="utLong" onclick="setUtMode('long')"><i class="seg-i" aria-hidden="true">🐢</i><b>Panjang</b><small>100 kotak</small></button>
     </div>
 
     <div class="ut-section-lbl">Berapa pemain?</div>
     <div class="ut-player-count">
-      <button class="ut-pc-btn active" onclick="setPlayerCount(1)" id="pc1">1</button>
-      <button class="ut-pc-btn" onclick="setPlayerCount(2)" id="pc2">2</button>
-      <button class="ut-pc-btn" onclick="setPlayerCount(3)" id="pc3">3</button>
-      <button class="ut-pc-btn" onclick="setPlayerCount(4)" id="pc4">4</button>
+      <button class="ut-pc-btn active" onclick="setPlayerCount(1)" id="pc1"><i class="seg-i" aria-hidden="true">🙂</i><b>1</b></button>
+      <button class="ut-pc-btn" onclick="setPlayerCount(2)" id="pc2"><i class="seg-i" aria-hidden="true">🙂🙂</i><b>2</b></button>
+      <button class="ut-pc-btn" onclick="setPlayerCount(3)" id="pc3"><i class="seg-i" aria-hidden="true">🙂🙂🙂</i><b>3</b></button>
+      <button class="ut-pc-btn" onclick="setPlayerCount(4)" id="pc4"><i class="seg-i" aria-hidden="true">🙂🙂🙂🙂</i><b>4</b></button>
     </div>
 
     <div class="ut-section-lbl">Nama pemain</div>
@@ -2594,7 +2603,7 @@ function showResult() {
   updateAllStarBadges();
 
   const msgs = [
-    {e:'😢', t:'Coba Lagi!', m:'Semangat terus ya, kamu pasti bisa!'},
+    {e:'💪', t:'Ayo coba lagi!', m:'Kamu sudah berani mencoba. Pelan-pelan saja, ya!'},
     {e:'🙂', t:'Hebat, Terus Berlatih!', m:'Kamu bisa lebih baik lagi!'},
     {e:'😄', t:'Bagus Sekali!', m:'Kamu sudah belajar dengan baik!'},
     {e:'🌟', t:'Sempurna!', m:'Luar biasa! Kamu menguasai materi ini!'}
@@ -2612,7 +2621,10 @@ function showResult() {
   const catLevels = levels.filter(l => l.cat === state.cat);
   const idx = catLevels.findIndex(l => l.id === state.lvlId);
   const nextBtn = document.getElementById('nextBtn');
-  if (idx >= 0 && idx < catLevels.length - 1) {
+  const again = document.getElementById('replayBtn');
+  again.classList.toggle('primary', stars === 0);
+  again.classList.toggle('secondary', stars > 0);
+  if (stars > 0 && idx >= 0 && idx < catLevels.length - 1) {
     nextBtn.style.display = 'block';
     nextBtn.dataset.nextId = catLevels[idx+1].id;
   } else {
@@ -2623,6 +2635,7 @@ function showResult() {
   if (stars >= 1) playSound('win');
 
   showScreen('result');
+  if (state.age !== 'bigkid') speakFact(msg.t);
 }
 
 function goNext() {
@@ -2660,11 +2673,24 @@ function toggleMute() {
   showToast(muted ? '🔇 Suara dimatikan' : '🔊 Suara dinyalakan', 1400);
 }
 
+// Pilihan di dalam permainan ikut disebut saat diketuk
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.ut-pc-btn,.diff-btn,#bldThemes .gm-chip,.lvl-item.locked');
+  if (!b) return;
+  if (b.classList.contains('locked')) { speakFact('Selesaikan level sebelumnya dulu, ya!'); return; }
+  const main = b.querySelector('b'), sub = b.querySelector('small');
+  let text = main ? main.textContent : b.textContent;
+  if (/^\d$/.test(text)) text = sub ? 'Main sendiri' : text + ' pemain';
+  else if (sub) text += ', ' + sub.textContent;
+  speakFact(text.replace(/[^\p{L}\p{N} ,.!?-]/gu, '').trim());
+});
+
 // ── MENU BERSUARA (untuk anak yang belum bisa membaca) ──
 function openTile(el, go) { go(); speakFact(el.dataset.say); }
 function showLearn() { showScreen('learn'); updateAllStarBadges(); }
-let tourRun = 0, tourTimer = null;
+let tourRun = 0, tourTimer = null, touring = false;
 function stopTour() {
+  touring = false;
   tourRun++; clearTimeout(tourTimer);
   document.querySelectorAll('.tile.hop').forEach(t => t.classList.remove('hop'));
   const h = document.getElementById('helloText');
@@ -2672,7 +2698,10 @@ function stopTour() {
 }
 // Ketuk Tara: tiap permainan disebut dan melompat bergantian
 function homeTour() {
+  const playing = touring;
   stopTour(); stopTTS();
+  if (playing) return; // ketuk lagi untuk berhenti
+  touring = true;
   const run = tourRun, tiles = [...document.querySelectorAll('#home .tile')];
   const step = k => {
     if (run !== tourRun) return;
@@ -2681,9 +2710,9 @@ function homeTour() {
     if (k >= tiles.length) { stopTour(); return; }
     let text = 'Mau main apa?';
     if (k >= 0) {
-      text = tiles[k].dataset.say;
+      text = tiles[k].querySelector('.tile-label').textContent;
       tiles[k].classList.add('hop');
-      tiles[k].scrollIntoView({block:'nearest', behavior:'smooth'});
+      tiles[k].scrollIntoView({block:'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
       document.getElementById('helloText').textContent = text;
     }
     let gone = false;
@@ -2787,9 +2816,10 @@ function stopStory() {
 let memTimer = null, whoTimer = null;
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pion = i => UT_PION_ICONS[utAvatars[i]];
+const SEG_ART = {Mudah:'🐣', Sedang:'🐥', Sulit:'🦅'};
 function segButtons(id, opts, cur, fn) {
   document.getElementById(id).innerHTML = opts.map(([v, t, sub]) =>
-    `<button class="ut-pc-btn seg${v === cur ? ' active' : ''}" onclick="${fn}(${typeof v === 'string' ? `'${v}'` : v})">${t}${sub ? `<small>${sub}</small>` : ''}</button>`).join('');
+    `<button class="ut-pc-btn seg${v === cur ? ' active' : ''}" onclick="${fn}(${typeof v === 'string' ? `'${v}'` : v})"><i class="seg-i" aria-hidden="true">${/^\d$/.test(t) ? '🙂'.repeat(+t) : SEG_ART[t] || ''}</i><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</button>`).join('');
 }
 function scoreBar(id, scores, turn) {
   document.getElementById(id).innerHTML = scores.map((n, i) => `<div class="gm-chip${i === turn ? ' on' : ''}">${pion(i)} ${n}</div>`).join('');
@@ -3244,7 +3274,7 @@ const WHO = [
 const WHO_ROUNDS = 6;
 let who = {n:1};
 function showWhoSetup() {
-  segButtons('whoPlayers', [[1,'Sendiri'],[2,'2'],[3,'3'],[4,'4 penebak']], who.n, 'setWhoN');
+  segButtons('whoPlayers', [[1,'1','sendiri'],[2,'2'],[3,'3'],[4,'4']], who.n, 'setWhoN');
   document.getElementById('whoRule').textContent = who.n === 1
     ? 'Dengarkan petunjuknya, lalu sentuh gambar yang cocok. Makin sedikit petunjuk, makin tinggi nilainya!'
     : `Satu orang memegang HP dan membacakan petunjuk. ${who.n} penebak lain berebut menjawab. Pembaca boleh bergantian. Tebak dari 1 petunjuk dapat 3 poin, 2 petunjuk 2 poin, 3 petunjuk 1 poin.`;
