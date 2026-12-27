@@ -1011,6 +1011,89 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
   #labMenu .seg-i{display:none;}#labMenu .ut-pc-btn{min-height:44px;padding:3px;}#labMenu .box{display:none;}
 }
 @media(prefers-reduced-motion:reduce){.lab-tara,.lab-tara *,.lab-grab .lab-halo,.lab-wave,.lab-bob,.lab-bubl,.lab-pop,.lab-spin,.lab-stir{animation:none!important;}}
+
+/* ══════════════ v14: UBIN LEBAR KOTA ROKET ══════════════ */
+.tile.t-kota{grid-column:1/-1;flex-direction:row;align-items:center;--t:#3fae5a;--d:#26793a;overflow:hidden;}
+.tiles.n9 .t-kota .tile-art,.t-kota .tile-art{flex:none;width:56%;padding:0;}
+.tiles .tile.t-kota .tile-label{flex:1;background:none;color:#fff;text-align:left;font-size:clamp(20px,6vw,30px);padding:6px 10px;text-shadow:0 2px 0 rgba(0,60,20,.55);}
+.tiles .t-kota .tile-art svg{height:clamp(58px,10.5vh,120px)!important;width:100%;}
+@media(max-width:699px) and (orientation:portrait){.tiles.n9 .tile:not(.t-kota) .tile-art svg{height:clamp(50px,11.2vh,130px);}}
+@media(min-width:700px) and (min-height:481px){.tiles .tile:not(.t-kota) .tile-art svg{height:clamp(56px,10.6vh,120px);}}
+@media(max-height:480px) and (orientation:landscape){.tiles.n9{grid-template-columns:repeat(5,1fr);}.tile.t-kota{grid-column:auto;flex-direction:column;align-items:stretch;}.tiles.n9 .t-kota .tile-art{width:100%;}.tiles.n9 .tile .tile-art svg,.tiles .t-kota .tile-art svg{height:24vh!important;}.tiles .tile.t-kota .tile-label{flex:none;background:#fff;color:var(--c-text);text-align:center;font-size:inherit;padding:3px;text-shadow:none;}}
+.t-kota .tile-new{right:auto;left:8px;top:8px;}
+@media(max-height:480px) and (orientation:landscape){.tiles.n9 .t-kota .tile-art{flex:1;}.tiles.n9 .tile .tile-label{font-size:14.5px!important;white-space:nowrap;padding:4px 1px;}}
+@media(min-width:1000px) and (min-height:481px) and (orientation:landscape){.tiles.n9{grid-template-columns:repeat(5,1fr);}.tile.t-kota{grid-column:auto;flex-direction:column;align-items:stretch;}.tiles.n9 .t-kota .tile-art{width:100%;flex:1;}.tiles .tile.t-kota .tile-label{flex:none;background:#fff;color:var(--c-text);text-align:center;font-size:inherit;padding:inherit;text-shadow:none;}.tiles .tile .tile-art svg,.tiles .t-kota .tile-art svg{height:clamp(70px,16vh,160px)!important;}.tiles .tile.t-kota .tile-label{padding:8px 4px 10px;}}
+@media(max-height:600px) and (max-width:699px) and (orientation:portrait){.tiles.n9 .tile:not(.t-kota) .tile-art svg{height:54px;}.tiles .t-kota .tile-art svg{height:50px!important;}}
+@media(max-height:480px) and (orientation:landscape){.tiles.n9 .tile .tile-label{font-size:12.8px!important;letter-spacing:-.1px;}}
+@media(min-width:1000px) and (min-height:481px) and (orientation:landscape){.tiles.n9 .tile .tile-label{font-size:18px!important;white-space:nowrap;padding:8px 2px 10px!important;}}
+/* ── KOTA ROKET ── */
+#kotaGame{background:#cdefff;}
+#kotaGame .hdr-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+#kotaPauseBtn{width:52px;height:52px;border-radius:50%;border:none;background:#fff;box-shadow:0 0 0 2px var(--c-border) inset;font-size:22px;cursor:pointer;flex-shrink:0;}
+#kotaPauseBtn:disabled{opacity:.4;}
+#kotaStage{flex:1;position:relative;overflow:hidden;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+#kotaView{position:absolute;inset:0;}
+#kotaView canvas{display:block;width:100%!important;height:100%!important;}
+#kotaStars{position:absolute;left:8px;top:8px;z-index:2;background:rgba(255,255,255,.9);border-radius:20px;padding:4px 12px;font-size:22px;line-height:1.3;color:#b9c4d6;letter-spacing:1px;pointer-events:none;}
+#kotaStars b{color:#f2a900;}
+#kotaStars:empty{display:none;}
+#kotaSay{position:absolute;z-index:2;left:50%;top:52px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:min(92%,420px);width:max-content;min-height:52px;padding:4px 14px 4px 6px;border:3px solid #ffc928;border-radius:28px;background:#fff;color:#1d3557;font:800 17px/1.2 'Nunito',sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,40,80,.18);}
+#kotaSay svg{width:44px;height:36px;flex-shrink:0;}
+#kotaSay i{font-style:normal;font-size:14px;}
+#kotaSay.pop{animation:kotaPop .35s ease-out;}
+@keyframes kotaPop{50%{transform:translateX(-50%) scale(1.08);}}
+#kotaAct,#kotaHorn{position:absolute;z-index:3;border-radius:50%;border:4px solid #fff;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:none;padding:0;}
+#kotaAct{right:max(14px,env(safe-area-inset-right,0px));bottom:18px;width:100px;height:100px;background:#ffc928;box-shadow:0 6px 0 #d99a00,0 10px 18px rgba(0,30,60,.3);}
+#kotaAct svg{width:68px;height:68px;pointer-events:none;}
+#kotaAct:active{transform:translateY(4px);box-shadow:0 2px 0 #d99a00;}
+#kotaHorn{right:max(28px,env(safe-area-inset-right,0px));bottom:138px;width:72px;height:72px;background:#fff;box-shadow:0 5px 0 #b9a0e0,0 8px 14px rgba(0,30,60,.25);}
+#kotaHorn svg{width:46px;height:46px;pointer-events:none;}
+#kotaHorn:active{transform:translateY(3px);}
+#kotaHorn[hidden],#kotaJoy[hidden],#kotaPanel[hidden]{display:none;}
+#kotaJoy{position:absolute;z-index:2;left:0;top:0;width:0;height:0;pointer-events:none;}
+#kotaJoy::before,#kotaJoy i{content:'';position:absolute;border-radius:50%;}
+#kotaJoy::before{left:-66px;top:-66px;width:126px;height:126px;border:3px solid rgba(255,255,255,.95);background:rgba(20,60,110,.18);}
+#kotaJoy i{left:-31px;top:-31px;width:62px;height:62px;background:#fff;box-shadow:0 3px 10px rgba(0,30,60,.35);}
+#kotaFinger{position:absolute;z-index:4;width:0;height:0;pointer-events:none;display:none;}
+#kotaFinger b{position:absolute;left:-44px;top:-44px;width:80px;height:80px;border-radius:50%;border:4px dashed #fff;background:rgba(20,60,110,.16);}
+#kotaFinger span{position:absolute;left:-20px;top:-4px;font-size:48px;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));}
+#kotaFinger[data-k=joy]{display:block;left:26%;bottom:110px;}
+#kotaFinger[data-k=joy] span{animation:kotaDrag 2s ease-in-out infinite;}
+#kotaFinger[data-k=tap]{display:block;right:66px;bottom:68px;}
+#kotaFinger[data-k=tap] b{display:none;}
+#kotaFinger[data-k=tap] span{animation:kotaTap 1s ease-in-out infinite;}
+@keyframes kotaDrag{0%,15%{transform:translate(0,0);}45%{transform:translate(0,-46px);}65%{transform:translate(38px,-30px);}100%{transform:translate(0,0);}}
+@keyframes kotaTap{50%{transform:translate(8px,10px) scale(.85);}}
+#kotaBig{position:absolute;z-index:3;left:0;right:0;top:30%;text-align:center;font:900 120px/1 'Fredoka','Nunito',sans-serif;color:#fff;text-shadow:0 6px 0 #e8364f,0 10px 24px rgba(0,0,0,.35);pointer-events:none;opacity:0;}
+#kotaBig.go{animation:kotaBig 1s ease-out;}
+@keyframes kotaBig{0%{opacity:0;transform:scale(1.7);}20%{opacity:1;transform:scale(1);}80%{opacity:1;}100%{opacity:0;transform:scale(.8);}}
+#kotaFade{position:absolute;inset:0;z-index:2;background:#fff;opacity:0;pointer-events:none;}
+#kotaFade.go{animation:kotaFade .7s ease-out;}
+@keyframes kotaFade{0%{opacity:.95;}100%{opacity:0;}}
+#kotaStage.flying #kotaStars,#kotaStage.flying #kotaSay{top:8px;}
+#kotaStage.flying #kotaStars{display:none;}
+#kotaPanel{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(20,50,90,.5);overflow:auto;}
+.kota-card{background:#fff;border-radius:24px;padding:16px 20px;width:min(100%,340px);text-align:center;margin:auto;}
+.kota-card h2{font-size:22px;color:#1d3557;margin:6px 0;}
+.kota-card p{font-size:16px;color:#3d5578;margin:0 0 10px;}
+.kota-card p:empty{display:none;}
+.kota-card .ut-start-btn{width:100%;min-height:56px;margin:0;}
+.kota-card .ut-start-btn[hidden]{display:none;}
+.kota-out{display:block;width:100%;min-height:48px;margin-top:10px;border:2px solid #bcdcee;border-radius:24px;background:#fff;color:#1d3557;font:800 16px 'Nunito',sans-serif;cursor:pointer;}
+#kotaArt svg{width:110px;height:110px;}
+#kotaPanel.wait .kota-ship{animation:kotaHop 1.1s ease-in-out infinite;}
+#kotaPanel.wait .kota-out{display:block;}
+@keyframes kotaHop{50%{transform:translateY(-9px);}}
+@media(max-height:470px){
+  #kotaGame .hdr{padding-top:6px;padding-bottom:6px;}
+  #kotaArt{display:none;}
+  #kotaSay{left:auto;right:8px;top:8px;transform:none;max-width:56%;}
+  @keyframes kotaPop{50%{transform:scale(1.06);}}
+  #kotaBig{font-size:96px;top:22%;}
+  #kotaAct{width:92px;height:92px;bottom:12px;}
+  #kotaHorn{right:max(122px,env(safe-area-inset-right,0px));bottom:14px;width:68px;height:68px;}
+}
+@media(prefers-reduced-motion:reduce){#kotaSay.pop,#kotaPanel.wait .kota-ship,#kotaFinger span,#kotaBig.go{animation:none;}#kotaBig.go{opacity:1;}#kotaFade.go{animation-duration:.3s;}}
 </style>
 <!-- ══════════════ HTML SCREENS ══════════════ -->
 <body>
@@ -1043,6 +1126,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <span class="bubble"><b>Halo! Aku Tara.</b><span id="helloText">Mau main apa?</span><i class="ear" aria-hidden="true">🔊</i></span>
       </button>
       <nav class="tiles n9" aria-label="Pilih permainan">
+        <button class="tile t-kota" data-say="Kota Roket" onclick="openTile(this, showKota)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 190 84" preserveAspectRatio="xMidYMax meet"><path d="M0 84V60L95 40 190 60V84Z" fill="#7fd46a"/><path d="M70 84L90 48H104L130 84Z" fill="#6d7686"/><path d="M97 52V58M98 64V72M99 77V84" stroke="#fff" stroke-width="3"/><g><path d="M14 40L34 32 54 40V66L34 74 14 66Z" fill="#ffb53d"/><path d="M34 48L54 40V66L34 74Z" fill="#e08a1a"/><path d="M14 40L34 32 54 40 34 48Z" fill="#ffe08a"/><path d="M19 50L26 53V61L19 58Z" fill="#8fdcff"/></g><g><path d="M136 34L154 27 172 34V60L154 68 136 60Z" fill="#ff7a8a"/><path d="M154 41L172 34V60L154 68Z" fill="#d84c60"/><path d="M136 34L154 27 172 34 154 41Z" fill="#ffc0c8"/></g><g transform="translate(118 30) scale(.62)"><path d="M-17 8L-32 32-15 27ZM17 8L32 32 15 27Z" fill="#e8364f"/><path d="M0-44Q21-20 17 28H-17Q-21-20 0-44Z" fill="#fff"/><path d="M0-44Q12-31 15-16H-15Q-12-31 0-44Z" fill="#e8364f"/><circle cy="-1" r="9" fill="#1d63c4"/></g><g transform="translate(82 62)"><path d="M-22 4L-6-6 22 0V12L4 20-22 12Z" fill="#e8364f"/><path d="M-10-4L-2-14 14-10 14 0-2 4Z" fill="#ff8a96"/><path d="M-1-11L11-8V-2L-1 1Z" fill="#bfe9ff"/><circle cx="-13" cy="14" r="5" fill="#2b2d33"/><circle cx="10" cy="17" r="5" fill="#2b2d33"/></g></svg></span><span class="tile-label">Kota Roket</span><span class="tile-new">COBA</span></button>
         <button class="tile t-rok" data-say="Misi Roket" onclick="openTile(this, showRktHub)"><span class="tile-art"><svg aria-hidden="true" viewBox="44 0 150 84"><g fill="#fff"><circle cx="16" cy="18" r="2"/><circle cx="62" cy="10" r="1.500"/><circle cx="96" cy="70" r="2"/><circle cx="176" cy="74" r="1.800"/><circle cx="34" cy="66" r="1.500"/></g><circle cx="152" cy="40" r="24" fill="#efd08c"/><path d="M130 32H175M129 46H175" stroke="#d1a24e" stroke-width="4"/><ellipse cx="152" cy="40" rx="37" ry="9" fill="none" stroke="#ffe6b0" stroke-width="5" transform="rotate(-14 152 40)" stroke-dasharray="88 40" stroke-dashoffset="-4"/><path d="M20 62Q46 76 62 54" stroke="#fff" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round" fill="none"/><g class="rk-fly"><g class="fly" transform="translate(84 42) rotate(72) scale(.72)"><g class="rk-flame"><path d="M-13 30Q0 70 13 30Z" fill="#ff7a1a"/><path d="M-7 30Q0 54 7 30Z" fill="#ffe14d"/></g><path d="M-17 8L-32 32-15 27ZM17 8L32 32 15 27Z" fill="#e8364f"/><path d="M0-44Q21-20 17 28H-17Q-21-20 0-44Z" fill="#fff"/><path d="M0-44Q12-31 15-16H-15Q-12-31 0-44Z" fill="#e8364f"/><circle cy="-1" r="10.500" fill="#1d63c4"/><circle cy="-1" r="7" fill="#aee3ff"/><circle cx="-2.500" cy="-3.500" r="2.200" fill="#fff"/><rect x="-11" y="25" width="22" height="6" rx="2" fill="#7b8aa8"/></g></g></svg></span><span class="tile-label">Misi Roket</span></button>
         <button class="tile t-wrg" data-say="Warung Cilik" onclick="openTile(this, showWrg)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><rect x="20" y="34" width="80" height="44" rx="4" fill="#fff3d6"/><path d="M20 78V58H100V78Z" fill="#b8692e"/><path d="M20 58H100V64H20Z" fill="#8a4b12"/><path d="M12 14H108L114 34H6Z" fill="#e8364f"/><path d="M28 14H44L42 34H24ZM60 14H76L78 34H60ZM92 14H108L114 34H96Z" fill="#fff"/><path d="M6 34a9 9 0 0 0 18 0ZM42 34a9 9 0 0 0 18 0ZM78 34a9 9 0 0 0 18 0Z" fill="#e8364f"/><path d="M24 34a9 9 0 0 0 18 0ZM60 34a9 9 0 0 0 18 0ZM96 34a9 9 0 0 0 18 0Z" fill="#fff"/><circle cx="38" cy="52" r="7" fill="#e8364f"/><path d="M38 46q1-5 5-5" stroke="#54792b" stroke-width="2.500" fill="none"/><circle cx="54" cy="52" r="7" fill="#ff9a1f"/><path d="M66 46q3 12 18 9-3 7-12 5-8-3-6-14Z" fill="#ffd21f"/><circle cx="60" cy="71" r="6" fill="#ffd21f" stroke="#d99a00" stroke-width="2"/></svg></span><span class="tile-label">Warung Cilik</span><span class="tile-new">BARU</span></button>
         <button class="tile t-lab" data-say="Lab Cilik" onclick="openTile(this, showLab)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><path d="M50 10H70V34L92 70Q95 78 86 78H34Q25 78 28 70L50 34Z" fill="#fff" stroke="#2b5f86" stroke-width="4" stroke-linejoin="round"/><path d="M42 52H78L89 70Q91 74.500 86 74.500H34Q29 74.500 31 70Z" fill="#a45cf0"/><path d="M46 10H74" stroke="#2b5f86" stroke-width="6" stroke-linecap="round"/><circle cx="52" cy="64" r="4" fill="#fff" opacity=".8"/><circle cx="66" cy="58" r="3" fill="#fff" opacity=".8"/><circle cx="72" cy="67" r="5" fill="#fff" opacity=".6"/><g fill="#ffd21f"><circle cx="86" cy="24" r="6"/><circle cx="98" cy="38" r="4"/></g><circle cx="26" cy="30" r="5" fill="#ff7aa8"/></svg></span><span class="tile-label">Lab Cilik</span><span class="tile-new">BARU</span></button>
@@ -1342,6 +1426,34 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
   </div>
 </div>
 
+<div id="kotaGame" class="screen">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="showHome()">←</button>
+    <div class="hdr-title">🏙️ Kota Roket</div>
+    <button id="kotaPauseBtn" aria-label="Jeda" onclick="kotaPause(true)">⏸</button><button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div id="kotaStage">
+    <div id="kotaView"></div>
+    <div id="kotaStars" role="status"></div>
+    <button id="kotaSay" aria-live="polite"><svg viewBox="20 20 160 130" aria-hidden="true"><circle cx="45" cy="50" r="25" fill="#c98549"/><circle cx="155" cy="50" r="25" fill="#c98549"/><ellipse cx="100" cy="86" rx="63" ry="54" fill="#d9965a"/><circle cx="73" cy="80" r="26" fill="#fff"/><circle cx="127" cy="80" r="26" fill="#fff"/><circle cx="75" cy="81" r="18" fill="#f7a325"/><circle cx="125" cy="81" r="18" fill="#f7a325"/><circle cx="76" cy="81" r="11" fill="#2b1a10"/><circle cx="124" cy="81" r="11" fill="#2b1a10"/><ellipse cx="100" cy="103" rx="7" ry="5" fill="#6b3d1f"/><path d="M85 114Q100 130 115 114" fill="none" stroke="#6b3d1f" stroke-width="6" stroke-linecap="round"/></svg><span id="kotaSayText"></span><i aria-hidden="true">🔊</i></button>
+    <div id="kotaBig" aria-live="assertive"></div>
+    <div id="kotaJoy" hidden><i></i></div>
+    <div id="kotaFinger" aria-hidden="true"><b></b><span>👆</span></div>
+    <button id="kotaHorn" aria-label="Klakson" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 25h12l20-14v42L20 39H8Z" fill="#7a3fc0"/><path d="M47 22q8 10 0 20M53 14q15 18 0 36" stroke="#7a3fc0" stroke-width="5" fill="none" stroke-linecap="round"/></svg></button>
+    <button id="kotaAct" aria-label="Lompat"></button>
+    <div id="kotaFade" aria-hidden="true"></div>
+    <div id="kotaPanel" hidden>
+      <div class="kota-card">
+        <div id="kotaArt" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#bfeaff"/><path d="M10 92q50-22 100 0v8q-50 28-100 0Z" fill="#8ed65c"/><g class="kota-ship"><path d="M60 14c15 13 18 30 15 52H45c-3-22 0-39 15-52Z" fill="#fff" stroke="#3b4a7a" stroke-width="3"/><circle cx="60" cy="40" r="8" fill="#35b4ff"/><path d="M46 52L32 76l16-7ZM74 52l14 24-16-7Z" fill="#e8303f"/><path d="M50 69h20l-10 20Z" fill="#ff9a1f"/></g></svg></div>
+        <h2 id="kotaTitle"></h2>
+        <p id="kotaText"></p>
+        <button id="kotaGo" class="ut-start-btn"></button>
+        <button id="kotaOut" class="kota-out" onclick="showHome()">Keluar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ── TUKANG BANGUN ── -->
 <div id="bldMenu" class="screen">
   <div class="hdr">
@@ -1461,7 +1573,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <li>Situs ini disajikan oleh GitHub Pages, yang mencatat alamat IP pengunjung untuk keamanan.</li>
       </ul>
     </div>
-    <p class="hint" style="text-align:center;">Dari Z ke A · versi 13.0 (uji coba gratis)</p>
+    <p class="hint" style="text-align:center;">Dari Z ke A · versi 14.0 (uji coba gratis)</p>
   </div></div>
 </div>
 
@@ -3065,7 +3177,7 @@ function totalStarsForAge(age) {
 }
 function totalStarsAll() {
   return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid') + (Number(state.progress.ut_total_stars) || 0)
-    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'wrg_0', 'wrg_1', 'wrg_2', ...[0,1,2].flatMap(k => [0,1,2].map(l => `lab_${k}_${l}`)), 'sol', 'fly_0', 'fly_1', 'fly_2', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
+    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'wrg_0', 'wrg_1', 'wrg_2', ...[0,1,2].flatMap(k => [0,1,2].map(l => `lab_${k}_${l}`)), 'kota_0', 'sol', 'fly_0', 'fly_1', 'fly_2', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
 }
 function updateAllStarBadges() {
   const el = (id) => document.getElementById(id);
@@ -3085,7 +3197,7 @@ let quizTimer = null, quizSpeakTimer = null;
 function showScreen(id) {
   const before = activeScreen();
   stopTour(); quizRead++;
-  clearTimeout(quizTimer); clearTimeout(quizSpeakTimer); clearTimeout(memTimer); clearTimeout(whoTimer); clearTimeout(bldTimer); bldDrag = null; stopRkt(); endFlyUi(); labStop(); wrgStop();
+  clearTimeout(quizTimer); clearTimeout(quizSpeakTimer); clearTimeout(memTimer); clearTimeout(whoTimer); clearTimeout(bldTimer); bldDrag = null; stopRkt(); endFlyUi(); kotaStop(); labStop(); wrgStop();
   stopStory();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -6172,6 +6284,85 @@ function labColorHint() {
   const list = Object.keys(recipe).flatMap(c => Array(recipe[c]).fill(c));
   labEl('labFx').innerHTML = `<g transform="translate(200 172)"><g class="lab-pop"><rect x="${-list.length * 17 - 30}" y="-19" width="${list.length * 34 + 60}" height="38" rx="19" fill="#fff6cf" stroke="#d99a00" stroke-width="3"/><text x="${-list.length * 17 - 8}" y="7" font-size="18" text-anchor="middle">💡</text>` +
     list.map((c, i) => `<circle cx="${(i - (list.length - 1) / 2) * 34 + 12}" cy="0" r="13" fill="${LAB_PAINT[c][1]}" stroke="#3b4a63" stroke-width="2"/>`).join('') + `</g></g>`;
+}
+
+// ── KOTA ROKET: memuat mesin 3D hanya saat dibuka ──
+let kotaLoad = null, kotaRun = 0;
+const kotaEl = id => document.getElementById(id);
+function kotaPanel(title, text, go, fn, wait) {
+  kotaEl('kotaTitle').textContent = title;
+  kotaEl('kotaText').textContent = text;
+  const b = kotaEl('kotaGo'), p = kotaEl('kotaPanel');
+  b.hidden = !go; b.textContent = go || ''; b.onclick = fn || null;
+  p.classList.toggle('wait', !!wait); p.hidden = false;
+  kotaEl('kotaPauseBtn').disabled = true;
+  if (go) b.focus({preventScroll: true});
+}
+function kotaHide() { kotaEl('kotaPanel').hidden = true; kotaEl('kotaPauseBtn').disabled = false; }
+function kotaWebgl() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) return false;
+    const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
+    return true;
+  } catch (e) { return false; }
+}
+function kotaFetch() {
+  if (window.KOTA) return Promise.resolve();
+  return kotaLoad || (kotaLoad = new Promise((ok, no) => {
+    const s = document.createElement('script');
+    const fail = () => { s.remove(); kotaLoad = null; no(new Error('kota.js')); };
+    s.src = 'kota.js';
+    s.onload = () => window.KOTA ? ok() : fail();
+    s.onerror = fail;
+    document.head.appendChild(s);
+  }));
+}
+function showKota() {
+  showScreen('kotaGame');
+  kotaBoot();
+}
+function kotaBoot() {
+  const run = ++kotaRun;
+  if (!window.KOTA_GL && !(window.KOTA_GL = kotaWebgl())) {
+    kotaPanel('Maaf, belum bisa di sini', 'HP atau browser ini belum bisa menampilkan game 3D. Coba di perangkat lain, ya. Permainan lain tetap bisa dimainkan.');
+    speakFact('Maaf, game tiga dimensi belum bisa di perangkat ini.');
+    return;
+  }
+  kotaPanel('Membangun kota…', 'Tunggu sebentar, ya.', '', null, true);
+  kotaFetch().then(() => new Promise(r => setTimeout(r, 60))).then(() => {
+    if (run !== kotaRun || activeScreen() !== 'kotaGame') return;
+    kotaHide();
+    KOTA.start(kotaEl('kotaStage'), kotaHooks);
+  }).catch(e => {
+    if (run !== kotaRun) return;
+    console.warn(e);
+    kotaPanel('Kotanya belum terbuka', 'Periksa internetmu, lalu coba lagi.', '🔁 Coba lagi', kotaBoot);
+  });
+}
+const kotaHooks = {
+  say: (text, tapped) => speakFact(text, tapped),
+  muted: () => muted,
+  sound: type => playSound(type),
+  audio: () => muted ? null : getAudioCtx(),
+  setStars: n => setStars('kota_0', n),
+  get reduced() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); },
+  togglePause: () => kotaPause(kotaEl('kotaPanel').hidden),
+  hidden: () => kotaPause(true),
+  rest: () => { kotaPause(true, 'Istirahat dulu, yuk!', 'Sudah 10 menit. Lihat yang jauh dan minum dulu.'); speakFact('Istirahat dulu, yuk!'); },
+  lost: () => kotaPanel('Gambarnya terhenti', 'Tidak apa-apa. Ayo buka lagi kotanya.', '🔁 Coba lagi', kotaBoot)
+};
+function kotaPause(b, title, text) {
+  if (!window.KOTA || !KOTA.state.ready) return;
+  if (b) {
+    if (KOTA.state.paused) return;
+    KOTA.pause(true); stopTTS();
+    kotaPanel(title || 'Jeda dulu', text || '', '▶ Lanjut', () => kotaPause(false));
+  } else if (KOTA.state.paused) { kotaHide(); KOTA.pause(false); }
+}
+function kotaStop() {
+  kotaRun++;
+  if (window.KOTA) KOTA.stop();
 }
 
 // ── TUKANG BANGUN ──
