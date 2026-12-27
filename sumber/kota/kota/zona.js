@@ -37,7 +37,7 @@ export const kota = {
         udara = langsung ? tuju : tuju > udara ? Math.min(1, udara + dt / 2) : Math.max(0, udara - dt / 2);
         R.scene.fog.near = 60 + 30 * udara; R.scene.fog.far = 170 + 60 * udara; dunia.awan(16 * udara);
       }
-      dunia.jauh(diUdara || Math.max(Math.abs(P.x), Math.abs(P.z)) > LIMIT + 14);
+      dunia.jauh(diUdara, P.x, P.z);
     }
 
     function goalHint() {
@@ -105,8 +105,13 @@ export const kota = {
       const b = petak.bintangDekat();
       if (b) { o.x = b.x; o.z = b.z; o.y = 3.4; return o; }
       o.y = 3;
-      if (P.x < -29 && P.z > -40) { const lurus = Math.abs(P.z + 10.4) < 1.8; o.x = lurus ? -26 : -48; o.z = -10.4; }
-      else { const x = P.x < 0 ? -19.2 : 19.6, lurus = Math.abs(P.x - x) < 1.8; o.x = x; o.z = lurus ? -26 : -48; }
+      const x = P.x, z = P.z, ke = (tx, tz) => { o.x = tx; o.z = tz; };
+      if (x < -29 && z > -40) ke(Math.abs(z + 10.4) < 2.8 ? -26 : -48, -10.4);
+      // memutari hanggar, menara, pesawat parkir, dan istana pasir
+      else if (x > 38 && z < -46 && z > -60.5) ke(x > 50 ? Math.max(x, 60.2) : x, -63);
+      else if (x > 25 && z < -46) ke(23, -63);
+      else if (x < -23 && z < -50) ke(-23, -62);
+      else { const t = x < 0 ? -19.2 : 19.6; ke(t, Math.abs(x - t) < 2.8 ? -26 : -48); }
       return o;
     }
     return {

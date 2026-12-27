@@ -1212,10 +1212,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 #kotaDarat.sorot{animation:kotaSorotDarat 1s ease-in-out infinite;border-color:#ffc928;box-shadow:0 0 0 6px #ffc928,0 8px 14px rgba(0,20,60,.3);}
 @keyframes kotaSorotDarat{50%{transform:scale(1.14);}}
 #kotaStage.blocked>#kotaDarat{visibility:hidden;}
+#kotaStage.amati>#kotaAct{visibility:hidden;}
 @media(prefers-reduced-motion:reduce){#kotaDarat.sorot{animation:none;}}
 @media(max-height:470px){#kotaDarat{right:max(128px,env(safe-area-inset-right,0px));bottom:18px;width:72px;height:72px;}#kotaDarat svg{width:52px;height:52px;}}
 @media(min-width:700px) and (min-height:600px){#kotaDarat{width:96px;height:96px;}#kotaDarat svg{width:70px;height:70px;}}
 .kota-balon svg.kota-hewan{width:82%;height:82%;}
+/* saat hewan ditanyakan, tombol Mendarat turun ke pojok */
+#kotaStage.amati>#kotaDarat{right:max(14px,env(safe-area-inset-right,0px));bottom:18px;}
 </style>
 <!-- ══════════════ HTML SCREENS ══════════════ -->
 <body>
@@ -6418,7 +6421,7 @@ function labColorHint() {
 // ── KOTA ROKET: memuat mesin 3D hanya saat dibuka ──
 let kotaLoad = null, kotaRun = 0, kotaTalk = 0;
 // diisi dev/build.sh; bulan.js memakai versi yang tertanam di kota.js, bukan yang ini
-const KOTA_V = '298a646422';
+const KOTA_V = '42af2b5cc3';
 const kotaEl = id => document.getElementById(id);
 // Panel diucapkan setelah jeda singkat agar nama permainan dari ubin tidak terpotong
 function kotaTell(text) {

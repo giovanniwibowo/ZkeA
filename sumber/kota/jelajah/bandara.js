@@ -13,7 +13,6 @@ export const bandara = {
   id: 'bandara', gerbang: 'UT', darat: DARAT.bandara,
   bintang: [{x: 11, z: -60}, {x: 24, z: -70}, {x: 52, z: -62}],
   sapaan: [
-    {x: 30, z: -56, r: 6, say: 'Itu pesawat! Dekati, lalu tekan tombol besar.', text: '✈️ Pesawat!'},
     {x: 13, z: -52, r: 5.5, say: 'Helikopter! Baling-balingnya berputar, wuk wuk wuk!', text: '🚁 Helikopter!', saat: a => { heliT = 6; a.nada(90, 1.6, 'sawtooth', .05, 140); }},
     {x: 53, z: -57, r: 7, say: 'Itu menara bandara. Halo, pilot!', text: '🗼 Menara!', saat: a => { a.nada(880, .15, 'sine', .08); a.nada(1175, .2, 'sine', .08, 0, .2); }},
     {x: 41, z: -61, r: 4.5, say: 'Kereta koper! Tut tut!', text: '🧳 Koper!', saat: a => { koperT = 9; a.nada(520, .18, 'square', .05); a.nada(520, .2, 'square', .05, 0, .28); }}
@@ -43,7 +42,7 @@ export const bandara = {
     // taman bundar di kaki menara: menahan anak cukup jauh supaya kamera tidak masuk ke badan menara
     b.cyl('#c9b9a6', 56, .25, -52, 2.8, 2.9, .5, 12); b.cyl('#57cf74', 56, .53, -52, 2.5, 2.5, .08, 12); padat(56, -52, 5.4, 5.4, 3);
     // pesawat yang parkir di apron dibuat pesawat.js; di sini hanya badannya yang padat
-    padat(APRON.x, APRON.z, 2.6, 2.2, 2.2);
+    padat(APRON.x, APRON.z, 2.6, 2.2, 3, 0, true);
     yield;
     // rinci: pagar tepi, rambu, koper, kerucut
     pagar(r, A.x0 + .2, A.z0 + .2, A.x1 - .2, A.z0 + .2); pagar(r, A.x1 - .2, A.z0 + .2, A.x1 - .2, A.z1 - .2);
@@ -52,7 +51,8 @@ export const bandara = {
     for (let i = 0; i < 5; i++) r.box(['#e8364f', '#2f80ed', '#ffd21f', '#7ed957', '#c99cf5'][i], 40 + (i % 3) * .9, .3 + Math.floor(i / 3) * .5, -48.5 - (i % 2) * .2, .8, .5, .55, .1);
     for (let z = -50; z >= -54; z -= 2) r.box('#ffd21f', 41.35, 2.2, z, .1, .3, .9, 0);
     r.cyl('#8a5a32', 10, 1.8, -63, .1, .12, 3.6, 6); padat(10, -63, .4, .4, 3.6);
-    for (const x of [6, 16, 30, 46]) k.pohon(x, -49 - (x === 16 ? 0 : .5), x % 3, .8);
+    // tidak ada pohon di sekitar titik keluar pesawat (30, -52)
+    for (const x of [6, 11, 49, 62]) k.pohon(x, -48.5, x % 3, .8);
     // helipad dan badan helikopter
     r.cyl('#8b96ad', 13, .05, -55, 3, 3, .06, 14); r.cyl('#fff', 13, .09, -55, 2.2, 2.2, .02, 14); r.cyl('#8b96ad', 13, .1, -55, 1.8, 1.8, .02, 14);
     r.box('#ff5a4f', 13, 1.2, -55, 1.7, 1.4, 2.2, .5); r.box('#bfe9ff', 13, 1.35, -53.95, 1.3, .8, .2, .1); r.box('#ff5a4f', 13, 1.35, -56.8, .35, .35, 1.8, 0);

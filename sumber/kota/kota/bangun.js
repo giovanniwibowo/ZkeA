@@ -1,4 +1,4 @@
-import {Group,Mesh,MeshLambertMaterial,MeshBasicMaterial,CanvasTexture,BufferGeometry,Float32BufferAttribute,SphereGeometry,BackSide,InstancedMesh,Object3D,SRGBColorSpace,DoubleSide,PlaneGeometry,Color} from 'three';
+import {Group,Mesh,MeshLambertMaterial,MeshBasicMaterial,CanvasTexture,BufferGeometry,BufferAttribute,Float32BufferAttribute,SphereGeometry,BackSide,InstancedMesh,Object3D,SRGBColorSpace,DoubleSide,PlaneGeometry,Color} from 'three';
 import {Bld} from '../geo.js';
 
 export const ROAD = 17, ROAD_R = 6, ROAD_W = 6, FENCE = 33, LIMIT = 32.55;
@@ -331,9 +331,9 @@ export function* bangunBertahap(soft, lambert) {
   const pintu = {UT: new Bld(), UB: new Bld(), B: new Bld()};
   for (let k = -30; k <= 30; k += 2.5) for (const [x, z, r] of [[k, -FENCE, 0], [k, FENCE, 0], [-FENCE, k, 1], [FENCE, k, 1]]) {
     const utara = z === -FENCE && !r, barat = x === -FENCE && r;
-    const g2 = utara && (k === 17.5 || k === 20) ? pintu.UT : utara && (k === -22.5 || k === -20) ? pintu.UB : barat && (k === -12.5 || k === -10) ? pintu.B : null;
-    // tiang tepi mulut jalan (17.5, -22.5, -12.5) tetap di kota
-    (g2 && (k === 20 || k === -20 || k === -10) ? g2 : b).box('#fff', x, .38, z, .26, .76, .26, 0);
+    const g2 = utara && k >= 15 && k <= 22.5 ? pintu.UT : utara && k >= -25 && k <= -17.5 ? pintu.UB : barat && k >= -15 && k <= -7.5 ? pintu.B : null;
+    // tiang di tepi mulut jalan tetap di kota
+    (g2 && k !== 15 && k !== -25 && k !== -15 ? g2 : b).box('#fff', x, .38, z, .26, .76, .26, 0);
     (g2 || b).box('#fff', x + (r ? 0 : 1.25), .5, z + (r ? 1.25 : 0), r ? .1 : 2.5, .14, r ? 2.5 : .1, 0);
   }
   for (const [p, x, z, r] of [[pintu.UT, 20, -FENCE, 0], [pintu.UB, -20, -FENCE, 0], [pintu.B, -FENCE, -10, 1]])
@@ -349,16 +349,20 @@ export function* bangunBertahap(soft, lambert) {
   const tiang = new Mesh(tiangB.geometry(), lambert);
   g.add(tiang);
   g.add(city, sh.mesh(soft), signs.mesh(tex));
-  const pudarG = new Group();
-  for (const f of faders) pudarG.add(...f.parts);
+  // tiap benda pudar punya grup sendiri supaya bisa diganti versi gabungan saat jauh; papan (part lain) selalu tampak
+  const pudarG = faders.map(f => { const s = new Group(); s.add(f.parts[0]); g.add(s); if (f.parts.length > 1) g.add(...f.parts.slice(1)); return s; });
   const hias = new Mesh(halus.geometry(), lambert);
   const gerbang = {};
   for (const k in pintu) { gerbang[k] = new Mesh(pintu[k].geometry(), lambert); g.add(gerbang[k]); }
-  g.add(pudarG, hias);
+  g.add(hias);
   yield;
   // versi jauh: semua benda pudar pada opasitas penuh dalam satu mesh (bentuknya sama persis)
   const jauhMesh = new Mesh(gabung(faders.map(f => f.parts[0].geometry)), lambert);
-  jauhMesh.visible = false; g.add(jauhMesh);
+  g.add(jauhMesh);
+  // indeks mesh gabungan hanya berisi benda yang sedang jauh dari pemain: draw call turun tanpa mengubah tampilan
+  const jumlah = faders.map(f => f.parts[0].geometry.attributes.position.count), total = jumlah.reduce((a, n) => a + n, 0);
+  const indeks = new BufferAttribute(new (total > 65535 ? Uint32Array : Uint16Array)(total), 1), jauhnya = faders.map(() => false);
+  jauhMesh.geometry.setIndex(indeks); jauhMesh.geometry.setDrawRange(0, 0); jauhMesh.visible = false;
 
   yield;
   // laut + buih
@@ -404,6 +408,18 @@ export function* bangunBertahap(soft, lambert) {
 
   // landasan: roket itu sendiri adalah mesh inti, kotaknya milik zona
   solid(PAD.x, PAD.z, 3.4, 3.4, 9);
-  const jauh = b => { if (jauhMesh.visible !== b) { jauhMesh.visible = b; pudarG.visible = hias.visible = !b; } };
+  // kamera paling jauh sekitar 10 dari pemain, jadi benda > 17 tidak pernah perlu dipudarkan
+  const jauh = (semua, x, z) => {
+    hias.visible = !semua;
+    let ubah = false;
+    for (let i = 0; i < faders.length; i++) {
+      const f = faders[i], d = Math.hypot(Math.max(f.x0 - x, 0, x - f.x1), Math.max(f.z0 - z, 0, z - f.z1)), j = semua || d > (jauhnya[i] ? 14 : 17);
+      if (j !== jauhnya[i]) { jauhnya[i] = j; pudarG[i].visible = !j; ubah = true; }
+    }
+    if (!ubah) return;
+    let n = 0;
+    for (let i = 0, v = 0; i < faders.length; v += jumlah[i++]) if (jauhnya[i]) for (let k = 0; k < jumlah[i]; k++) indeks.array[n++] = v + k;
+    indeks.needsUpdate = true; jauhMesh.geometry.setDrawRange(0, n); jauhMesh.visible = n > 0;
+  };
   return {group: g, sky, tick, solids, eaves, faders, parkir, gerbang, jauh, awan: y => { clouds.position.y = y; }, tiang: ada => { tiang.visible = ada; tiangKotak.mati = !ada; }};
 }

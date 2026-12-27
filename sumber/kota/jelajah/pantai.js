@@ -62,14 +62,14 @@ export const pantai = {
       b.tri(c, [-28 + dx, y + .75, -54 + dz], [-28 + dx, y + .25, -54 + dz], [-27.2 + dx, y + .5, -54 + dz]);
       b.tri(c, [-28 + dx, y + .25, -54 + dz], [-28 + dx, y + .75, -54 + dz], [-27.2 + dx, y + .5, -54 + dz]);
     }
-    padat(-28, -54, 4.8, 4.2, 2.2); bayang(-27.5, -53.5, 7, 6.4);
+    padat(-28, -54, 4.8, 4.2, 3.4, 0, true); bayang(-27.5, -53.5, 7, 6.4);
     // dermaga kayu
     for (let z = -70; z >= -79; z -= 1) b.box(z % 2 ? '#c98d52' : '#b57a42', -12, .06, z, 3, .1, .85, 0);
     yield;
-    kelapa(b, -50, -50); padat(-50, -50, .7, .7, 5.5, 0, true); kelapa(b, -38, -48.5); padat(-38, -48.5, .7, .7, 5.5, 0, true);
-    kelapa(b, -8, -50); padat(-8, -50, .7, .7, 5.5, 0, true); kelapa(b, -49, -62); padat(-49, -62, .7, .7, 5.5, 0, true); kelapa(b, -8.5, -63); padat(-8.5, -63, .7, .7, 5.5, 0, true);
-    for (const [x, z, a, c] of [[-35, -59, '#ff5a4f', '#fff'], [-41, -57, '#35b4ff', '#fff'], [-13, -55, '#ffd21f', '#ff8fb6']]) {
-      payung(b, x, z, a, c); padat(x, z, .4, .4, 2.6); bayang(x + .3, z + .3, 4, 4);
+    kelapa(b, -50, -50); padat(-50, -50, .7, .7, 6.4, 0, true); padat(-50, -50, 1.6, 1.6, 6.4, 2, true); kelapa(b, -38, -48.5); padat(-38, -48.5, .7, .7, 6.4, 0, true); padat(-38, -48.5, 1.6, 1.6, 6.4, 2, true);
+    kelapa(b, -8, -50); padat(-8, -50, .7, .7, 6.4, 0, true); padat(-8, -50, 1.6, 1.6, 6.4, 2, true); kelapa(b, -49, -62); padat(-49, -62, .7, .7, 6.4, 0, true); padat(-49, -62, 1.6, 1.6, 6.4, 2, true); kelapa(b, -8.5, -63); padat(-8.5, -63, .7, .7, 6.4, 0, true); padat(-8.5, -63, 1.6, 1.6, 6.4, 2, true);
+    for (const [x, z, a, c] of [[-44, -55, '#ff5a4f', '#fff'], [-27, -71, '#35b4ff', '#fff'], [-9, -55, '#ffd21f', '#ff8fb6']]) {
+      payung(b, x, z, a, c); padat(x, z, .4, .4, 2.6); padat(x, z, 3.4, 3.4, 3.3, 2.2, true); bayang(x + .3, z + .3, 4, 4);
       for (let i = 0; i < 4; i++) r.box(i % 2 ? '#fff' : a, x + 1.4, .05, z - .9 + i * .6, 1.3, .06, .6, 0);
     }
     for (let i = 0; i < 18; i++) r.ball(['#ff8fb6', '#fff', '#ff8c4b', '#c99cf5'][i % 4], -49 + (i * 17.3) % 40, .08, -71 + (i * 7.7) % 19, .2, 0, .5);
@@ -87,6 +87,8 @@ export const pantai = {
       q.ball('#3f9e5a', 0, .65, 0, 1, 1, .6); q.ball('#7ed957', 0, 1.1, 0, .42, 0, .5); q.ball('#9ee06a', 0, .55, 1.15, .42, 1);
       for (const s of [-1, 1]) { q.ball('#1b2236', s * .18, .68, 1.5, .07, 0); q.box('#9ee06a', s * .95, .28, .55, .55, .16, .4, .06); q.box('#9ee06a', s * .85, .28, -.6, .45, .16, .35, .06); }
     }, [[...HEWAN.penyu, -1.2], [-10, -57, 2.4]], {jalan: .5, laju: .4, angguk: .03});
+    // badan penyu padat supaya anak tidak berdiri di dalamnya
+    padat(HEWAN.penyu[0], HEWAN.penyu[1], 1.6, 1.6, 1.4); padat(-10, -57, 1.6, 1.6, 1.4);
     kapal = benda(k, q => {
       q.box('#e8364f', 0, 0, 0, 5.4, 1.1, 2.4, .5); q.box('#fff', 0, .65, 0, 5, .25, 2.1, 0); q.box('#fff', -1.2, 1.35, 0, 1.6, 1.2, 1.5, .2); q.box('#35b4ff', -1.2, 1.55, .77, 1, .5, .06, 0);
       q.cyl('#8a5a32', .8, 2.9, 0, .1, .1, 4.4, 5);

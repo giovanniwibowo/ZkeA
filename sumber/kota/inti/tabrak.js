@@ -52,6 +52,27 @@ export function jagaDarat(px, pz, o, r, kota) {
   }
   return true;
 }
+// Corong mulut jembatan: mobil yang mengarah ke jembatan digeser lembut ke tengahnya (o = {x, z}; f = arah hadap).
+// true = sedang di corong, jadi tepi yang tersentuh tidak memantulkan.
+export function corong(o, fx, fz, laju, dt) {
+  const L = R.zona.corong;
+  if (L) for (let i = 0; i < L.length; i++) {
+    const a = L[i], tegak = a.z1 - a.z0 > a.x1 - a.x0;
+    const c = tegak ? (a.x0 + a.x1) / 2 : (a.z0 + a.z1) / 2, sisi = (tegak ? o.x : o.z) - c, s = tegak ? o.z : o.x;
+    // ujung kawasan (s kecil) diberi ancang-ancang lebih panjang daripada ujung kota
+    const s0 = tegak ? a.z0 : a.x0, s1 = tegak ? a.z1 : a.x1, f = tegak ? fz : fx;
+    if (Math.abs(sisi) > 6.5 || s < s0 - 9 || s > s1 + 9 || Math.abs(f) < .5) continue;
+    // di luar jembatan hanya bila menuju ke arahnya
+    if ((s < s0 + 4 && f < 0) || (s > s1 && f > 0)) continue;
+    const lebih = Math.abs(sisi) - .8;
+    if (lebih > 0) {
+      const g = Math.sign(sisi) * Math.min(lebih, (2 + Math.abs(laju) * .8) * dt);
+      if (tegak) o.x -= g; else o.z -= g;
+    }
+    return true;
+  }
+  return false;
+}
 export function freeSpot(x, z) {
   const L = R.zona.fisika.lowong;
   if ((Math.abs(x) > L || Math.abs(z) > L) && !diDarat(x, z, .55)) return false;

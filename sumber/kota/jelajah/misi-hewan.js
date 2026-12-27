@@ -1,6 +1,6 @@
 // Misi "Cari hewan dari udara": 3 ronde terbang ke hewan lalu sebut namanya. Memakai mesin misi umum.
 import {wrap,P} from 'kota-inti';
-import {HEWAN} from './tata.js';
+import {HEWAN, PENANDA_HEWAN } from './tata.js';
 
 const gambar = d => `<svg class="kota-hewan" viewBox="0 0 64 64" aria-hidden="true">${d}</svg>`;
 const mata = (x, y) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#2b2238"/><circle cx="${64 - x}" cy="${y}" r="3.5" fill="#2b2238"/>`;
@@ -27,34 +27,38 @@ export function arah(x, z) {
   return Math.abs(d) < .35 ? 'Lurus terus.' : d > 0 ? 'Belok kiri.' : 'Belok kanan.';
 }
 
-function cari(i, id) {
+function cari(i, id, amati) {
   const [x, z] = HEWAN[id], h = HEWAN_INFO[id];
   return {ronde: i + 1, jenis: 'pergi', x, z, r: 9, rem: false, tunjuk: {x, z, y: 7},
-    say: h.ciri, text: '🔎 Cari hewan!', bantu: [],
+    say: h.ciri, text: '🔎 Cari hewan!', bantu: [], sabar: 18,
+    saatMulai() { amati(null); },
     // petunjuk menyebut kiri atau kanan sesuai arah saat ini
     langkah() {
       const a = arah(x, z);
       this.bantu[0] = a + ' Ikuti panah.'; this.bantu[1] = a + ' Hewannya di dekat panah.'; this.bantu[2] = 'Ayo terus. ' + a;
     }};
 }
-function sebut(i, id, opsi) {
+function sebut(i, id, opsi, amati) {
   const h = HEWAN_INFO[id];
-  return {ronde: i + 1, jenis: 'pilih', benar: id, say: 'Ketemu! Hewan apa itu?', text: 'Hewan apa?',
+  return {ronde: i + 1, jenis: 'pilih', benar: id, sabar: 20,
+    // hewannya diperlihatkan dari dekat sejak ditanya
+    saatMulai() { amati(id); }, say: 'Ketemu! Hewan apa itu?', text: 'Hewan apa?',
     opsi: opsi.map(o => ({n: o, svg: HEWAN_INFO[o].svg, label: HEWAN_INFO[o].nama})),
     bantu: [h.ciri, 'Cari gambar ' + h.nama + '.', 'Yang ini, ' + h.nama + '!'],
     puji: {say: 'Betul! ' + h.bunyi, text: '👍 ' + h.nama + '!'}, sesudah: 1.8};
 }
 
 // sudahTerbang(): pesawat sudah mengudara; selesai(): catat rekor
-export const buatMisiHewan = ({sudahTerbang, selesai}) => ({
+export const buatMisiHewan = ({sudahTerbang, selesai, amati}) => ({
   id: 'hewan', ikon: 'hewan', udara: true, kendaraan: null,
-  penanda: {x: 24, z: -54, bentuk(b) {
+  penanda: {...PENANDA_HEWAN, bentuk(b) {
     b.ball('#ffcb2e', 0, -.05, 0, .42, 1); b.box('#ff4b55', 0, -.12, .05, 1.7, .12, .45, .05); b.box('#ff4b55', 0, .05, -.45, .7, .1, .25, .04);
     b.ball('#ffffff', -.16, .28, .3, .13, 0); b.ball('#ffffff', .16, .28, .3, .13, 0);
   }},
   ajakan: {say: 'Mau mencari hewan dari udara? Tekan tombol besar!', text: 'Cari hewan!'},
   selesai: {say: 'Hebat! Semua hewan ketemu. Kamu pilot yang jeli!', text: '🐮 Ketemu semua!'},
   rekor: selesai,
+  bereskan() { amati(null); },
   siapkan(acak) {
     const darat = kocok(acak, DARAT), pilih = kocok(acak, [darat[0], darat[1], AIR[acak(AIR.length)]]);
     const semua = DARAT.concat(AIR);
@@ -62,7 +66,7 @@ export const buatMisiHewan = ({sudahTerbang, selesai}) => ({
       sampai: sudahTerbang}];
     pilih.forEach((id, i) => {
       const lain = kocok(acak, semua.filter(o => o !== id)).slice(0, 2);
-      langkah.push(cari(i, id), sebut(i, id, kocok(acak, [id, ...lain])));
+      langkah.push(cari(i, id, amati), sebut(i, id, kocok(acak, [id, ...lain]), amati));
     });
     return langkah;
   }

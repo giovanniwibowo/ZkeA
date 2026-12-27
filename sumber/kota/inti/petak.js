@@ -90,12 +90,14 @@ export function buatPetak(zona, {grup, alat, gerbang}) {
     for (const s of solids) { z.padat.push(s); if (s.cam && s.y1 > 1.6) z.occ.push(s); }
     z.sel = buatGrid(z.padat);
     const darat = [];
+    const corong = [];
     for (const q of list) {
       darat.push(...q.d.darat);
+      corong.push(...q.d.darat.slice(1));
       if (q.pokok) q.pokok.visible = true;
       if (gerbang[q.d.gerbang]) gerbang[q.d.gerbang].visible = false;
     }
-    z.darat = darat;
+    z.darat = darat; z.corong = corong;
     yield;
     if (pk.pesawat) {
       // galat di pesawat tidak boleh menutup kawasan
@@ -167,8 +169,8 @@ export function buatPetak(zona, {grup, alat, gerbang}) {
   // mendekati palang saat jalan belum dibuka
   function langkahPalang() {
     const dekatPalang = Math.hypot(Math.abs(P.x) - 19.6, P.z + 32) < 3.5 || Math.hypot(P.x + 32, P.z + 10.4) < 3.5;
-    if (dekatPalang && !dipalang && S.sayT <= 0 && !S.dalamMisi) say('Jalan ini belum dibuka.', '🚧', 1);
-    dipalang = dekatPalang;
+    if (!dekatPalang) dipalang = false;
+    else if (!dipalang && S.sayT <= 0 && !S.dalamMisi) { dipalang = true; say('Jalan ini belum dibuka.', '🚧', 1); }
   }
 
   // bintang terdekat di kawasan tempat pemain berada (untuk panah penunjuk)

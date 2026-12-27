@@ -2,7 +2,7 @@
 import {PI,TAU,clamp,ease,wrap} from './util.js';
 import {engineOff,engineSet,say,tone} from './suara.js';
 import {flash} from './hud.js';
-import {dekat,diDarat,freeSpot,groundAt,hit,jagaDarat,pushOut} from './tabrak.js';
+import {corong,dekat,diDarat,freeSpot,groundAt,hit,jagaDarat,pushOut} from './tabrak.js';
 import {startRocket} from './roket.js';
 import {R,P,S,cam,input} from './keadaan.js';
 import {M,mulai,tawaran,tekan} from './misi.js';
@@ -190,6 +190,7 @@ export function stepKendaraan(k, dt, mag, rel) {
     if (d < m && d > .001) { C.x += dx / d * (m - d); C.z += dz / d * (m - d); impact = Math.max(impact, -(fx * dx + fz * dz) / d * C.speed); }
   }
   const L = LIMIT - rad + .5 - (poros.length > 1 ? Math.abs(poros[0]) : 0);
+  const dicorong = mag && !S.diantar && corong(C, fx, fz, C.speed, dt);
   const nx = C.x, nz = C.z;
   if (jagaDarat(px, pz, C, rad, L)) {
     if (C.x !== nx) impact = Math.max(impact, Math.abs(fx * C.speed));
@@ -198,6 +199,7 @@ export function stepKendaraan(k, dt, mag, rel) {
     if (Math.abs(C.x) > L) { impact = Math.max(impact, fx * Math.sign(C.x) * C.speed); C.x = clamp(C.x, -L, L); }
     if (Math.abs(C.z) > L) { impact = Math.max(impact, fz * Math.sign(C.z) * C.speed); C.z = clamp(C.z, -L, L); }
   }
+  if (dicorong) impact = 0;
   if (impact > 4.5) {
     C.speed = -C.speed * .28;
     if (S.t - S.bumpAt > .5) { S.bumpAt = S.t; tone(150, .2, 'sine', .25, 70); for (let i = 0; i < 6; i++) R.parts.emit('#fff', C.x + fx * 1.4, .9, C.z + fz * 1.4, Math.cos(i) * 3, 2, Math.sin(i) * 3, .16, .4, 6); }

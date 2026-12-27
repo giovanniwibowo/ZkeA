@@ -24,19 +24,19 @@ export function jalan(b, titik, aspal = '#6d7890') {
 export function jembatan(b, datar, tengah, dari, sampai) {
   const m = (dari + sampai) / 2, p = Math.abs(sampai - dari);
   const kotak = (w, lx, y, lz, a, h, c) => datar ? b.box(w, lz, y, lx, c, h, a, 0) : b.box(w, lx, y, lz, a, h, c, 0);
-  kotak('#e9dcc3', tengah, -.46, m, 5, .9, p);
-  for (const s of [-2.35, 2.35]) {
+  kotak('#e9dcc3', tengah, -.46, m, 7, .9, p);
+  for (const s of [-3.35, 3.35]) {
     kotak('#fff', tengah + s, .62, m, .14, .14, p);
     for (let i = 0; i <= 4; i++) kotak(['#ff5a4f', '#ffd21f', '#35b4ff', '#7ed957', '#ff8fb6'][i], tengah + s, .36, Math.min(dari, sampai) + .3 + i * (p - .6) / 4, .3, .72, .3);
   }
 }
 // gapura di mulut jembatan; hiasan(x, y, z) menggambar lambang tujuan di atasnya
 export function gapura(b, x, z, datar, warna, hiasan) {
-  for (const s of [-2.6, 2.6]) {
+  for (const s of [-3.7, 3.7]) {
     b.box(warna, x + (datar ? 0 : s), 2.1, z + (datar ? s : 0), .55, 4.2, .55, 0);
     b.ball('#ffd21f', x + (datar ? 0 : s), 4.55, z + (datar ? s : 0), .34, 0);
   }
-  b.box('#fff', x, 4.15, z, datar ? .5 : 5.8, .5, datar ? 5.8 : .5, 0);
+  b.box('#fff', x, 4.15, z, datar ? .5 : 8, .5, datar ? 8 : .5, 0);
   hiasan(x, 5.3, z);
 }
 // pagar rendah sepanjang garis (hanya gambar; batas daratan yang menahan)

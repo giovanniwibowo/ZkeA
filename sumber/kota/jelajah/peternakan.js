@@ -16,7 +16,7 @@ export const peternakan = {
     {x: HEWAN.domba[0], z: HEWAN.domba[1], r: 5, say: 'Itu domba! Mbeeek!', text: '🐑 Domba!', saat: a => { domba.sapa(); for (let i = 0; i < 5; i++) a.nada(420, .1, 'sawtooth', .05, 380, .9 + i * .09); }},
     {x: HEWAN.kuda[0], z: HEWAN.kuda[1], r: 5, say: 'Itu kuda! Hiiieee!', text: '🐴 Kuda!', saat: a => { kuda.sapa(); a.nada(900, .5, 'triangle', .1, 400, .9); }},
     {x: -52, z: 2, r: 6.5, say: 'Itu kincir angin! Berputar, wusss!', text: '🌀 Kincir!', saat: a => { putarT = 7; a.nada(300, 1.2, 'sine', .08, 700); }},
-    {x: -78, z: -19, r: 6, say: 'Itu kandang, rumahnya hewan.', text: '🏠 Kandang!'}
+    {x: -79, z: -21, r: 6, say: 'Itu kandang, rumahnya hewan.', text: '🏠 Kandang!'}
   ],
   *siapkan(k) {
     const {pokok: b, rinci: r, padat, bayang} = k, A = this.darat[0];
@@ -29,7 +29,8 @@ export const peternakan = {
     });
     yield;
     // kandang merah beratap pelana
-    const x = -78, z = -24;
+    // dirapatkan ke pojok barat laut: tidak ada celah tempat mobil terjepit
+    const x = -79.7, z = -26.6;
     b.box('#d8433a', x, 2.2, z, 8, 4.4, 6.4, 0);
     const P = (lx, y, lz) => [x + lx, y, z + lz];
     b.quad('#8a2f2a', P(-4.5, 4.3, 3.8), P(4.5, 4.3, 3.8), P(4.5, 6.8, 0), P(-4.5, 6.8, 0));
@@ -56,8 +57,8 @@ export const peternakan = {
     pagar(r, A.x0 + .2, A.z0 + .2, A.x1 - .2, A.z0 + .2); pagar(r, A.x0 + .2, A.z0 + .2, A.x0 + .2, A.z1 - .2); pagar(r, A.x0 + .2, A.z1 - .2, A.x1 - .2, A.z1 - .2);
     pagar(r, A.x1 - .2, A.z0 + .2, A.x1 - .2, -13.2); pagar(r, A.x1 - .2, -7.6, A.x1 - .2, A.z1 - .2);
     // jerami dan traktor
-    for (const [hx, hz, y] of [[-72, -26, .8], [-72, -23.9, .8], [-72, -25, 2.1]]) r.cyl('#f0c94f', hx, y, hz, .85, .85, 1.5, 9, 0, 0, PI / 2);
-    padat(-72, -25, 1.8, 4, 2.6); bayang(-71.6, -24.6, 3.4, 5.6);
+    for (const [hx, hz, y] of [[-74.8, -29, .8], [-74.8, -26.9, .8], [-74.8, -28, 2.1]]) r.cyl('#f0c94f', hx, y, hz, .85, .85, 1.5, 9, 0, 0, PI / 2);
+    padat(-74.8, -28, 1.8, 4, 2.6); bayang(-74.4, -27.6, 3.4, 5.6);
     r.box('#2f9b4a', -63, 1.1, -27, 2.6, .9, 1.4, .2); r.box('#2f9b4a', -63.7, 2, -27, 1.1, 1.1, 1.3, .15); r.box('#bfe9ff', -63.7, 2.1, -26.3, .8, .7, .06, 0); r.cyl('#2b3346', -62.1, 2, -27, .1, .1, 1, 6);
     for (const s of [-.85, .85]) { r.torus('#2b3346', -63.8, .9, -27 + s, .65, .25, 0, 0, PI * 2, 9); r.torus('#2b3346', -62, .55, -27 + s, .36, .18, 0, 0, PI * 2, 8); r.ball('#ffd21f', -63.8, .9, -27 + s, .26, 0); }
     padat(-63, -27, 3.4, 2.3, 2.8); bayang(-62.6, -26.6, 4.6, 3.6);
@@ -83,7 +84,7 @@ export const peternakan = {
       q.ball('#fff', 0, .6, 0, .45, 1); q.ball('#fff', 0, 1.1, .3, .28, 0); q.cone('#ff8c1f', 0, 1.07, .62, .12, .28, 4); q.box('#e8364f', 0, 1.42, .28, .1, .22, .3, 0);
       mata(q, .17, 1.18, .48, .06); q.rbox('#fff', 0, .85, -.45, .14, .5, .3, 0, -.6, 0, 0); for (const s of [-.14, .14]) q.box('#ffb400', s, .14, 0, .09, .28, .09, 0);
     }, [[...HEWAN.ayam, .4], [-68, -4, 2], [-72, -5, -1.4], [-67.5, -8, 1]], {jalan: .6, laju: 1.1, angguk: .16});
-    for (const [hx, hz] of [HEWAN.sapi, [-64, -20], HEWAN.kuda, [-60.5, -1.5], HEWAN.domba, [-79, -12], [-72, -18.5]]) { padat(hx, hz, 1.5, 1.5, 2); bayang(hx + .2, hz + .2, 3, 3); }
+    for (const [hx, hz] of [HEWAN.sapi, [-64, -20], HEWAN.kuda, [-60.5, -1.5], HEWAN.domba, [-79, -12], [-72, -18.5]]) { padat(hx, hz, 1.5, 1.5, 3.4, 0, true); bayang(hx + .2, hz + .2, 3, 3); }
     kincir = benda(k, q => {
       q.ball('#ffd21f', 0, 0, .1, .4, 0);
       for (let i = 0; i < 4; i++) { const a = i * PI / 2, c = Math.cos(a), s = Math.sin(a); q.rbox('#8a5a32', c * 1.6, s * 1.6, 0, 3.2, .14, .12, 0, 0, 0, a); q.rbox(i % 2 ? '#35b4ff' : '#ff5a4f', c * 1.9 - s * .4, s * 1.9 + c * .4, 0, 2.4, .75, .08, 0, 0, 0, a); }

@@ -298,21 +298,21 @@ function pandu(dt, s) {
   if (s.jenis === 'patuh' && M.diam) M.mandek = 0;
   else { M.mandek += dt; M.umur += dt; }
   const pilih = s.jenis === 'pilih';
-  if (M.help < 3 && (M.salah >= 2 || M.mandek >= 20 || M.umur >= (pindah ? 20 : 25))) {
+  if (M.help < 3 && (M.salah >= 2 || M.mandek >= 20 || M.umur >= (s.sabar ? s.sabar - 8 : pindah ? 20 : 25))) {
     M.help = 3;
     const b = s.bantu && s.bantu[2];
     say(b ? b.say || b : s.say, (b && b.text) || s.text, 2);
     if (pilih) hud.sorot(s.opsi.findIndex(o => o.n === s.benar));
   }
   if (pindah) {
-    if (!M.antar && (M.salah >= 3 || M.mandek >= 40 || M.umur >= 26)) {
+    if (!M.antar && (M.salah >= 3 || M.mandek >= 40 || M.umur >= (s.sabar || 26))) {
       M.antar = true; M.tolong++;
       say('Tara bantu antar, pelan-pelan.', '✨ Dibantu Tara', 2);
     }
     if (M.antar) bawaKe(dt, t);
   } else {
     // anak yang sudah mencoba (salah atau sempat menyemprot) dibantu lebih cepat daripada yang diam
-    if (!M.contoh && (M.salah >= 3 || M.umur >= (M.salah || M.lama ? 30 : 45))) {
+    if (!M.contoh && (M.salah >= 3 || M.umur >= (s.sabar || (M.salah || M.lama ? 30 : 45)))) {
       M.contoh = 3.5; M.tolong++;
       const b = s.bantu && s.bantu[2];
       say(pilih ? 'Tara contohkan. ' + (b ? b.say || b : '') : 'Tara bantu semprot.', '✨ Dibantu Tara', 3);
