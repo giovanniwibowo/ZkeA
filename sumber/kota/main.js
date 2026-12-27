@@ -266,7 +266,7 @@ function stepRocket(dt) {
     const q = (u - .45) / .6;
     space.ringed.position.set((-12 + q * 2) * narrow, 34 - q * 32, -24); space.ringed.rotation.y = k.t * .25;
     cx = Math.sin(u * 1.1 - .5) * (short ? 2 : 6); cy = 4; cz = 23; lx = 0; ly = 4.2; lz = 0;
-    if (k.line === 0 && u > .06) { k.line = 1; say('Wah, kita di luar angkasa! Itu Bumi, rumah kita.', '🌍 Bumi!', 3); }
+    if (k.line === 0 && u > .06) { k.line = 1; say('Wah, luar angkasa! Itu Bumi, rumah kita.', '🌍 Bumi!', 3); }
     if (k.line === 1 && u > .42) { k.line = 2; say('Itu Bulan! Besar sekali.', '🌕 Bulan!', 3); }
     if (k.line === 2 && u > .72) { k.line = 3; say('Planet bercincin! Indah, ya.', '🪐 Planet cincin!', 3); }
     if (k.t >= D) { k.phase = 'down'; k.t = 0; flash(); enterCity(); }
@@ -503,7 +503,9 @@ function fade(dt, snap) {
     if (c.x > f.x0 - 1.2 && c.x < f.x1 + 1.2 && c.z > f.z0 - 1.2 && c.z < f.z1 + 1.2 && c.y > f.y0 - 1 && c.y < f.y1 + 1.2) o = 0;
     else {
       const inside = px > f.x0 && px < f.x1 && pz > f.z0 && pz < f.z1;
-      if (inside || entry(f, px, py, pz, c.x - px, c.y - py, c.z - pz, .5, 1) > 0) o = .22;
+      const dx = c.x - px, dy = c.y - py, dz = c.z - pz;
+      // batas lebar melewatkan anak yang berdiri tepat di sebelah benda, jadi diuji juga dengan batas sempit
+      if (inside || entry(f, px, py, pz, dx, dy, dz, .5, 1) > 0 || entry(f, px, py, pz, dx, dy, dz, .25, 1) > 0 || entry(f, px, py, pz, dx, dy, dz, 0, 1) > 0) o = .22;
     }
     f.o = snap ? o : f.o + (o - f.o) * ease(o < f.o ? 12 : 4, dt);
     for (let j = 0; j < f.parts.length; j++) { const m = f.parts[j]; m.visible = f.o > .04; m.material.opacity = f.o; m.material.depthWrite = f.o > .6; }
@@ -767,7 +769,8 @@ function start(stage, h) {
   on(el, 'contextmenu', e => e.preventDefault());
   // tombol bereaksi saat disentuh; klik tanpa penunjuk = keyboard
   on(ui.act, 'pointerdown', e => { e.preventDefault(); hooks.audio(); act(); }); on(ui.act, 'click', e => { if (!e.detail) act(); });
-  on(ui.skip, 'click', () => { if (running && !paused && S.mode === 'rocket' && S.rk.canSkip) skipRocket(); });
+  const skip = () => { if (running && !paused && S.mode === 'rocket' && S.rk.canSkip) skipRocket(); };
+  on(ui.skip, 'pointerdown', e => { e.preventDefault(); skip(); }); on(ui.skip, 'click', e => { if (!e.detail) skip(); });
   on(ui.horn, 'pointerdown', e => { e.preventDefault(); honk(); }); on(ui.horn, 'click', e => { if (!e.detail) honk(); });
   on(ui.say, 'click', () => { S.idle = 0; if (S.hintSay) hooks.say(S.hintSay, true); });
   on(document, 'keydown', keydown); on(document, 'keyup', keyup);
