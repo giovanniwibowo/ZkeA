@@ -113,7 +113,10 @@ export function mulai(def) {
     const v = z.kendaraan.find(k => k.id === def.kendaraan);
     if (def.par) { M.par = v.par; v.par = {...v.par, ...def.par}; }
     naikkan(v, def.mulai);
-  } else turunkan(def.mulai.x, def.mulai.z, def.mulai.h);
+  }
+  // misi udara: pesawat lepas landas sendiri, anak tidak dipindahkan
+  else if (def.udara) R.modus.mulaiMisi();
+  else turunkan(def.mulai.x, def.mulai.z, def.mulai.h);
   M.langkah = def.siapkan(acak, z.alat, M.bag);
   tone(520, .15, 'triangle', .16, 780); tone(780, .2, 'triangle', .16, 1040, .16);
   lanjut();
@@ -322,6 +325,8 @@ function pandu(dt, s) {
 const titikAntar = {x: 0, z: 0};
 // gerakkan anak/kendaraan ke tujuan; joystick diabaikan selama M.antar
 function bawaKe(dt, t) {
+  // di udara pesawat terbang sendiri ke tujuan
+  if (M.def.udara) return R.modus.antar(t);
   const mobil = S.mode === 'car', st = mobil ? S.kend.st : null;
   const d = jarakKe(t);
   if (mobil) { st.speed = 0; cam.lihat = st.heading; }
@@ -338,10 +343,14 @@ function pesta() {
   const def = M.def;
   Object.assign(M, {fase: 'pesta', st: null, t: 0, n: 0, diam: true, help: 0});
   M.bintang = M.wrong === 0 ? 3 : M.wrong <= 2 ? 2 : 1;
-  catatMisi(def.id, def.stiker);
-  // zona selain kota punya tempat stiker dan rekornya sendiri
-  if (R.zona.stiker) R.zona.stiker(def);
-  else { hud.stiker(simpanan().stiker, def.stiker); R.hooks.bintang(def.bintang, M.bintang); }
+  // misi dengan rekor sendiri (pesawat) tidak memakai stiker dan bintang misi kota
+  if (def.rekor) def.rekor();
+  else {
+    catatMisi(def.id, def.stiker);
+    // zona selain kota punya tempat stiker dan rekornya sendiri
+    if (R.zona.stiker) R.zona.stiker(def);
+    else { hud.stiker(simpanan().stiker, def.stiker); R.hooks.bintang(def.bintang, M.bintang); }
+  }
   R.hooks.sound('win');
   hud.pilih(null); hud.lampu(''); cam.lihat = null; cam.ox = cam.oz = 0;
   // antrean lama dibuang: pesan penutup yang terakhir terdengar dan tampil
@@ -363,7 +372,7 @@ function usai(diam) {
   S.dalamMisi = false;
   if (z.misiUsai) z.misiUsai(def);
   hud.misi(null); hud.pilih(null);
-  if (!diam) hud.flash();
+  if (!diam && !def.udara) hud.flash();
   M.def = M.bag = M.langkah = null;
 }
 export function batal(diam) {

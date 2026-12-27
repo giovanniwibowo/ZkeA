@@ -17,13 +17,13 @@ export function muatSimpanan() {
   // data dari versi lebih baru dibaca seperlunya, tidak pernah ditimpa
   if (typeof mentah.v === 'number' && mentah.v > VERSI_DATA) bolehTulis = false;
   data = {stiker: Array.isArray(mentah.stiker) ? mentah.stiker.filter((v, i, a) => angka(v) && v < 4 && a.indexOf(v) === i) : [],
-    misi: petaAngka(mentah.misi), bulan: petaAngka(mentah.bulan)};
+    misi: petaAngka(mentah.misi), bulan: petaAngka(mentah.bulan), jelajah: petaAngka(mentah.jelajah)};
   return data;
 }
 export const simpanan = () => data || muatSimpanan();
 export function tulisSimpanan() {
   if (!bolehTulis) return;
-  try { localStorage.setItem(KUNCI, JSON.stringify({...mentah, v: VERSI_DATA, stiker: data.stiker, misi: data.misi, bulan: data.bulan})); } catch (e) {}
+  try { localStorage.setItem(KUNCI, JSON.stringify({...mentah, v: VERSI_DATA, stiker: data.stiker, misi: data.misi, bulan: data.bulan, jelajah: data.jelajah})); } catch (e) {}
 }
 export function catatMisi(id, stiker) {
   const d = simpanan();

@@ -7,7 +7,7 @@ import {M,tujuanMisi} from './misi.js';
 
 export function reaksi() {
   const z = R.zona, sights = z.sapaan;
-  if (S.dalamMisi) return;
+  if (S.dalamMisi || S.mode === 'pesawat') return;
   const ajak = S.action === 'misi';
   if (ajak) {
     // ajakan memotong sapaan "Itu ...!" (prioritas lebih rendah), tidak menunggunya selesai
@@ -29,7 +29,7 @@ export function reaksi() {
 }
 
 export function pose(dt) {
-  const inCar = S.mode === 'car', speed = inCar ? 0 : Math.hypot(P.vx, P.vz), k = R.kid;
+  const inCar = S.mode === 'car', terbang = S.mode === 'pesawat', speed = inCar || terbang ? 0 : Math.hypot(P.vx, P.vz), k = R.kid;
   S.walk += speed * dt * 1.75;
   S.squash *= Math.exp(-9 * dt);
   S.wave = Math.max(0, S.wave - dt);
@@ -65,14 +65,16 @@ export function pose(dt) {
     const [maju, tinggi, kanan] = S.kend.par.duduk, fx = Math.sin(C.heading), fz = Math.cos(C.heading);
     k.g.position.set(C.x + fx * maju - fz * kanan, m.g.position.y + tinggi + m.body.position.y, C.z + fz * maju + fx * kanan); k.g.rotation.set(0, C.heading, C.roll); k.g.scale.setScalar(.95);
   } else { k.g.position.set(P.x, P.y, P.z); k.g.rotation.set(0, P.yaw, 0); k.g.scale.setScalar(1.08); }
-  const gy = inCar || S.mode === 'rocket' ? 0 : groundAt(P.x, P.z, P.y);
-  if (inCar || S.mode === 'rocket') R.blobs.set(0, 0, -5, 0, 0);
+  const gy = inCar || terbang || S.mode === 'rocket' ? 0 : groundAt(P.x, P.z, P.y);
+  if (inCar || terbang || S.mode === 'rocket') R.blobs.set(0, 0, -5, 0, 0);
   else R.blobs.set(0, P.x, gy + .08, P.z, 1.5 * clamp(1 - (P.y - gy) * .2, .4, 1));
 }
 
 const sasaran = {x: 0, y: 0, z: 0, tampil: false};
 export function guide(dt) {
+  const terbang = S.mode === 'pesawat';
   const arrows = R.arrows, o = S.dalamMisi ? tujuanMisi(sasaran) : R.zona.tujuan();
+  // di udara panahnya milik pesawat
   const d = Math.hypot(o.x - P.x, o.z - P.z), a = Math.atan2(o.x - P.x, o.z - P.z), r = S.mode === 'car' ? 4 : 2.3;
   arrows.ground.visible = o.tampil && d > r + 1.6;
   const push = r + Math.sin(S.t * 5) * .22;
@@ -83,20 +85,22 @@ export function guide(dt) {
   // penanda yang berada di antara kamera dan pemain dikecilkan agar tidak menutupi
   arrows.down.scale.setScalar(clamp((R.camera.position.distanceTo(arrows.down.position) - 4) / 9, .45, 1));
 
+  if (terbang) R.modus.panah(S.dalamMisi ? o : null);
+
   // penanda misi melayang; disembunyikan selama misi
   for (let i = 0; i < R.zona.penanda.length; i++) {
     const q = R.zona.penanda[i].g;
-    q.visible = !S.dalamMisi && S.mode !== 'rocket';
+    q.visible = !S.dalamMisi && S.mode !== 'rocket' && !terbang;
     q.position.y = 3.4 + Math.sin(S.t * 2.6 + i) * .18; q.rotation.y = S.t * .9;
     q.scale.setScalar(clamp((R.camera.position.distanceTo(q.position) - 3) / 10, .5, 1));
   }
   // diam: ulang petunjuk dan peragakan (selama misi diurus mesin misi)
-  if (S.mode !== 'rocket' && !S.dalamMisi) {
+  if (S.mode !== 'rocket' && !terbang && !S.dalamMisi) {
     S.idle += dt;
     if (S.idle > 12) { S.idle = 0; const h = R.zona.petunjuk(); say(h.say, h.text); S.demo = 4.5; }
   }
   if (S.demo > 0) S.demo -= dt;
   // tidak memperagakan joystick saat kendaraan sengaja ditahan misi (mis. sedang memilih)
-  const mode = S.mode === 'rocket' || input.joyId !== null || (S.dalamMisi && M.diam) ? '' : (!S.moved || S.demo > 0) ? 'joy' : (!S.tapped && S.t < S.tapUntil) ? 'tap' : '';
+  const mode = S.mode === 'rocket' || (terbang && !R.modus.manual()) || input.joyId !== null || (S.dalamMisi && M.diam) ? '' : (!S.moved || S.demo > 0) ? 'joy' : (!S.tapped && S.t < S.tapUntil) ? 'tap' : '';
   if (R.ui.finger.dataset.k !== mode) R.ui.finger.dataset.k = mode;
 }

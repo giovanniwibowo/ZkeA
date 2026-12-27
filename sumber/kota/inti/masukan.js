@@ -37,6 +37,8 @@ export function down(e) {
 }
 export function move(e) { if (e.pointerId === input.joyId) moveJoy(e.clientX - input.ox, e.clientY - input.oy); }
 export function up(e) { if (e.pointerId === input.joyId) releaseJoy(); }
+// tombol besar ditekan; di pesawat, tombol yang tetap ditahan berarti naik
+export function tekanAct() { act(); if (R.running && !R.paused && S.mode === 'pesawat') tekan(true); }
 export const KEY = {ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', KeyW: 'u', KeyS: 'd', KeyA: 'l', KeyD: 'r'};
 export function keydown(e) {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -44,7 +46,8 @@ export function keydown(e) {
   if (R.paused) return;
   const k = KEY[e.code];
   if (k) { e.preventDefault(); input.keys.add(k); }
-  else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) act(); }
+  else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) tekanAct(); }
+  else if (e.code === 'KeyM') { if (!e.repeat) R.ui.darat.dispatchEvent(new MouseEvent('click')); }
   else if (e.code === 'KeyH') { if (!e.repeat) honk(); }
   else if (/^Digit[1-3]$|^Numpad[1-3]$/.test(e.code)) { if (!e.repeat) { const i = +e.code.slice(-1) - 1; if (S.mode === 'rocket') pilihTujuan(i); else pilihKe(i); } }
 }

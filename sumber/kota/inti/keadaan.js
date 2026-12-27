@@ -1,7 +1,9 @@
 // Keadaan bersama. Objeknya tetap (diisi ulang, tidak diganti) supaya acuan dari luar tidak basi.
 export const R = {renderer: null, lost: false, built: false, running: false, paused: false, hooks: null, el: null, ui: {},
   scene: null, camera: null, kid: null, rocket: null, blobs: null, parts: null, arrows: null, ghost: null, space: null,
-  lambert: null, lembut: null, zona: null, reduced: false};
+  lambert: null, lembut: null, zona: null, reduced: false, modus: null};
+// cara bergerak tambahan (pesawat): {id, langkah(dt, mag, rel), kamera(dt, snap), pose(dt), aksi(), act(), batal(), status()}
+export function pasangModus(m) { R.modus = m; }
 export const S = {};
 export const P = {x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, grounded: true};
 export const C = {x: 0, z: 0, heading: 0, speed: 0, spin: 0, roll: 0, pitch: 0, steer: 0};

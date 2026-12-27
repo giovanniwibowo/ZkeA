@@ -33,9 +33,28 @@ export function groundAt(x, z, y) {
   for (const s of dekat(x, z)) if (!s.mati && s.y1 > g && s.y0 === 0 && s.y1 <= y + .55 && x > s.x0 - .3 && x < s.x1 + .3 && z > s.z0 - .3 && z < s.z1 + .3) g = s.y1;
   return g;
 }
+// daratan tambahan yang gerbangnya terbuka (di luar persegi kota); kosong = perilaku lama persis
+export function diDarat(x, z, r = 0) {
+  const L = R.zona.darat;
+  if (L) for (let i = 0; i < L.length; i++) { const a = L[i]; if (x >= a.x0 + r && x <= a.x1 - r && z >= a.z0 + r && z <= a.z1 - r) return true; }
+  return false;
+}
+// o = {x, z} posisi baru. false = tidak menyangkut daratan tambahan, jalankan batas lama.
+// true = sudah dijaga: sah bila di daratan tambahan atau di dalam persegi kota (setengah sisi `kota`)
+export function jagaDarat(px, pz, o, r, kota) {
+  const lama = diDarat(px, pz, r);
+  if (!lama && !diDarat(o.x, o.z, r)) return false;
+  const sah = (x, z) => diDarat(x, z, r) || (Math.abs(x) <= kota && Math.abs(z) <= kota);
+  if (!sah(o.x, o.z)) {
+    if (sah(o.x, pz)) o.z = pz;
+    else if (sah(px, o.z)) o.x = px;
+    else { o.x = px; o.z = pz; }
+  }
+  return true;
+}
 export function freeSpot(x, z) {
   const L = R.zona.fisika.lowong;
-  if (Math.abs(x) > L || Math.abs(z) > L) return false;
+  if ((Math.abs(x) > L || Math.abs(z) > L) && !diDarat(x, z, .55)) return false;
   for (const s of dekat(x, z)) if (!s.mati && s.y0 < 1.5 && s.y1 > .5 && x > s.x0 - .55 && x < s.x1 + .55 && z > s.z0 - .55 && z < s.z1 + .55) return false;
   return true;
 }

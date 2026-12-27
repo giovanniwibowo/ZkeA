@@ -7,7 +7,7 @@ export const WASH = {x: ROAD, z: 2, half: 3.2};
 
 // Benda padat: kotak sejajar sumbu {x0,x1,z0,z1,y0,y1}. Lis atap: hanya dihindari kamera.
 // Pudar: benda yang dibuat tembus bila menutupi pemain (pohon, kanopi toko, tempat cuci).
-let solids, eaves, faders;
+let solids, eaves, faders, halus;
 const faderMat = opt => new MeshLambertMaterial({transparent: true, vertexColors: true, ...opt});
 function fader(parts, x, z, w, d, y0, y1) {
   faders.push({x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y0, y1, o: 1, parts});
@@ -49,7 +49,7 @@ function slab(b, color, half, r, y0, y1, side) {
 }
 
 // Bayangan lembut yang menempel di tanah
-function shadowBatch() {
+export function shadowBatch() {
   const p = [], u = [];
   return {
     add(x, z, w, d, y = .07) {
@@ -154,7 +154,7 @@ function house(b, sh, signs, x, z, face, wall, roof, h, sign) {
   for (const lz of [-1.4, 1.4]) { win(2.9, 1.7, lz, true); win(-2.9, 1.7, lz, true); }
   win(-1.4, 1.6, -2.9, false); win(1.4, 1.6, -2.9, false);
   // pot bunga di depan
-  for (const lx of [-2.45, 2.45]) { const [px, pz] = at(lx, 3.3); b.box('#c9693f', px, .3, pz, .55, .5, .55, .1); b.ball('#3fb65a', px, .72, pz, .36, 0); b.ball(lx < 0 ? '#ff6b9d' : '#ffd21f', px, 1, pz, .16, 0); }
+  for (const lx of [-2.45, 2.45]) { const [px, pz] = at(lx, 3.3); halus.box('#c9693f', px, .3, pz, .55, .5, .55, .1); halus.ball('#3fb65a', px, .72, pz, .36, 0); halus.ball(lx < 0 ? '#ff6b9d' : '#ffd21f', px, 1, pz, .16, 0); }
 }
 
 function tree(sh, x, z, kind, s = 1) {
@@ -249,6 +249,18 @@ function launchPad(b, sh, signs) {
   sh.add(x + 1, z + .5, 8, 8, .29);
 }
 
+// gabung geometri hasil Bld (atributnya seragam)
+function gabung(list) {
+  const out = new BufferGeometry();
+  for (const nama of ['position', 'normal', 'color']) {
+    const contoh = list[0].attributes[nama], arr = new contoh.array.constructor(list.reduce((n, g) => n + g.attributes[nama].array.length, 0));
+    let o = 0;
+    for (const g of list) { arr.set(g.attributes[nama].array, o); o += g.attributes[nama].array.length; }
+    out.setAttribute(nama, new contoh.constructor(arr, contoh.itemSize, contoh.normalized));
+  }
+  out.computeBoundingSphere();
+  return out;
+}
 export function bangun(soft, lambert) {
   const it = bangunBertahap(soft, lambert);
   let r;
@@ -257,7 +269,7 @@ export function bangun(soft, lambert) {
 }
 // yield = tempat aman untuk berhenti sebentar (dipakai saat pulang dari Bulan)
 export function* bangunBertahap(soft, lambert) {
-  solids = []; eaves = []; faders = [];
+  solids = []; eaves = []; faders = []; halus = new Bld();
   const b = new Bld(), sh = shadowBatch(), signs = signBatch(), g = new Group();
   // pulau: pasir lalu rumput
   slab(b, '#ffe3a1', 33.8, 3, -1.6, -.05, '#e9b869');
@@ -302,7 +314,7 @@ export function* bangunBertahap(soft, lambert) {
     const a = i * 2.39996, r = 4.5 + (i * 7.31 % 9);
     let x = Math.cos(a) * r, z = Math.sin(a) * r;
     if (Math.abs(x) < 2.2 || Math.abs(z - 1) < 2.2 || (x > 1.6 && x < 7 && z > 2.5 && z < 10) || (x > 2 && x < 11 && z < -7.5) || (x < -5 && z < -4)) continue;
-    b.cyl('#3fa34d', x, .2, z, .03, .03, .4, 4); b.ball(['#ff6b9d', '#fff', '#ffd21f', '#c99cf5', '#ff8c4b'][i % 5], x, .45, z, .17, 0, .7);
+    halus.cyl('#3fa34d', x, .2, z, .03, .03, .4, 4); halus.ball(['#ff6b9d', '#fff', '#ffd21f', '#c99cf5', '#ff8c4b'][i % 5], x, .45, z, .17, 0, .7);
   }
   for (const [x, z] of [[-3, 12.6], [3, 12.6], [-12.5, -3], [12.6, 3.8], [-3, -13], [3.2, -13]]) { b.ball('#43b04f', x, .25, z, .65, 0, .8); b.ball('#5cc75c', x + .55, .18, z + .15, .45, 0, .8); }
   const tiangB = new Bld();
@@ -315,14 +327,21 @@ export function* bangunBertahap(soft, lambert) {
   }
   yield;
   // pagar putih rendah di sekeliling
+  // bagian pagar di mulut jalan penghubung dipisah: menjadi palang yang hilang saat jalan dibuka
+  const pintu = {UT: new Bld(), UB: new Bld(), B: new Bld()};
   for (let k = -30; k <= 30; k += 2.5) for (const [x, z, r] of [[k, -FENCE, 0], [k, FENCE, 0], [-FENCE, k, 1], [FENCE, k, 1]]) {
-    b.box('#fff', x, .38, z, .26, .76, .26, 0);
-    b.box('#fff', x + (r ? 0 : 1.25), .5, z + (r ? 1.25 : 0), r ? .1 : 2.5, .14, r ? 2.5 : .1, 0);
+    const utara = z === -FENCE && !r, barat = x === -FENCE && r;
+    const g2 = utara && (k === 17.5 || k === 20) ? pintu.UT : utara && (k === -22.5 || k === -20) ? pintu.UB : barat && (k === -12.5 || k === -10) ? pintu.B : null;
+    // tiang tepi mulut jalan (17.5, -22.5, -12.5) tetap di kota
+    (g2 && (k === 20 || k === -20 || k === -10) ? g2 : b).box('#fff', x, .38, z, .26, .76, .26, 0);
+    (g2 || b).box('#fff', x + (r ? 0 : 1.25), .5, z + (r ? 1.25 : 0), r ? .1 : 2.5, .14, r ? 2.5 : .1, 0);
   }
+  for (const [p, x, z, r] of [[pintu.UT, 20, -FENCE, 0], [pintu.UB, -20, -FENCE, 0], [pintu.B, -FENCE, -10, 1]])
+    for (let i = 0; i < 10; i++) { const o = -2.25 + i * .5; p.box(i % 2 ? '#fff' : '#ff5a4f', x + (r ? 0 : o), 1, z + (r ? o : 0), r ? .22 : .5, .34, r ? .5 : .22, 0); }
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { b.box('#fff', sx * 31.9, .38, sz * 31.9, .3, .76, .3, 0); }
   // pulau kecil dan perahu di laut
-  for (const [x, z, s] of [[-52, -34, 1], [50, -46, 1.4], [56, 26, .9]]) { b.cyl('#ffe3a1', x, -.6, z, 6 * s, 7 * s, 1.2, 10); b.cone('#5cc75c', x, 2 * s, z, 3.4 * s, 4.4 * s, 8); b.cone('#46b64f', x + 3 * s, 1.3 * s, z + s, 2 * s, 2.8 * s, 7); }
-  for (const [x, z, c] of [[-20, -46, '#e8364f'], [44, 2, '#2f80ed'], [-46, 18, '#ff8c2b']]) { b.box(c, x, -.3, z, 4, 1, 1.7, .45); b.box('#fff', x, .5, z, 1.6, .7, 1.2, .2); b.cyl('#8a5a32', x + .6, 1.6, z, .08, .08, 2.4, 5); b.tri('#fff', [x + .65, 2.8, z], [x + .65, 1.1, z], [x + 2, 1.2, z]); b.tri('#fff', [x + .65, 1.1, z], [x + .65, 2.8, z], [x + 2, 1.2, z]); }
+  for (const [x, z, s] of [[-70, 40, 1], [84, -14, 1.4], [56, 26, .9]]) { b.cyl('#ffe3a1', x, -.6, z, 6 * s, 7 * s, 1.2, 10); b.cone('#5cc75c', x, 2 * s, z, 3.4 * s, 4.4 * s, 8); b.cone('#46b64f', x + 3 * s, 1.3 * s, z + s, 2 * s, 2.8 * s, 7); }
+  for (const [x, z, c] of [[0, -40, '#e8364f'], [44, 2, '#2f80ed'], [-46, 18, '#ff8c2b']]) { b.box(c, x, -.3, z, 4, 1, 1.7, .45); b.box('#fff', x, .5, z, 1.6, .7, 1.2, .2); b.cyl('#8a5a32', x + .6, 1.6, z, .08, .08, 2.4, 5); b.tri('#fff', [x + .65, 2.8, z], [x + .65, 1.1, z], [x + 2, 1.2, z]); b.tri('#fff', [x + .65, 1.1, z], [x + .65, 2.8, z], [x + 2, 1.2, z]); }
 
   yield;
   const city = new Mesh(b.geometry(), lambert);
@@ -330,7 +349,16 @@ export function* bangunBertahap(soft, lambert) {
   const tiang = new Mesh(tiangB.geometry(), lambert);
   g.add(tiang);
   g.add(city, sh.mesh(soft), signs.mesh(tex));
-  for (const f of faders) g.add(...f.parts);
+  const pudarG = new Group();
+  for (const f of faders) pudarG.add(...f.parts);
+  const hias = new Mesh(halus.geometry(), lambert);
+  const gerbang = {};
+  for (const k in pintu) { gerbang[k] = new Mesh(pintu[k].geometry(), lambert); g.add(gerbang[k]); }
+  g.add(pudarG, hias);
+  yield;
+  // versi jauh: semua benda pudar pada opasitas penuh dalam satu mesh (bentuknya sama persis)
+  const jauhMesh = new Mesh(gabung(faders.map(f => f.parts[0].geometry)), lambert);
+  jauhMesh.visible = false; g.add(jauhMesh);
 
   yield;
   // laut + buih
@@ -376,5 +404,6 @@ export function* bangunBertahap(soft, lambert) {
 
   // landasan: roket itu sendiri adalah mesh inti, kotaknya milik zona
   solid(PAD.x, PAD.z, 3.4, 3.4, 9);
-  return {group: g, sky, tick, solids, eaves, faders, parkir, tiang: ada => { tiang.visible = ada; tiangKotak.mati = !ada; }};
+  const jauh = b => { if (jauhMesh.visible !== b) { jauhMesh.visible = b; pudarG.visible = hias.visible = !b; } };
+  return {group: g, sky, tick, solids, eaves, faders, parkir, gerbang, jauh, awan: y => { clouds.position.y = y; }, tiang: ada => { tiang.visible = ada; tiangKotak.mati = !ada; }};
 }

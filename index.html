@@ -1112,7 +1112,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 .kota-balon.sorot{border-color:#2fbf5a;background:#e6fbe9;animation:kotaSorot .8s ease-in-out infinite;}
 @keyframes kotaMuncul{0%{transform:scale(.4);}}
 @keyframes kotaGoyang{25%{transform:translateX(-10px) rotate(-8deg);}50%{transform:translateX(10px) rotate(8deg);}75%{transform:translateX(-6px);}}
-@keyframes kotaSorot{50%{transform:scale(1.14);}}
+@keyframes kotaSorotDarat{50%{transform:scale(1.14);}}
 #kotaPilih[hidden],#kotaKeluar[hidden],#kotaRonde[hidden]{display:none;}
 .kota-main{position:absolute;right:-6px;top:-6px;width:36px;height:36px;pointer-events:none;}
 #kotaAct .kota-main svg{width:36px;height:36px;}
@@ -1204,6 +1204,18 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 #kotaStage.blocked>#kotaPulang,#kotaStage.flying>#kotaPulang,#kotaStage.misi>#kotaPulang{visibility:hidden;}
 @media(max-height:470px){#kotaPulang{right:max(122px,env(safe-area-inset-right,0px));bottom:18px;width:68px;height:68px;}}
 @media(min-width:700px) and (min-height:600px){#kotaPulang{width:92px;height:92px;}#kotaPulang svg{width:62px;height:62px;}}
+/* tombol Mendarat: menempati tempat klakson (di udara klakson tersembunyi) */
+#kotaDarat{position:absolute;z-index:3;right:max(24px,env(safe-area-inset-right,0px));bottom:140px;width:80px;height:80px;border-radius:50%;border:4px solid #fff;background:#bfe9ff;box-shadow:0 5px 0 #5a9fd0,0 8px 14px rgba(0,20,60,.3);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;touch-action:none;}
+#kotaDarat svg{width:58px;height:58px;pointer-events:none;}
+#kotaDarat:active{transform:translateY(3px);}
+#kotaDarat[hidden]{display:none;}
+#kotaDarat.sorot{animation:kotaSorotDarat 1s ease-in-out infinite;border-color:#ffc928;box-shadow:0 0 0 6px #ffc928,0 8px 14px rgba(0,20,60,.3);}
+@keyframes kotaSorotDarat{50%{transform:scale(1.14);}}
+#kotaStage.blocked>#kotaDarat{visibility:hidden;}
+@media(prefers-reduced-motion:reduce){#kotaDarat.sorot{animation:none;}}
+@media(max-height:470px){#kotaDarat{right:max(128px,env(safe-area-inset-right,0px));bottom:18px;width:72px;height:72px;}#kotaDarat svg{width:52px;height:52px;}}
+@media(min-width:700px) and (min-height:600px){#kotaDarat{width:96px;height:96px;}#kotaDarat svg{width:70px;height:70px;}}
+.kota-balon svg.kota-hewan{width:82%;height:82%;}
 </style>
 <!-- ══════════════ HTML SCREENS ══════════════ -->
 <body>
@@ -1555,6 +1567,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
     <div id="kotaJoy" hidden><i></i></div>
     <div id="kotaFinger" aria-hidden="true"><b></b><span>👆</span></div>
     <button id="kotaHorn" aria-label="Klakson" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 25h12l20-14v42L20 39H8Z" fill="#7a3fc0"/><path d="M47 22q8 10 0 20M53 14q15 18 0 36" stroke="#7a3fc0" stroke-width="5" fill="none" stroke-linecap="round"/></svg></button>
+    <button id="kotaDarat" type="button" aria-label="Mendarat" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(20 32 26)"><path d="M10 26q0-7 11-7h20q11 0 11 7t-11 7H21q-11 0-11-7Z" fill="#ffcb2e" stroke="#7a5300" stroke-width="3"/><path d="M24 28l-5 15h10l11-15Z" fill="#ff4b55"/><path d="M12 22L9 9h8l8 12Z" fill="#ff4b55"/><circle cx="43" cy="24" r="3" fill="#2b2238"/></g><path d="M5 56h54" stroke="#39415a" stroke-width="7" stroke-linecap="round"/><path d="M12 56h6M29 56h6M46 56h6" stroke="#fff" stroke-width="3"/></svg></button>
     <button id="kotaAct" aria-label="Lompat"></button>
     <div id="kotaFade" aria-hidden="true"></div>
     <button id="kotaSkip" aria-label="Lewati penerbangan" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14l22 18-22 18ZM30 14l22 18-22 18Z" fill="#2457c5"/><rect x="52" y="14" width="6" height="36" rx="3" fill="#2457c5"/></svg></button>
@@ -1689,7 +1702,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <li>Situs ini disajikan oleh GitHub Pages, yang mencatat alamat IP pengunjung untuk keamanan.</li>
       </ul>
     </div>
-    <p class="hint" style="text-align:center;">Dari Z ke A · versi 16.0 (uji coba gratis)</p>
+    <p class="hint" style="text-align:center;">Dari Z ke A · versi 17.0 (uji coba gratis)</p>
   </div></div>
 </div>
 
@@ -3293,7 +3306,7 @@ function totalStarsForAge(age) {
 }
 function totalStarsAll() {
   return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid') + (Number(state.progress.ut_total_stars) || 0)
-    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'wrg_0', 'wrg_1', 'wrg_2', ...[0,1,2].flatMap(k => [0,1,2].map(l => `lab_${k}_${l}`)), 'kota_0', 'kota_1', 'kota_2', 'kota_3', 'kota_4', 'kota_5', 'sol', 'fly_0', 'fly_1', 'fly_2', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
+    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'wrg_0', 'wrg_1', 'wrg_2', ...[0,1,2].flatMap(k => [0,1,2].map(l => `lab_${k}_${l}`)), 'kota_0', 'kota_1', 'kota_2', 'kota_3', 'kota_4', 'kota_5', 'kota_6', 'sol', 'fly_0', 'fly_1', 'fly_2', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
 }
 function updateAllStarBadges() {
   const el = (id) => document.getElementById(id);
@@ -6405,7 +6418,7 @@ function labColorHint() {
 // ── KOTA ROKET: memuat mesin 3D hanya saat dibuka ──
 let kotaLoad = null, kotaRun = 0, kotaTalk = 0;
 // diisi dev/build.sh; bulan.js memakai versi yang tertanam di kota.js, bukan yang ini
-const KOTA_V = '554512da38';
+const KOTA_V = '298a646422';
 const kotaEl = id => document.getElementById(id);
 // Panel diucapkan setelah jeda singkat agar nama permainan dari ubin tidak terpotong
 function kotaTell(text) {
@@ -6473,7 +6486,7 @@ const kotaHooks = {
   muted: () => muted,
   sound: type => playSound(type),
   audio: () => muted ? null : getAudioCtx(),
-  bintang: (id, n) => { if (/^kota_[0-5]$/.test(id)) setStars(id, n); },
+  bintang: (id, n) => { if (/^kota_[0-6]$/.test(id)) setStars(id, n); },
   get reduced() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); },
   togglePause: () => kotaPause(kotaEl('kotaPanel').hidden),
   hidden: () => kotaPause(true),

@@ -1,6 +1,7 @@
 import {antarLajur} from './lajur.js';
 // Zona kota: dunia, mobil merah, 10 bintang, tempat cuci, dan urutan bintang -> mobil -> roket
 import {Group,Object3D} from 'three';
+import {buatPetak} from '../inti/petak.js';
 import {bangun,bangunBertahap,STAR_SPOTS,PAD,WASH,ROAD,ROAD_R,LIMIT,FENCE,sights} from './bangun.js';
 import {makeCar,makeStars} from '../actors.js';
 import {R,S,P,C} from '../inti/keadaan.js';
@@ -27,6 +28,17 @@ export const kota = {
     grup.add(dunia.sky, dunia.group, stars, ...armada.map(v => v.mesh.g));
     let sparkle = 0, inWash = false, savedStars = 0;
     const tujuan = {x: 0, y: 0, z: 0, tampil: false};
+    const petak = buatPetak('kota', {grup, alat, gerbang: dunia.gerbang});
+    // udara: kabut lebih jauh, awan naik, berubah halus 2 detik
+    let diUdara = false, udara = 0;
+    function langkahUdara(dt, langsung) {
+      const tuju = diUdara ? 1 : 0;
+      if (udara !== tuju) {
+        udara = langsung ? tuju : tuju > udara ? Math.min(1, udara + dt / 2) : Math.max(0, udara - dt / 2);
+        R.scene.fog.near = 60 + 30 * udara; R.scene.fog.far = 170 + 60 * udara; dunia.awan(16 * udara);
+      }
+      dunia.jauh(diUdara || Math.max(Math.abs(P.x), Math.abs(P.z)) > LIMIT + 14);
+    }
 
     function goalHint() {
       const move = keyboardOnly() ? 'Tekan tombol panah' : 'Geser jarimu';
@@ -51,7 +63,7 @@ export const kota = {
     function langkahBintang(dt) {
       for (let i = 0; i < S.stars.length; i++) {
         const s = S.stars[i];
-        if (!s.got && S.mode !== 'rocket' && !S.dalamMisi) {
+        if (!s.got && S.mode !== 'rocket' && S.mode !== 'pesawat' && !S.dalamMisi) {
           const r = S.mode === 'car' ? 2.3 : 1.35;
           if ((P.x - s.x) ** 2 + (P.z - s.z) ** 2 < r * r && Math.abs(P.y + 1 - s.y) < 2.2) {
             s.got = true; s.pop = .5; S.got++;
@@ -74,7 +86,7 @@ export const kota = {
       stars.instanceMatrix.needsUpdate = true;
     }
     function langkahCuci(dt) {
-      const basah = !S.dalamMisi && Math.abs(P.x - WASH.x) < 3.1 && Math.abs(P.z - WASH.z) < WASH.half && S.mode !== 'rocket';
+      const basah = !S.dalamMisi && Math.abs(P.x - WASH.x) < 3.1 && Math.abs(P.z - WASH.z) < WASH.half && S.mode !== 'rocket' && S.mode !== 'pesawat';
       if (basah) {
         if (!inWash) { say(S.mode === 'car' ? 'Byur byur! Mobilnya dicuci!' : 'Hihi, basah! Ini tempat cuci mobil.', '🫧 Cuci cuci!', 1); tone(900, .5, 'sine', .06, 1500); }
         for (let k = 0; k < 2; k++) {
@@ -88,6 +100,15 @@ export const kota = {
       }
     }
 
+    // di kawasan: bintang yang tersisa dulu, sesudah itu penunjuk pulang menyusuri jembatan
+    function panahLuar(o) {
+      const b = petak.bintangDekat();
+      if (b) { o.x = b.x; o.z = b.z; o.y = 3.4; return o; }
+      o.y = 3;
+      if (P.x < -29 && P.z > -40) { const lurus = Math.abs(P.z + 10.4) < 1.8; o.x = lurus ? -26 : -48; o.z = -10.4; }
+      else { const x = P.x < 0 ? -19.2 : 19.6, lurus = Math.abs(P.x - x) < 1.8; o.x = x; o.z = lurus ? -26 : -48; }
+      return o;
+    }
     return {
       id: 'kota', grup,
       padat: dunia.solids, lis: dunia.eaves, pudar: dunia.faders,
@@ -102,6 +123,7 @@ export const kota = {
       sesi() {
         // bintang yang sudah diambil diingat saat pulang dari zona lain
         const i = S.ingat.kota;
+        petak.sesi(); diUdara = false; udara = 0; dunia.awan(0);
         S.stars = i ? i.stars : STAR_SPOTS.map(([x, z, h]) => ({x, y: h + 1.1, z, got: false, pop: 0}));
         S.goal = i ? i.goal : 'stars'; savedStars = i ? i.savedStars : 0; sparkle = 0; inWash = false; hud(); stiker(simpanan().stiker);
       },
@@ -113,7 +135,8 @@ export const kota = {
         const t = keyboardOnly() ? 'Halo! Ayo cari bintang! Tekan tombol panah. Spasi untuk lompat.' : 'Halo! Ayo cari bintang! Geser jarimu untuk jalan.';
         return {say: t, text: '⭐ Cari bintang!', boleh: () => !S.got};
       },
-      langkah(dt) { langkahBintang(dt); langkahCuci(dt); },
+      langkah(dt) { langkahBintang(dt); langkahCuci(dt); petak.langkah(dt); langkahUdara(dt); },
+      petak, terbang(b, langsung) { diUdara = !!b; langkahUdara(0, langsung); },
       gambar(dt) { dunia.tick(dt); },
       // saat roket di angkasa isi zona disembunyikan
       tampil(b) { grup.visible = b; },
@@ -124,6 +147,7 @@ export const kota = {
       // arah panah penunjuk
       tujuan() {
         const o = tujuan; o.tampil = S.mode !== 'rocket';
+        if (Math.max(Math.abs(P.x), Math.abs(P.z)) > LIMIT + .5) return panahLuar(o);
         if (S.goal === 'stars') {
           let best = 1e9; o.x = o.y = o.z = 0;
           for (const s of S.stars) if (!s.got) { const d = (s.x - P.x) ** 2 + (s.z - P.z) ** 2; if (d < best) { best = d; o.x = s.x; o.z = s.z; o.y = s.y + 1.7; } }
@@ -132,7 +156,7 @@ export const kota = {
         else o.tampil = false;
         return o;
       },
-      lepas() {}
+      lepas() { petak.lepas(); }
     };
   }
 };

@@ -44,6 +44,14 @@ Aturan arah: zona dan misi boleh memakai inti; inti tidak mengimpor zona. Hanya 
    Aset inti (`alat.lambert`, `alat.lembut`) bertanda `userData.inti`, jangan dilepas.
 5. Pindah: `KOTA.pindah(id)` (muat skrip, lepas zona lama, pasang yang baru). Skrip versi lain ditolak.
 
+## Kawasan (petak) dan paket jelajah (v17)
+`inti/petak.js` memuat `jelajah.js` 2 dtk sesudah kota tampil, merakit bertahap, lalu membuka gerbang. Gagal atau versi beda: palang tetap
+tertutup, kota lama main seperti biasa. Menambah kawasan: `jelajah/<id>.js` (`id, gerbang, darat, bintang, sapaan, *siapkan(k), langkah?, lepas?`)
++ titik di `jelajah/tata.js` + satu baris di `jelajah/masuk.js` + satu gerbang di `kota/bangun.js` dan teks palang di `inti/petak.js`.
+Kotak pertama `darat` = daratan utama (ukuran jarak), berikutnya koridor (harus menumpang >= 3 unit di kedua ujung).
+`k.pokok` selalu tampak (<= 2.500 segitiga), `k.rinci`/`k.kolam`/`k.tambah` hanya saat dekat (<= 6.000 segitiga, <= 7 draw call).
+Benda padat tinggi: puncak <= 8,7 dan beri alas lebar, supaya kamera tidak masuk. Uji: `hitung.py`, `uji_kawasan.py`, `udara.py`, `foto17.py`.
+
 ## Bulan (Tahap 2)
 `bulan/masuk.js` (dunia, rover, jejak, kejutan) dan `bulan/misi.js` (Batu Bulan, Panel Surya). Perjalanan diatur `inti/roket.js`:
 - fase `pilih` (hanya bila `hooks.jelajah`; menunggu ucapan, lalu diam 12 dtk = pulang), `menuju` (zona Bulan dirakit bertahap), lalu mendarat; `bulan.js` gagal dimuat = pulang ke kota.
@@ -53,7 +61,7 @@ Aturan arah: zona dan misi boleh memakai inti; inti tidak mengimpor zona. Hanya 
 - rekor `kota_5`: mendarat pertama + tiap misi (maks 3), disimpan di `zkea_kota` (`bulan.darat`, `misi.batu`, `misi.panel`).
 
 ## Anggaran (`dev/anggaran.py`)
-kota <= 60 draw call / 60.000 segitiga; bulan <= 50 / 50.000; kota.js <= 200.000 B gzip; bulan.js <= 40.000 B;
+kota <= 60 draw call / 60.000 segitiga; bulan <= 50 / 50.000; kota.js <= 200.000 B gzip; bulan.js dan jelajah.js <= 40.000 B;
 heap naik < 3 MB per 10 menit; langkah simulasi <= 0,3 ms; memori GPU sama setelah 10x pindah zona.
 
 ## Uji (dari `dev/`)

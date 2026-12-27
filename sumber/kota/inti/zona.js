@@ -18,10 +18,17 @@ export function daftarkan(def) {
   daftar[def.id] = def; return true;
 }
 // nama berkas berasal dari daftar tetap, tidak pernah dari URL atau penyimpanan
-const BERKAS = {bulan: 'bulan.js', uji: 'zona-uji.js'};
+const BERKAS = {bulan: 'bulan.js', jelajah: 'jelajah.js', uji: 'zona-uji.js'};
+// paket: isi tambahan untuk zona yang sudah ada (mis. kawasan dan pesawat untuk kota)
+export const paket = {};
+export function daftarkanPaket(def) {
+  if (def.versi !== VERSI) return false;
+  paket[def.id] = def; return true;
+}
+const ada = id => !!(daftar[id] || paket[id]);
 const muatan = {};
 export function muat(id) {
-  if (daftar[id]) return Promise.resolve(id);
+  if (ada(id)) return Promise.resolve(id);
   if (!Object.prototype.hasOwnProperty.call(BERKAS, id)) return Promise.reject(new Error('zona'));
   return muatan[id] || (muatan[id] = new Promise((ok, no) => {
     const s = document.createElement('script');
@@ -33,7 +40,7 @@ export function muat(id) {
     };
     const t = setTimeout(() => akhir(false), 15000);
     s.src = BERKAS[id] + '?v=' + VERSI;
-    s.onload = () => akhir(!!daftar[id]);
+    s.onload = () => akhir(ada(id));
     s.onerror = () => akhir(false);
     document.head.appendChild(s);
   }));
@@ -56,7 +63,9 @@ export function pasang(id, bahan) {
   });
   const z = daftar[id].buat(alat, bahan);
   z.alat = alat; alat.zona = z; alat.padat = z.padat;
-  z.bag = {}; z.penanda = [];
+  z.bag = {}; z.penanda = []; z.darat = [];
+  // salinan, supaya paket boleh menambah tanpa mengubah daftar asli
+  z.misi = z.misi.slice(); z.sapaan = z.sapaan.slice();
   // benda diam semua misi digabung menjadi satu geometri
   const b = new Bld();
   for (const def of z.misi) { z.bag[def.id] = (def.pasang && def.pasang(b, alat)) || {}; z.penanda.push({def, g: pasangPenanda(alat, def)}); }
@@ -71,6 +80,17 @@ export function pasang(id, bahan) {
   R.zona = z;
   return z;
 }
+// menambah misi/sapaan ke zona yang sudah terpasang (dipakai paket)
+export function tambahMisi(def) {
+  const z = R.zona, b = new Bld();
+  if (z.misi.some(m => m.id === def.id)) return;
+  z.bag[def.id] = (def.pasang && def.pasang(b, z.alat)) || {};
+  z.misi.push(def); z.penanda.push({def, g: pasangPenanda(z.alat, def)});
+  if (b.p.length) z.milikMisi.add(new Mesh(b.geometry(), R.lambert));
+  sumber.pohon(z.milikMisi);
+  kosongkanCache();
+}
+export function tambahSapaan(daftarSapaan) { R.zona.sapaan.push(...daftarSapaan); }
 // bagian berat zona (bila zona menyediakannya) dirakit bertahap; hasilnya diberikan ke pasang()
 pasang.bertahap = function* (id) {
   const d = daftar[id];
@@ -117,6 +137,7 @@ export function lepas() {
   if (!z) return;
   tahanProgram();
   batal(true);
+  if (R.modus) R.modus.batal();
   if (z.keluar) z.keluar();
   R.scene.remove(z.grup);
   z.lepas();

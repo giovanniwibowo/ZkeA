@@ -8,7 +8,7 @@ import {act,currentAction,honk,readInput,stepKendaraan,stepWalk} from './gerak.j
 import {enterCity,lepasAngkasa,skipRocket,skyMix,stepRocket} from './roket.js';
 import {stepCamera} from './kamera.js';
 import {guide,pose,reaksi} from './dunia.js';
-import {down,keydown,keyup,lepasSemua,move,on,releaseAll,releaseJoy,up} from './masukan.js';
+import {down,keydown,keyup,lepasSemua,move,on,releaseAll,releaseJoy,tekanAct,up} from './masukan.js';
 import {lepas,pasang,SLOT,terapkanLangit} from './zona.js';
 import {M,batal,langkahMisi,mulaiSesiMisi,tekan} from './misi.js';
 import {TINGKAT,mutu,mulaiMutu,buangJendela,ukur} from './mutu.js';
@@ -27,6 +27,16 @@ export function step(dt) {
   const rel = mag ? Math.atan2(input.x, -input.y) : 0;
   if (mag) { S.idle = 0; S.demo = 0; if (!S.moved) { S.moved = true; S.tapUntil = S.t + 8; } }
   if (S.mode === 'rocket') { stepRocket(dt); if (S.mode === 'rocket') S.action = 'launch'; }
+  else if (S.mode === 'pesawat') {
+    // M.tahan: tombol besar sedang ditahan (naik)
+    R.modus.langkah(dt, mag, rel, M.tahan);
+    // baru mendarat di langkah ini: kembali memakai kamera darat
+    const udara = S.mode === 'pesawat';
+    if (udara) langkahMisi(dt, mag);
+    S.action = currentAction();
+    if (udara) R.modus.kamera(dt, S.cut); else stepCamera(dt, 0, 0, true);
+    S.cut = false;
+  }
   else {
     // kendaraan atau anak ditahan di tempat saat misi memintanya
     const g = M.diam || M.antar ? 0 : mag;
@@ -41,6 +51,7 @@ export function step(dt) {
   R.zona.langkah(dt);
   reaksi();
   pose(dt);
+  if (S.mode === 'pesawat') R.modus.pose(dt);
   guide(dt);
   R.parts.step(dt);
   R.zona.langit.kubah.position.copy(R.camera.position);
@@ -142,7 +153,7 @@ export function start(stage, h) {
   lepasAngkasa();
   R.kid.g.visible = true; R.rocket.g.position.set(R.zona.landasan.x, 0, R.zona.landasan.z); R.rocket.flame.visible = false; enterCity(); skyMix(0); R.parts.clear(); R.ghost.visible = false;
   ui.view.appendChild(R.renderer.domElement);
-  ui.act.dataset.k = ''; ui.finger.dataset.k = ''; ui.horn.hidden = true; ui.joy.hidden = true; ui.skip.hidden = true;
+  ui.act.dataset.k = ''; ui.finger.dataset.k = ''; ui.horn.hidden = true; ui.joy.hidden = true; ui.skip.hidden = true; ui.darat.hidden = true;
   stage.classList.remove('flying'); ui.big.textContent = ''; ui.big.classList.remove('go'); ui.fade.classList.remove('go');
   perf.dpr = Math.min(window.devicePixelRatio || 1, 1.75); perf.hias = 0; perf.geser = 0; R.camera.clearViewOffset(); R.parts.batas(TINGKAT[0].partikel);
   R.running = true; R.paused = false;
@@ -151,7 +162,7 @@ export function start(stage, h) {
   on(el, 'pointerdown', down); on(el, 'pointermove', move); on(el, 'pointerup', up); on(el, 'pointercancel', up); on(el, 'lostpointercapture', up);
   on(el, 'contextmenu', e => e.preventDefault());
   // tombol bereaksi saat disentuh; klik tanpa penunjuk = keyboard
-  on(ui.act, 'pointerdown', e => { e.preventDefault(); h.audio(); try { ui.act.setPointerCapture(e.pointerId); } catch (err) {} act(); }); on(ui.act, 'click', e => { if (!e.detail) act(); });
+  on(ui.act, 'pointerdown', e => { e.preventDefault(); h.audio(); try { ui.act.setPointerCapture(e.pointerId); } catch (err) {} tekanAct(); }); on(ui.act, 'click', e => { if (!e.detail) act(); });
   // tombol yang ditahan wajib dilepas lewat jalur apa pun
   const lepasTahan = () => tekan(false);
   on(ui.act, 'pointerup', lepasTahan); on(ui.act, 'pointercancel', lepasTahan); on(ui.act, 'lostpointercapture', lepasTahan);
@@ -159,6 +170,9 @@ export function start(stage, h) {
   on(ui.keluar, 'pointerdown', e => { e.preventDefault(); h.audio(); selesaiDulu(); }); on(ui.keluar, 'click', e => { if (!e.detail) selesaiDulu(); });
   const skip = () => { if (R.running && !R.paused && S.mode === 'rocket' && S.rk.canSkip) skipRocket(); };
   on(ui.skip, 'pointerdown', e => { e.preventDefault(); skip(); }); on(ui.skip, 'click', e => { if (!e.detail) skip(); });
+  // Mendarat: misi di udara diakhiri dulu, lalu pesawat pulang sendiri
+  const mendarat = () => { if (!R.running || R.paused || S.mode !== 'pesawat') return; if (M.fase !== 'sepi') batal(); R.modus.darat(); };
+  on(ui.darat, 'pointerdown', e => { e.preventDefault(); h.audio(); mendarat(); }); on(ui.darat, 'click', e => { if (!e.detail) mendarat(); });
   on(ui.horn, 'pointerdown', e => { e.preventDefault(); honk(); }); on(ui.horn, 'click', e => { if (!e.detail) honk(); });
   on(ui.say, 'click', () => { S.idle = 0; if (S.hintSay) h.say(S.hintSay, true); });
   on(document, 'keydown', keydown); on(document, 'keyup', keyup);
@@ -181,6 +195,7 @@ export function start(stage, h) {
 }
 export function stop() {
   cancelAnimationFrame(raf); raf = 0; R.running = false; R.paused = false;
+  if (R.modus) R.modus.batal();
   if (R.zona) { batal(true); if (R.zona.id !== 'kota') lepas(); }
   lepasSemua();
   if (ro) { ro.disconnect(); ro = null; }

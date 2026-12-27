@@ -1,6 +1,7 @@
 // Titik masuk kota.js: rakit inti, daftarkan zona kota, pasang window.KOTA
 import {kota} from './kota/zona.js';
-import {daftarkan,muat,pindah,sumber} from './inti/zona.js';
+import {daftarkan,daftarkanPaket,muat,pindah,sumber} from './inti/zona.js';
+import {petakDekat} from './inti/petak.js';
 import {keadaanMisi} from './inti/misi.js';
 import {mutu} from './inti/mutu.js';
 import {simpanan} from './inti/simpan.js';
@@ -16,7 +17,7 @@ const r2 = v => Math.round(v * 1000) / 1000;
 window.KOTA = {
   start, stop, pause,
   // untuk bundel zona lain: daftar, muat, pindah, dan bagian yang dipakai bersama
-  daftar: daftarkan, muat, pindah, T, inti,
+  daftar: daftarkan, daftarPaket: daftarkanPaket, muat, pindah, T, inti,
   // untuk tes: majukan simulasi tanpa menunggu rAF
   tick(dt) { if (R.running && !R.paused) advance(dt); },
   get state() {
@@ -27,12 +28,22 @@ window.KOTA = {
       stars: S.stars.map(s => ({x: s.x, y: s.y, z: s.z, got: s.got})), got: S.got, goal: S.goal, launched: S.launched, drove: S.drove, action: S.action,
       phase: S.rk ? S.rk.phase : '', cam: {x: r2(R.camera.position.x), y: r2(R.camera.position.y), z: r2(R.camera.position.z), yaw: r2(cam.yaw)},
       info: {calls: i.calls, triangles: i.triangles, dpr: perf.dpr, fps: mutu.fps},
+      petak: petakDekat(), jelajah: R.zona && R.zona.petak ? R.zona.petak.fase : '', pesawat: R.modus && R.modus.status ? R.modus.status() : null,
       zone: R.zona ? R.zona.id : '', mission: keadaanMisi(), quality: mutu.tingkat, stiker: simpanan().stiker.slice(),
       memory: R.renderer ? {geometries: R.renderer.info.memory.geometries, textures: R.renderer.info.memory.textures, programs: R.renderer.info.programs ? R.renderer.info.programs.length : 0} : null};
   },
   dev: {
     get solids() { return R.zona.padat; }, render,
     frame(ms) { ukurFrame(ms); },
+    // tes: rakit paket jelajah sekarang juga (skripnya sudah dimuat), tanpa memajukan simulasi
+    jelajah() { return R.zona.petak.sekarang(); },
+    // tes anggaran: pandangan dari titik mana pun, dengan pengaturan udara
+    udara(x, y, z, yaw, tunduk = .5) {
+      R.zona.terbang(true, true);
+      const c = R.camera; c.position.set(x, y, z); c.lookAt(x + Math.sin(yaw) * Math.cos(tunduk) * 10, y - Math.sin(tunduk) * 10, z + Math.cos(yaw) * Math.cos(tunduk) * 10);
+      R.zona.langit.kubah.position.copy(c.position); render();
+      const i = R.renderer.info.render, o = [i.calls, i.triangles]; R.zona.terbang(false, true); return o;
+    },
     sumber: () => sumber.jumlah, get misi() { return R.zona.misi.map(m => m.id); },
     penanda(id) { const d = R.zona.misi.find(m => m.id === id); return d && {x: d.penanda.x, z: d.penanda.z}; },
     warp(x, z, yaw) { P.x = x; P.z = z; P.y = groundAt(x, z, 0); P.vx = P.vz = P.vy = 0; if (yaw !== undefined) { cam.yaw = yaw; P.yaw = yaw; } stepCamera(0, 0, 0, true); advance(1 / 60); render(); },

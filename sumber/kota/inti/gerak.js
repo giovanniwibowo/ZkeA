@@ -2,7 +2,7 @@
 import {PI,TAU,clamp,ease,wrap} from './util.js';
 import {engineOff,engineSet,say,tone} from './suara.js';
 import {flash} from './hud.js';
-import {dekat,freeSpot,groundAt,hit,pushOut} from './tabrak.js';
+import {dekat,diDarat,freeSpot,groundAt,hit,jagaDarat,pushOut} from './tabrak.js';
 import {startRocket} from './roket.js';
 import {R,P,S,cam,input} from './keadaan.js';
 import {M,mulai,tawaran,tekan} from './misi.js';
@@ -11,9 +11,11 @@ const R_KID = .45;
 export function currentAction() {
   if (S.splashT > 0) return 'jump';
   if (S.mode === 'rocket') return 'launch';
+  if (S.mode === 'pesawat') return R.modus.aksi() || 'jump';
   // selama misi tombol besar tidak pernah mengeluarkan anak dari permainan
   if (M.fase !== 'sepi') return M.fase === 'main' && M.st && M.st.jenis === 'tahan' ? 'tahan' : S.mode === 'car' ? 'honk' : 'jump';
   const ajak = tawaran();
+  if (!ajak && R.modus && S.mode === 'walk') { const a = R.modus.aksi(); if (a) return a; }
   if (S.mode === 'car') return ajak ? 'misi' : 'exit';
   const PAD = R.zona.landasan;
   let k = null, toCar = 1e9;
@@ -33,7 +35,8 @@ export function act() {
   S.idle = 0; S.tapped = true; M.idle = 0;
   if (S.mode === 'rocket' || S.actLock > 0) return;
   S.action = currentAction();
-  if (S.action === 'jump') S.jumpBuf = .18;
+  if (S.mode === 'pesawat' || S.action === 'terbang') R.modus.act();
+  else if (S.action === 'jump') S.jumpBuf = .18;
   else if (S.action === 'misi') mulai(M.ajak);
   else if (S.action === 'honk') honk();
   else if (S.action === 'tahan') tekan(true);
@@ -106,12 +109,14 @@ export function stepWalk(dt, mag, rel) {
     if (d < m && d > .001) { P.x = C.x + dx / d * m; P.z = C.z + dz / d * m; }
   }
   if (!S.diantar) for (const s of dekat(P.x, P.z)) if (s.y0 < P.y + 1.6 && s.y1 > P.y + .55 && pushOut(P.x, P.z, R_KID, s)) { P.x = hit.x; P.z = hit.z; }
+  // di daratan tambahan tepi selalu menahan (juga saat melompat) dan tidak ada ceburan
+  const darat = jagaDarat(px, pz, P, R_KID, F.batas);
   // pagar menahan; hanya lompatan yang bisa melewatinya
-  if (P.y < .7) {
+  if (darat) {} else if (P.y < .7) {
     if (Math.abs(px) <= F.batas) P.x = clamp(P.x, -F.batas, F.batas);
     if (Math.abs(pz) <= F.batas) P.z = clamp(P.z, -F.batas, F.batas);
   }
-  P.x = clamp(P.x, -F.tepi, F.tepi); P.z = clamp(P.z, -F.tepi, F.tepi);
+  if (!darat) { P.x = clamp(P.x, -F.tepi, F.tepi); P.z = clamp(P.z, -F.tepi, F.tepi); }
 
   S.coyote = P.grounded ? .12 : S.coyote - dt;
   S.jumpBuf -= dt;
@@ -127,7 +132,8 @@ export function stepWalk(dt, mag, rel) {
     for (let i = 0; i < 6; i++) R.parts.emit('#f1e6cc', P.x, P.y + .15, P.z, Math.cos(i) * 2, .6, Math.sin(i) * 2, .16, .4);
   }
   if (P.grounded) {
-    if (F.pagar && (Math.abs(P.x) > F.pagar + .1 || Math.abs(P.z) > F.pagar + .1)) splash();
+    if (darat && diDarat(P.x, P.z, R_KID)) { if (P.y < .3) { S.safeX = P.x; S.safeZ = P.z; } }
+    else if (F.pagar && (Math.abs(P.x) > F.pagar + .1 || Math.abs(P.z) > F.pagar + .1)) splash();
     else if (Math.abs(P.x) < F.amanBatas && Math.abs(P.z) < F.amanBatas && P.y < .3) { S.safeX = P.x; S.safeZ = P.z; }
   }
 }
@@ -184,8 +190,14 @@ export function stepKendaraan(k, dt, mag, rel) {
     if (d < m && d > .001) { C.x += dx / d * (m - d); C.z += dz / d * (m - d); impact = Math.max(impact, -(fx * dx + fz * dz) / d * C.speed); }
   }
   const L = LIMIT - rad + .5 - (poros.length > 1 ? Math.abs(poros[0]) : 0);
-  if (Math.abs(C.x) > L) { impact = Math.max(impact, fx * Math.sign(C.x) * C.speed); C.x = clamp(C.x, -L, L); }
-  if (Math.abs(C.z) > L) { impact = Math.max(impact, fz * Math.sign(C.z) * C.speed); C.z = clamp(C.z, -L, L); }
+  const nx = C.x, nz = C.z;
+  if (jagaDarat(px, pz, C, rad, L)) {
+    if (C.x !== nx) impact = Math.max(impact, Math.abs(fx * C.speed));
+    if (C.z !== nz) impact = Math.max(impact, Math.abs(fz * C.speed));
+  } else {
+    if (Math.abs(C.x) > L) { impact = Math.max(impact, fx * Math.sign(C.x) * C.speed); C.x = clamp(C.x, -L, L); }
+    if (Math.abs(C.z) > L) { impact = Math.max(impact, fz * Math.sign(C.z) * C.speed); C.z = clamp(C.z, -L, L); }
+  }
   if (impact > 4.5) {
     C.speed = -C.speed * .28;
     if (S.t - S.bumpAt > .5) { S.bumpAt = S.t; tone(150, .2, 'sine', .25, 70); for (let i = 0; i < 6; i++) R.parts.emit('#fff', C.x + fx * 1.4, .9, C.z + fz * 1.4, Math.cos(i) * 3, 2, Math.sin(i) * 3, .16, .4, 6); }
