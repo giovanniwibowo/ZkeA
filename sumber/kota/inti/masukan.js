@@ -2,6 +2,7 @@
 import {R,S,input} from './keadaan.js';
 import {act,honk} from './gerak.js';
 import {pilihKe,tekan} from './misi.js';
+import {pilihTujuan} from './roket.js';
 
 export let offs = [];
 export function lepasSemua() { for (const off of offs) off(); offs = []; }
@@ -45,7 +46,7 @@ export function keydown(e) {
   if (k) { e.preventDefault(); input.keys.add(k); }
   else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) act(); }
   else if (e.code === 'KeyH') { if (!e.repeat) honk(); }
-  else if (/^Digit[1-3]$|^Numpad[1-3]$/.test(e.code)) { if (!e.repeat) pilihKe(+e.code.slice(-1) - 1); }
+  else if (/^Digit[1-3]$|^Numpad[1-3]$/.test(e.code)) { if (!e.repeat) { const i = +e.code.slice(-1) - 1; if (S.mode === 'rocket') pilihTujuan(i); else pilihKe(i); } }
 }
 export function keyup(e) { const k = KEY[e.code]; if (k) input.keys.delete(k); if (e.code === 'Space') { tekan(false); if (!R.paused) e.preventDefault(); } }
 export function on(t, type, fn, opt) { t.addEventListener(type, fn, opt); offs.push(() => t.removeEventListener(type, fn, opt)); }

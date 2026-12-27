@@ -34,6 +34,8 @@ export function stiker(daftar, baru) {
   R.ui.stiker.innerHTML = STIKER.map((n, i) => `<span class="${daftar.includes(i) ? 'ada' : ''}${i === baru ? ' baru' : ''}">${daftar.includes(i) ? ICONS[n] : ''}</span>`).join('');
   R.ui.stiker.setAttribute('aria-label', `${daftar.length} dari 4 stiker`);
 }
+// tempat stiker milik zona lain; stiker kota digambar ulang saat kembali
+export function stikerZona(html, label) { lama.stiker = ''; R.ui.stiker.innerHTML = html; R.ui.stiker.setAttribute('aria-label', label); }
 // tombol "Selesai dulu" dan titik ronde
 export function misi(m) {
   const kunci = m ? m.ronde + '/' + m.dari : '';
@@ -48,8 +50,9 @@ export function misi(m) {
 // titik seperti dadu di atas angka
 const TITIK = [[], [[2, 2]], [[1, 1], [3, 3]], [[1, 1], [2, 2], [3, 3]], [[1, 1], [3, 1], [1, 3], [3, 3]], [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]]];
 const dadu = n => '<svg viewBox="0 0 40 40" aria-hidden="true">' + (TITIK[n] || []).map(([x, y]) => `<circle cx="${x * 10}" cy="${y * 10}" r="4.6" fill="#2457c5"/>`).join('') + '</svg>';
-export function pilih(opsi, fn) {
+export function pilih(opsi, fn, kelas) {
   const box = R.ui.pilih;
+  box.className = kelas || '';
   box.textContent = ''; box.hidden = !opsi;
   R.ui.stage.classList.toggle('memilih', !!opsi);
   if (!opsi) return;

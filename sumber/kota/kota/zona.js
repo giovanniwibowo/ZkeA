@@ -1,7 +1,7 @@
 import {antarLajur} from './lajur.js';
 // Zona kota: dunia, mobil merah, 10 bintang, tempat cuci, dan urutan bintang -> mobil -> roket
 import {Group,Object3D} from 'three';
-import {bangun,STAR_SPOTS,PAD,WASH,ROAD,ROAD_R,LIMIT,FENCE,sights} from './bangun.js';
+import {bangun,bangunBertahap,STAR_SPOTS,PAD,WASH,ROAD,ROAD_R,LIMIT,FENCE,sights} from './bangun.js';
 import {makeCar,makeStars} from '../actors.js';
 import {R,S,P,C} from '../inti/keadaan.js';
 import {PAR,buatSt} from '../inti/kendaraan.js';
@@ -9,14 +9,16 @@ import {MISI} from '../misi/daftar.js';
 import {makeBus,makePemadam,makeEkskavator} from './kendaraan3d.js';
 import {WORDS} from '../inti/util.js';
 import {say,chatter,tone} from '../inti/suara.js';
-import {keyboardOnly,bintang as tulisBintang} from '../inti/hud.js';
+import {keyboardOnly,bintang as tulisBintang,stiker} from '../inti/hud.js';
+import {simpanan} from '../inti/simpan.js';
 
 const WARNA = {bg: '#cdefff', senja: '#6a4fb8', malam: '#0b1035'};
 
 export const kota = {
   id: 'kota',
-  buat(alat) {
-    const dunia = bangun(alat.lembut, alat.lambert), car = makeCar(alat.lambert);
+  siapkan: bangunBertahap,
+  buat(alat, bahan) {
+    const dunia = bahan || bangun(alat.lembut, alat.lambert), car = makeCar(alat.lambert);
     const stars = makeStars(STAR_SPOTS.length), slot = STAR_SPOTS.map(() => alat.bayang.ambil()), dummy = new Object3D();
     const grup = new Group();
     const mobil = {id: 'mobil', mesh: car, st: C, rumah: {x: 4.2, z: 5.6, h: Math.PI}, bebas: true, par: PAR.mobil, slot: 1};
@@ -101,7 +103,7 @@ export const kota = {
         // bintang yang sudah diambil diingat saat pulang dari zona lain
         const i = S.ingat.kota;
         S.stars = i ? i.stars : STAR_SPOTS.map(([x, z, h]) => ({x, y: h + 1.1, z, got: false, pop: 0}));
-        S.goal = i ? i.goal : 'stars'; savedStars = i ? i.savedStars : 0; sparkle = 0; inWash = false; hud();
+        S.goal = i ? i.goal : 'stars'; savedStars = i ? i.savedStars : 0; sparkle = 0; inWash = false; hud(); stiker(simpanan().stiker);
       },
       keluar() { S.ingat.kota = {stars: S.stars, goal: S.goal, savedStars}; },
       misiMulai(def) { stars.visible = false; if (def.id === 'pemadam') dunia.tiang(false); },

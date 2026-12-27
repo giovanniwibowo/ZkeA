@@ -23,7 +23,7 @@ Aturan arah: zona dan misi boleh memakai inti; inti tidak mengimpor zona. Hanya 
 | `geo.js, actors.js, space.js, icons.js` | pembuat geometri, aktor, angkasa, ikon |
 
 ## Menambah misi
-1. Isi `misi/<id>.js` (antarmuka di `/home/claude/work/kota/MISI_SIAP.txt`, contoh `misi/bus.js`).
+1. Isi `misi/<id>.js` (antarmuka di `/home/claude/work/kota16/MISI_SIAP.txt`, contoh `misi/bus.js`).
 2. Misi baru di luar empat yang ada: tambah satu baris di `misi/daftar.js`. Ikon tombol/stiker ada di `icons.js`.
 3. Jenis langkah: pergi, hitung, pilih, tahan, antar, patuh, tunggu. Jenis baru hanya bila dipakai >= 2 misi.
 4. Selalu bisa selesai: `pandu()` di `inti/misi.js`. 20 dtk tanpa kemajuan atau 2 salah: panah dan kalimat petunjuk. 40 dtk
@@ -44,7 +44,13 @@ Aturan arah: zona dan misi boleh memakai inti; inti tidak mengimpor zona. Hanya 
    Aset inti (`alat.lambert`, `alat.lembut`) bertanda `userData.inti`, jangan dilepas.
 5. Pindah: `KOTA.pindah(id)` (muat skrip, lepas zona lama, pasang yang baru). Skrip versi lain ditolak.
 
-Belum ada (Tahap 2): pilihan tujuan setelah peluncuran di `inti/roket.js`, dan membangun kota bertahap saat pulang (sekarang `pasang` sinkron).
+## Bulan (Tahap 2)
+`bulan/masuk.js` (dunia, rover, jejak, kejutan) dan `bulan/misi.js` (Batu Bulan, Panel Surya). Perjalanan diatur `inti/roket.js`:
+- fase `pilih` (hanya bila `hooks.jelajah`; menunggu ucapan, lalu diam 12 dtk = pulang), `menuju` (zona Bulan dirakit bertahap), lalu mendarat; `bulan.js` gagal dimuat = pulang ke kota.
+- pulang: Bulan dilepas, zona kosong `angkasa`, kota dirakit bertahap (`def.siapkan`, ~6 ms per langkah), lalu `pemanas()` mengunggah ke GPU.
+- shader terkompilasi ditahan (`tahanProgram`), geometri/tekstur tetap dilepas.
+- zona boleh punya `stiker(def)`, `mendarat`, `sambutan`, `langit.tetap`, `fisika.kamTunduk`; kendaraan `par.senyap`.
+- rekor `kota_5`: mendarat pertama + tiap misi (maks 3), disimpan di `zkea_kota` (`bulan.darat`, `misi.batu`, `misi.panel`).
 
 ## Anggaran (`dev/anggaran.py`)
 kota <= 60 draw call / 60.000 segitiga; bulan <= 50 / 50.000; kota.js <= 200.000 B gzip; bulan.js <= 40.000 B;
@@ -52,4 +58,4 @@ heap naik < 3 MB per 10 menit; langkah simulasi <= 0,3 ms; memori GPU sama setel
 
 ## Uji (dari `dev/`)
 `build.sh` (juga menulis `KOTA_V` ke `kotaui.js`; kota.js, bulan.js, kotaui.js dirilis bersama) · `jejak.py` (gerak bit demi bit terhadap v14) ·
-`lama.sh` (alur lama) · `empat_uji.py` (empat misi lewat sentuhan, berurutan, acak, keluar tiap langkah) · `misi_uji.py <id>` · `mesin_uji.py` · `tahan_uji.py` · `anggaran.py` · `fondasi.sh <uji>` (tanpa misi yang belum jadi).
+`lama.sh` (alur lama) · `empat_uji.py` (empat misi lewat sentuhan, berurutan, acak, keluar tiap langkah) · `misi_uji.py <id>` · `uji_bulan.py [l t awalan]` · `tahan_bulan.py` · `ukur.py` · `hud_bulan.py` (5 ukuran) · `mesin_uji.py` · `tahan_uji.py` · `anggaran.py` · `fondasi.sh <uji>` (tanpa misi yang belum jadi).

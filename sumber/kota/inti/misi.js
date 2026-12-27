@@ -11,7 +11,7 @@ import {catatMisi,simpanan} from './simpan.js';
 export const M = {fase: 'sepi', def: null, bag: null, langkah: null, i: -1, st: null, t: 0, n: 0, wrong: 0, help: 0, idle: 0, lama: 0, jeda: 0, kunci: 0,
   diam: false, tahan: false, bawa: false, umur: 0, mandek: 0, dekat: 0, tuju: null, salah: 0, antar: false, contoh: 0, tolong: 0,
   mag: 0, puji: null, lamaJeda: 0, berikut: 0, lolos: false, paksa: 0, dihitung: false, bintang: 0, jarak: '', par: null, ajak: null};
-const bicara = () => S.sayT > 0 || !!S.queue;
+export const bicara = () => S.sayT > 0 || !!S.queue;
 const acak = n => Math.floor(Math.random() * n);
 const jarakKe = o => Math.hypot(P.x - o.x, P.z - o.z);
 
@@ -331,7 +331,7 @@ function bawaKe(dt, t) {
   const lama = mobil ? st.heading : P.yaw, arah = lama + clamp(wrap(h - lama), -4 * dt, 4 * dt);
   P.x += dx / l * v; P.z += dz / l * v;
   if (mobil) { st.x = P.x; st.z = P.z; st.heading = arah; }
-  else { P.yaw = arah; P.y = groundAt(P.x, P.z, .5); P.vx = P.vz = 0; }
+  else { P.yaw = arah; if (P.grounded) P.y = groundAt(P.x, P.z, .5); P.vx = P.vz = 0; }
 }
 
 function pesta() {
@@ -339,8 +339,9 @@ function pesta() {
   Object.assign(M, {fase: 'pesta', st: null, t: 0, n: 0, diam: true, help: 0});
   M.bintang = M.wrong === 0 ? 3 : M.wrong <= 2 ? 2 : 1;
   catatMisi(def.id, def.stiker);
-  hud.stiker(simpanan().stiker, def.stiker);
-  R.hooks.bintang(def.bintang, M.bintang);
+  // zona selain kota punya tempat stiker dan rekornya sendiri
+  if (R.zona.stiker) R.zona.stiker(def);
+  else { hud.stiker(simpanan().stiker, def.stiker); R.hooks.bintang(def.bintang, M.bintang); }
   R.hooks.sound('win');
   hud.pilih(null); hud.lampu(''); cam.lihat = null; cam.ox = cam.oz = 0;
   // antrean lama dibuang: pesan penutup yang terakhir terdengar dan tampil

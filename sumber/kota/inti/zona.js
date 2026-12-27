@@ -45,7 +45,7 @@ let pakai = 2;
 export const bayang = {ambil: () => pakai < SLOT ? pakai++ : SLOT - 1};
 export const sumber = buatSumber();
 
-export function pasang(id) {
+export function pasang(id, bahan) {
   pakai = 2;
   const grup = new Group();
   const alat = buatAlat({
@@ -54,7 +54,7 @@ export function pasang(id) {
     tambah: obj => { grup.add(obj); return obj; },
     bayangan: (i, x, y, z, w, d, ry) => R.blobs.set(i, x, y, z, w, d, ry)
   });
-  const z = daftar[id].buat(alat);
+  const z = daftar[id].buat(alat, bahan);
   z.alat = alat; alat.zona = z; alat.padat = z.padat;
   z.bag = {}; z.penanda = [];
   // benda diam semua misi digabung menjadi satu geometri
@@ -71,9 +71,51 @@ export function pasang(id) {
   R.zona = z;
   return z;
 }
+// bagian berat zona (bila zona menyediakannya) dirakit bertahap; hasilnya diberikan ke pasang()
+pasang.bertahap = function* (id) {
+  const d = daftar[id];
+  if (!d.siapkan) return;
+  const it = d.siapkan(R.lembut, R.lambert);
+  for (;;) {
+    const t = performance.now();
+    let r;
+    do r = it.next(); while (!r.done && performance.now() - t < 6);
+    if (r.done) return r.value;
+    yield;
+  }
+};
+// zona tanpa isi selama perjalanan, ketika tidak ada zona yang hidup di GPU
+export function pasangKosong() {
+  const diam = () => {}, tujuan = {x: 0, y: 0, z: 0, tampil: false};
+  R.zona = {id: 'angkasa', grup: new Group(), kendaraan: [], penanda: [], misi: [], sapaan: [], padat: [], occ: [], pudar: [],
+    landasan: {x: 0, z: 0, turun: 6, parkir: {x: 0, z: 0, h: 0}}, langit: {tetap: true, kubah: {position: {copy: diam}}},
+    tanah: () => 0, langkah: diam, gambar: diam, tampil: diam, lepas: diam, tujuan: () => tujuan};
+}
+// unggah geometri, tekstur, dan shader zona beberapa benda per gambar, ke area gambar berukuran nol (tidak terlihat)
+export function* pemanas() {
+  const z = R.zona, semua = [];
+  z.grup.traverse(n => { if (n.geometry) semua.push(n); });
+  for (let i = 0; i < semua.length; i += 3) {
+    if (R.zona !== z) return;
+    const lihat = semua.map(m => m.visible), culled = semua.map(m => m.frustumCulled), grup = z.grup.visible;
+    z.grup.visible = true;
+    semua.forEach((m, j) => { m.visible = j >= i && j < i + 3; m.frustumCulled = false; });
+    R.renderer.setScissorTest(true); R.renderer.setScissor(0, 0, 0, 0);
+    R.renderer.render(R.scene, R.camera);
+    R.renderer.setScissorTest(false);
+    semua.forEach((m, j) => { m.visible = lihat[j]; m.frustumCulled = culled[j]; });
+    z.grup.visible = grup;
+    yield;
+  }
+}
+// shader yang sudah dikompilasi ditahan (jumlahnya tetap, sekitar dua puluh): kompilasi ulang tiap pindah zona membuat layar tersendat
+export function tahanProgram() {
+  for (const p of (R.renderer && R.renderer.info.programs) || []) if (!p.ditahan) { p.ditahan = true; p.usedTimes++; }
+}
 export function lepas() {
   const z = R.zona;
   if (!z) return;
+  tahanProgram();
   batal(true);
   if (z.keluar) z.keluar();
   R.scene.remove(z.grup);

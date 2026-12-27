@@ -45,8 +45,9 @@ export function naik(k) {
   S.mode = 'car'; S.kend = k; S.actLock = .6; k.st.speed = 0; P.vx = P.vy = P.vz = 0;
   S.drivenFrom = 0;
   tone(300, .16, 'triangle', .18, 600);
-  say(S.drove ? 'Brum brum!' : 'Brum brum! Tunjuk arahnya, mobilnya jalan.', '🚗 Brum brum!', S.drove ? 1 : 2);
-  R.ui.horn.hidden = false;
+  if (k.par.kata) say(k.par.kata[0], k.par.kata[1], 2);
+  else say(S.drove ? 'Brum brum!' : 'Brum brum! Tunjuk arahnya, mobilnya jalan.', '🚗 Brum brum!', S.drove ? 1 : 2);
+  R.ui.horn.hidden = !!k.par.senyap;
 }
 export function turun() {
   const C = S.kend.st, PAD = R.zona.landasan;
@@ -72,7 +73,7 @@ export function turun() {
   R.ui.horn.hidden = true;
 }
 export function honk() {
-  if (!R.running || R.paused || S.mode !== 'car' || S.t - S.honkAt < .35) return;
+  if (!R.running || R.paused || S.mode !== 'car' || S.kend.par.senyap || S.t - S.honkAt < .35) return;
   S.honkAt = S.t; S.idle = 0;
   tone(392, .22, 'square', .09); tone(494, .22, 'square', .09);
   tone(392, .28, 'square', .09, 0, .27); tone(494, .28, 'square', .09, 0, .27);
@@ -190,15 +191,15 @@ export function stepKendaraan(k, dt, mag, rel) {
     if (S.t - S.bumpAt > .5) { S.bumpAt = S.t; tone(150, .2, 'sine', .25, 70); for (let i = 0; i < 6; i++) R.parts.emit('#fff', C.x + fx * 1.4, .9, C.z + fz * 1.4, Math.cos(i) * 3, 2, Math.sin(i) * 3, .16, .4, 6); }
   } else if (impact > 0) C.speed *= Math.exp(-impact * .25 * dt);
   S.drivenFrom += Math.hypot(C.x - px, C.z - pz);
-  if (!S.drove && S.drivenFrom > 8 && k.bebas && !S.dalamMisi) { S.drove = true; R.zona.sudahNyetir(); }
+  if (!S.drove && S.drivenFrom > 8 && k.id === 'mobil' && !S.dalamMisi) { S.drove = true; R.zona.sudahNyetir(); }
   C.spin += C.speed * dt / par.roda;
   C.steer += (clamp(turn * .2, -.5, .5) - C.steer) * ease(10, dt);
   C.roll += ((R.reduced ? 0 : -turn * C.speed * par.miring) - C.roll) * ease(6, dt);
   C.pitch += ((R.reduced ? 0 : clamp((C.speed - before) / Math.max(dt, .001) * -par.angguk, -.07, .07)) - C.pitch) * ease(5, dt);
   P.x = C.x; P.z = C.z; P.y = 0; P.yaw = C.heading; P.vx = fx * C.speed; P.vz = fz * C.speed; P.grounded = true;
-  if (Math.abs(C.speed) > 4) {
+  if (Math.abs(C.speed) > 4 && !par.senyap) {
     S.emit += dt * Math.abs(C.speed) * 1.6;
     while (S.emit >= 1) { S.emit--; const s = Math.random() < .5 ? -.9 : .9; R.parts.emit('#efe2c4', C.x - fx * 1.5 + fz * s, .2, C.z - fz * 1.5 - fx * s, -fx + (Math.random() - .5), .8, -fz + (Math.random() - .5), .2, .55); }
   }
-  engineSet(.028 + Math.abs(C.speed) * .0022, Math.abs(C.speed));
+  if (!par.senyap) engineSet(.028 + Math.abs(C.speed) * .0022, Math.abs(C.speed));
 }

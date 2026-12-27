@@ -55,7 +55,7 @@ export function stepCamera(dt, mag, rel, snap) {
   cam.tz += (P.z + cam.gz - cam.tz) * (snap ? 1 : ease(12, dt));
   cam.ty += (Math.max(0, P.y) + 1.3 - cam.ty) * (snap ? 1 : ease(5, dt));
   const port = camera.aspect < .8;
-  const D = (driving ? S.kend.par.kamJarak : 8.4) * (port ? 1.12 : 1), base = driving ? S.kend.par.kamTunduk : .4;
+  const D = (driving ? S.kend.par.kamJarak : 8.4) * (port ? 1.12 : 1), base = driving ? S.kend.par.kamTunduk : R.zona.fisika.kamTunduk || .4;
   cam.dist += (D - cam.dist) * (snap ? 1 : ease(3, dt));
   let want = 0;
   if (mag) {

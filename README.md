@@ -1,6 +1,6 @@
 # Dari Z ke A (ZkeA)
 
-Game edukasi anak berbasis web: kuis per usia, Kota Roket (3D, dengan Misi Kota), Warung Cilik, Lab Cilik, Misi Roket (Terbang Bebas, Susun Panah, dan bonus Susun Tata Surya), Ular Tangga Pintar, Tukang Bangun, Memori Nusantara, Siapa Aku?, dan Dongeng Sebelum Tidur.
+Game edukasi anak berbasis web: kuis per usia, Kota Roket (3D, dengan Misi Kota dan Bulan), Warung Cilik, Lab Cilik, Misi Roket (Terbang Bebas, Susun Panah, dan bonus Susun Tata Surya), Ular Tangga Pintar, Tukang Bangun, Memori Nusantara, Siapa Aku?, dan Dongeng Sebelum Tidur.
 
 Coba di: https://giovanniwibowo.github.io/ZkeA/
 
@@ -18,4 +18,4 @@ Coba di: https://giovanniwibowo.github.io/ZkeA/
 
 Tidak ada login, iklan, atau pelacak. Bintang dan pilihan suara disimpan di perangkat pemakai saja.
 
-`kota.js` adalah hasil bundel `sumber/kota/` dengan three.js (lisensi MIT), hanya dimuat saat Kota Roket dibuka.
+`kota.js` adalah hasil bundel `sumber/kota/` dengan three.js (lisensi MIT), hanya dimuat saat Kota Roket dibuka. `bulan.js` dimuat saat terbang ke Bulan dan harus dirilis dari build yang sama.

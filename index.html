@@ -1190,6 +1190,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
   /* di bawah deretan stiker (kiri atas) */
   #kotaPilih{top:108px;padding:0 9vw;}
 }
+/* pilihan tujuan setelah peluncuran: dua gambar besar di bagian bawah */
+#kotaPilih.tujuan{justify-content:center;padding:0;top:auto;bottom:max(28px,env(safe-area-inset-bottom,0px));gap:22px;}
+#kotaPilih.tujuan .kota-balon{width:140px;height:140px;background:#fff;}
+#kotaPilih.tujuan .kota-balon svg{width:116px;height:116px;}
+@media(min-width:700px) and (min-height:600px){#kotaPilih.tujuan{gap:60px;bottom:80px;}#kotaPilih.tujuan .kota-balon{width:210px;height:210px;}#kotaPilih.tujuan .kota-balon svg{width:176px;height:176px;}}
+@media(max-height:470px){#kotaPilih.tujuan{top:auto;padding:0;bottom:12px;gap:60px;}#kotaPilih.tujuan .kota-balon{width:116px;height:116px;}#kotaPilih.tujuan .kota-balon svg{width:94px;height:94px;}}
 </style>
 <!-- ══════════════ HTML SCREENS ══════════════ -->
 <body>
@@ -1675,7 +1681,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <li>Situs ini disajikan oleh GitHub Pages, yang mencatat alamat IP pengunjung untuk keamanan.</li>
       </ul>
     </div>
-    <p class="hint" style="text-align:center;">Dari Z ke A · versi 15.0 (uji coba gratis)</p>
+    <p class="hint" style="text-align:center;">Dari Z ke A · versi 16.0 (uji coba gratis)</p>
   </div></div>
 </div>
 
@@ -3279,7 +3285,7 @@ function totalStarsForAge(age) {
 }
 function totalStarsAll() {
   return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid') + (Number(state.progress.ut_total_stars) || 0)
-    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'wrg_0', 'wrg_1', 'wrg_2', ...[0,1,2].flatMap(k => [0,1,2].map(l => `lab_${k}_${l}`)), 'kota_0', 'kota_1', 'kota_2', 'kota_3', 'kota_4', 'sol', 'fly_0', 'fly_1', 'fly_2', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
+    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'wrg_0', 'wrg_1', 'wrg_2', ...[0,1,2].flatMap(k => [0,1,2].map(l => `lab_${k}_${l}`)), 'kota_0', 'kota_1', 'kota_2', 'kota_3', 'kota_4', 'kota_5', 'sol', 'fly_0', 'fly_1', 'fly_2', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
 }
 function updateAllStarBadges() {
   const el = (id) => document.getElementById(id);
@@ -6391,7 +6397,7 @@ function labColorHint() {
 // ── KOTA ROKET: memuat mesin 3D hanya saat dibuka ──
 let kotaLoad = null, kotaRun = 0, kotaTalk = 0;
 // diisi dev/build.sh; bulan.js memakai versi yang tertanam di kota.js, bukan yang ini
-const KOTA_V = 'db87372c37';
+const KOTA_V = '7de2a192b1';
 const kotaEl = id => document.getElementById(id);
 // Panel diucapkan setelah jeda singkat agar nama permainan dari ubin tidak terpotong
 function kotaTell(text) {
@@ -6453,6 +6459,8 @@ function kotaBoot() {
   });
 }
 const kotaHooks = {
+  // tawarkan perjalanan ke Bulan setelah peluncuran (bulan.js)
+  jelajah: true,
   say: (text, tapped, done) => speakFact(text, tapped, done),
   muted: () => muted,
   sound: type => playSound(type),

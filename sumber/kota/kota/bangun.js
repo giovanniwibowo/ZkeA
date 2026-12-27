@@ -250,11 +250,19 @@ function launchPad(b, sh, signs) {
 }
 
 export function bangun(soft, lambert) {
+  const it = bangunBertahap(soft, lambert);
+  let r;
+  do r = it.next(); while (!r.done);
+  return r.value;
+}
+// yield = tempat aman untuk berhenti sebentar (dipakai saat pulang dari Bulan)
+export function* bangunBertahap(soft, lambert) {
   solids = []; eaves = []; faders = [];
   const b = new Bld(), sh = shadowBatch(), signs = signBatch(), g = new Group();
   // pulau: pasir lalu rumput
   slab(b, '#ffe3a1', 33.8, 3, -1.6, -.05, '#e9b869');
   slab(b, '#8ed65c', 32.6, 2.2, -.1, 0, '#6cb845');
+  yield;
   // petak rumput bergradasi supaya tidak rata
   for (let i = 0; i < 70; i++) { const x = ((i * 37.7) % 60) - 30, z = ((i * 23.3 + i * i * 1.7) % 60) - 30, s = 1.4 + (i % 4) * .6; b.cyl(i % 2 ? '#9ee06a' : '#82cd52', x, .002 + (i % 5) * .001, z, s, s, .01, 7); }
   const road = ringSamples();
@@ -279,12 +287,16 @@ export function bangun(soft, lambert) {
     [-26, -16, 1, '#ffd36b', '#e8575f', 4.4, null], [-26, -5, 1, '#8fd3f4', '#2f80ed', 3.6, 0], [-26, 6, 1, '#ffb3c6', '#a45cf0', 4.6, 7], [-26, 16.2, 1, '#b8e986', '#2e9e57', 3.4, 2],
     [26, -16, 3, '#c9b3ff', '#6c4fd1', 3.6, 1], [26, -5, 3, '#ffcf9e', '#e2673a', 4.6, null], [26, 6.5, 3, '#9ee8d0', '#12998a', 3.5, 3], [26, 16.4, 3, '#fff1a8', '#f08c2b', 4.4, null],
     [-15.5, 27, 2, '#ff9d8a', '#c9405a', 3.6, 0], [-5, 27, 2, '#a9dcff', '#4466cc', 4.4, null], [5.5, 27, 2, '#ffe08a', '#e8364f', 3.5, 1], [15.5, 27, 2, '#d5f0a0', '#c46b2e', 4.5, null]];
-  houses.forEach(h => house(b, sh, signs, ...h));
+  yield;
+  for (const h of houses) { house(b, sh, signs, ...h); yield; }
   const tex = signAtlas();
+  yield;
   const parkir = parkiran(b, sh); playground(b, sh); fountain(b, sh); carWash(tex); garage(b, sh, signs); launchPad(b, sh, signs);
+  yield;
 
   [[-11.3, -12, 0], [11.6, -3.4, 1], [-11.5, 11.5, 2], [11.5, 11.5, 0], [-11.5, 2, 1], [11.5, -13, 2]].forEach(([x, z, k]) => tree(sh, x, z, k));
   [[-27.5, -27.5, 0], [27.5, -27.5, 0], [22.5, -27.5, 1], [-22, -28, 1], [-31, 0.5, 1], [31, .5, 2], [28.5, -22.5, 1], [-28.5, -22, 2], [-31, 11.2, 0], [0, 31, 2], [-10.3, 31, 1], [10.5, 31, 0]].forEach(([x, z, k]) => tree(sh, x, z, k, .95));
+  yield;
   // semak, bunga, bangku, lampu jalan (hiasan, bisa dilewati)
   for (let i = 0; i < 90; i++) {
     const a = i * 2.39996, r = 4.5 + (i * 7.31 % 9);
@@ -301,6 +313,7 @@ export function bangun(soft, lambert) {
     t.cyl('#5a6580', x, 1.5, z, .1, .14, 3, 6); t.box('#ffcf3f', x, 3.1, z, .55, .2, .55, .08); t.ball('#fff6c0', x, 3.35, z, .3, 0); solid(x, z, .35, .35, 3.4, 0, false);
     if (t === tiangB) tiangKotak = solids[solids.length - 1]; sh.add(x + .2, z + .2, 1.2, 1.2);
   }
+  yield;
   // pagar putih rendah di sekeliling
   for (let k = -30; k <= 30; k += 2.5) for (const [x, z, r] of [[k, -FENCE, 0], [k, FENCE, 0], [-FENCE, k, 1], [FENCE, k, 1]]) {
     b.box('#fff', x, .38, z, .26, .76, .26, 0);
@@ -311,12 +324,15 @@ export function bangun(soft, lambert) {
   for (const [x, z, s] of [[-52, -34, 1], [50, -46, 1.4], [56, 26, .9]]) { b.cyl('#ffe3a1', x, -.6, z, 6 * s, 7 * s, 1.2, 10); b.cone('#5cc75c', x, 2 * s, z, 3.4 * s, 4.4 * s, 8); b.cone('#46b64f', x + 3 * s, 1.3 * s, z + s, 2 * s, 2.8 * s, 7); }
   for (const [x, z, c] of [[-20, -46, '#e8364f'], [44, 2, '#2f80ed'], [-46, 18, '#ff8c2b']]) { b.box(c, x, -.3, z, 4, 1, 1.7, .45); b.box('#fff', x, .5, z, 1.6, .7, 1.2, .2); b.cyl('#8a5a32', x + .6, 1.6, z, .08, .08, 2.4, 5); b.tri('#fff', [x + .65, 2.8, z], [x + .65, 1.1, z], [x + 2, 1.2, z]); b.tri('#fff', [x + .65, 1.1, z], [x + .65, 2.8, z], [x + 2, 1.2, z]); }
 
+  yield;
   const city = new Mesh(b.geometry(), lambert);
+  yield;
   const tiang = new Mesh(tiangB.geometry(), lambert);
   g.add(tiang);
   g.add(city, sh.mesh(soft), signs.mesh(tex));
   for (const f of faders) g.add(...f.parts);
 
+  yield;
   // laut + buih
   const sea = new Mesh(new PlaneGeometry(600, 600), new MeshLambertMaterial({color: '#38bdea'}));
   sea.rotation.x = -Math.PI / 2; sea.position.y = -.9; g.add(sea);
