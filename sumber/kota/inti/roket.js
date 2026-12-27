@@ -181,7 +181,7 @@ export function stepRocket(dt) {
       // Bulan mendekat sampai memenuhi layar, lalu mendarat
       const w = smooth(clamp(k.t / 2.6, 0, 1));
       space.moon.position.set((5 - 5 * w) * narrow, 14 - 11 * w, -12 + 14 * w); space.moon.scale.setScalar(1 + w * 1.4);
-      if (k.gagal || k.t > 20) { say('Bulan belum bisa dikunjungi sekarang. Kita pulang dulu, ya. Nanti kita coba lagi.', '🏠 Nanti lagi, ya', 3); k.line = 4; turunkan(k); }
+      if (k.gagal || k.t > 20) { say('Bulan belum bisa dikunjungi sekarang. Kita pulang dulu, ya. Nanti kita coba lagi.', '🏠 Nanti lagi, ya', 3); k.line = 4; k.gagalPulang = true; turunkan(k); }
       else if (k.siap && !k.dirakit) { k.dirakit = true; k.bangun = bangunZona('bulan'); }
       else if (k.dirakit && !k.bangun && k.t >= 2.6 && (!bicara() || k.t > 10)) { mendaratDiBulan(k); PAD = R.zona.landasan; }
     }
@@ -205,6 +205,8 @@ export function stepRocket(dt) {
 }
 export function endRocket() {
   const PAD = R.zona.landasan, {rocket, parts, hooks} = R;
+  // sesudah gagal ke Bulan, sapaan antre agar pesan gagalnya terdengar utuh
+  const pri = S.rk.gagalPulang ? 2 : 3;
   S.mode = 'walk'; S.rk = null; S.actLock = 1.2;
   rocket.g.position.set(PAD.x, 0, PAD.z); rocket.flame.visible = false; skyMix(0); enterCity();
   Object.assign(P, {x: PAD.x, y: .22, z: PAD.z + PAD.turun, yaw: 0, vx: 0, vy: 0, vz: 0, grounded: true});
@@ -213,7 +215,7 @@ export function endRocket() {
   R.ui.stage.classList.remove('flying');
   hooks.sound('win');
   const sambut = R.zona.sambutan || {say: 'Selamat datang kembali! Kamu astronot hebat!', text: '🎉 Hebat!'};
-  say(sambut.say, sambut.text, 3);
+  say(sambut.say, sambut.text, pri);
   for (let i = 0; i < 40; i++) parts.emit(['#ffd21f', '#ff6b9d', '#35b4ff', '#7ed957'][i % 4], P.x, 3, P.z, (Math.random() - .5) * 8, 3 + Math.random() * 6, (Math.random() - .5) * 8, .18, 1.6, 9);
   R.zona.pulang();
   lepasAngkasa();

@@ -91,13 +91,16 @@ const BANTU_HIJAU = ['Lampu hijau artinya jalan. Geser jarimu.', 'Ikuti panah. H
 // satu lampu: anak mengemudi mendekat, lampu berganti sesuai posisi dan kesabaran
 function langkahLampu(i, mobil) {
   const L = LAMPU[i], G = titik(L, -.2), T = titik(L, i === 1 ? -4.5 : -5), H = titik(L, 3.2);
-  const ganti = (alat, bag, fase) => { nyalakan(bag, i, fase); alat.lampu(fase); };
+  // lampu di layar baru berganti setelah tiang sebelumnya terlewati; sampai saat itu tetap hijau
+  const P0 = LAMPU[i - 1];
+  const layar = (alat, fase) => alat.lampu(P0 && Math.hypot(mobil.st.x - P0.tx, mobil.st.z - P0.tz) < 7 ? 'hijau' : fase);
+  const ganti = (alat, bag, fase) => { nyalakan(bag, i, fase); layar(alat, fase); };
   return {ronde: i ? 2 : 1, jenis: 'patuh', garis: {x: G.x, z: G.z, r: 5}, henti: H, x: T.x, z: T.z, tunjuk: {x: L.tx, z: L.tz, y: 7.2},
     boleh: (alat, bag) => bag.boleh,
     saatMulai(alat, bag) { bag.boleh = false; bag.t = 0; bag.puji = false; ganti(alat, bag, L.awal); mobil.par.laju = LAJU; },
     langkah(dt, alat, bag) {
       const st = mobil.st, u = (L.garis - st[L.sb]) * L.arah, fase = bag.fase[i];
-      alat.lampu(fase);
+      layar(alat, fase);
       if (bag.boleh) return;
       const sunyi = !alat.bicara();
       if (fase === 'hijau') {

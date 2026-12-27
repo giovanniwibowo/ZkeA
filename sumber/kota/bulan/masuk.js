@@ -1,6 +1,6 @@
 // Zona Bulan (bulan.js): dunia, rover, baju astronaut, jejak, dan kejutan jelajah. Hanya boleh impor 'three' dan 'kota-inti'.
 import {Group,Mesh,MeshLambertMaterial,MeshBasicMaterial,InstancedMesh,Object3D,IcosahedronGeometry,SphereGeometry,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,DynamicDrawUsage,Color} from 'three';
-import {Bld,R,S,P,PI,TAU,PAR,buatSt,say,tone,bintang,stikerZona,ICONS,simpanan,tulisSimpanan} from 'kota-inti';
+import {Bld,R,S,P,cam,PI,TAU,PAR,buatSt,say,tone,bintang,stikerZona,ICONS,simpanan,tulisSimpanan} from 'kota-inti';
 import {batu, panel} from './misi.js';
 
 /* global VERSI */
@@ -25,6 +25,8 @@ function dunia(lambert) {
   }
   // landasan roket
   b.cyl('#8f96ae', PAD.x, .03, PAD.z, 4, 4.3, .06, 28); b.cyl('#ffd23f', PAD.x, .066, PAD.z, 2.8, 2.8, .012, 28); b.cyl('#7a829d', PAD.x, .076, PAD.z, 2.3, 2.3, .012, 28);
+  // roket berdiri di landasan: padat dan dihindari kamera, sama seperti di kota
+  kotak(PAD.x, PAD.z, 3.4, 3.4, 9, true);
   // pendarat emas berkaki empat
   const lx = -8, lz = -9;
   b.box('#ffc94a', lx, 1.9, lz, 3, 1.3, 3, .35); b.box('#e8edf7', lx, 3.1, lz, 2, 1.3, 2, .6); b.box('#35b4ff', lx, 3.2, lz + 1.01, .8, .6, .1, .15);
@@ -65,28 +67,37 @@ function dunia(lambert) {
   for (const x of [-2.6, 2.6]) b.box('#3a4166', 20 + x, 1.9, -23.45, 1.1, 1, .4, .25);
   b.box('#3a4166', 20, 1.7, -22.33, .9, 1, .1, .2);
   kotak(20, -27, 8, 8, 4);
-  // lantai gua berkilau
-  b.cyl('#dcd4ff', GUA.x, .045, GUA.z, 4.6, 4.6, .02, 20);
-  return {mesh: new Mesh(b.geometry(), lambert), padat};
+  // hanya untuk kamera: kubah markas dan bukit di keempat tepi
+  const lis = [{x0: 14.6, x1: 25.4, z0: -32.4, z1: -21.8, y0: 0, y1: 5.8, cam: true}];
+  for (const s of [-1, 1]) lis.push({x0: s < 0 ? -70 : 36, x1: s < 0 ? -36 : 70, z0: -70, z1: 70, y0: 0, y1: 5.8, cam: true}, {x0: -70, x1: 70, z0: s < 0 ? -70 : 36, z1: s < 0 ? -36 : 70, y0: 0, y1: 5.8, cam: true});
+  return {mesh: new Mesh(b.geometry(), lambert), padat, lis};
 }
 
-// gua: cangkang batu yang memudar saat anak di dalam, kristal terang di dalamnya
-function gua() {
-  const b = new Bld(), k = new Bld(), padat = [];
+// gua ajaib (khayalan): dinding rendah dan kristal terang selalu tampak; bagian atas disingkirkan utuh (tidak tembus pandang)
+// saat anak di dalam atau gua menghalangi pandangan, sehingga tidak pernah tampak seperti asap
+function gua(lambert0) {
+  const bawah = new Bld(), atas = new Bld(), k = new Bld(), padat = [];
   for (let i = 0; i < 11; i++) {
     const a = PI * .42 + i * PI * 1.16 / 10, x = GUA.x + Math.sin(a) * 5.2, z = GUA.z + Math.cos(a) * 5.2;
-    b.ball(i % 2 ? '#8e86ad' : '#9d97bd', x, 1.4, z, 1.7, 1, 1.2); b.ball('#a9a3c8', GUA.x + Math.sin(a) * 4, 3.5, GUA.z + Math.cos(a) * 4, 1.6, 1, .6);
+    bawah.ball(i % 2 ? '#b9a6f2' : '#d3b8ff', x, .25, z, 1.35, 1, .75);
+    atas.ball(i % 2 ? '#8e86ad' : '#9d97bd', x, 1.7, z, 1.6, 1, 1.1); atas.ball('#a9a3c8', GUA.x + Math.sin(a) * 4, 3.5, GUA.z + Math.cos(a) * 4, 1.6, 1, .6);
     padat.push({x0: x - 1.1, x1: x + 1.1, z0: z - 1.1, z1: z + 1.1, y0: 0, y1: 4, cam: false});
   }
-  b.ball('#9d97bd', GUA.x, 4.4, GUA.z - .6, 3.6, 1, .42);
-  const warna = ['#6ff2ff', '#ff8fe0', '#b7ff7a', '#ffe66d', '#b59cff'];
-  for (let i = 0; i < 16; i++) {
-    const a = PI * .5 + i * PI / 15, r = 3.6 - (i % 3) * .45, x = GUA.x + Math.sin(a) * r, z = GUA.z + Math.cos(a) * r, t = .7 + (i % 4) * .28;
-    k.cone(warna[i % 5], x, t / 2, z, .25 + (i % 3) * .07, t, 5, i); k.cone(warna[(i + 2) % 5], x + .4, t * .3, z + .2, .17, t * .6, 5, i);
+  atas.ball('#9d97bd', GUA.x, 4.4, GUA.z - .6, 3.6, 1, .42);
+  // lantai bercahaya berlingkar
+  [['#fff4b8', 4.6], ['#ffd6f4', 3.5], ['#c9f6ff', 2.3], ['#fffbe0', 1.1]].forEach(([c, r], i) => k.cyl(c, GUA.x, .05 + i * .008, GUA.z, r, r, .01, 24));
+  const warna = ['#38e8ff', '#ff5fd0', '#8dff4a', '#ffd92e', '#9a6bff'];
+  for (let i = 0; i < 22; i++) {
+    const a = PI * .46 + i * PI * 1.08 / 21, r = 4.1 - (i % 3) * .55, x = GUA.x + Math.sin(a) * r, z = GUA.z + Math.cos(a) * r, t = .9 + (i % 4) * .45;
+    k.cone(warna[i % 5], x, t / 2, z, .27 + (i % 3) * .08, t, 6, i); k.cone(warna[(i + 2) % 5], x + .42, t * .3, z + .25, .18, t * .6, 6, i); k.ball('#ffffff', x, t + .05, z, .07, 0);
   }
-  const mat = new MeshLambertMaterial({vertexColors: true, transparent: true});
-  return {cangkang: new Mesh(b.geometry(), mat), kristal: new Mesh(k.geometry(), new MeshBasicMaterial({vertexColors: true})), padat,
-    pudar: {x0: GUA.x - 5.6, x1: GUA.x + 5.6, z0: GUA.z - 5.6, z1: GUA.z + 4, y0: 0, y1: 6, o: 1}};
+  const terang = new MeshBasicMaterial({vertexColors: true});
+  return {dasar: new Mesh(bawah.geometry(), lambert0), atas: new Mesh(atas.geometry(), lambert0), kristal: new Mesh(k.geometry(), terang), padat};
+}
+// apakah garis anak ke kamera melewati gua
+function tertutupGua(c) {
+  const dx = c.x - P.x, dz = c.z - P.z, l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((GUA.x - P.x) * dx + (GUA.z - P.z) * dz) / l));
+  return Math.hypot(P.x + dx * t - GUA.x, P.z + dz * t - GUA.z) < 6.2;
 }
 
 // Bumi: biru dengan daratan dan awan, sisi yang membelakangi matahari lebih gelap
@@ -166,7 +177,7 @@ const LENSA = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy=
 function* rakit(lembut, lambert) {
   const alas = dunia(lambert);
   yield;
-  const g = gua();
+  const g = gua(lambert);
   yield;
   const langit = angkasa();
   yield;
@@ -181,8 +192,7 @@ window.KOTA.daftar({
     let b = bahan;
     if (!b) { const it = rakit(alat.lembut, alat.lambert); let r; do r = it.next(); while (!r.done); b = r.value; }
     const {alas, g, langit, bot, mobil} = b, grup = new Group();
-    g.pudar.parts = [g.cangkang];
-    grup.add(alas.mesh, g.cangkang, g.kristal, langit, bot.g, mobil.g);
+    grup.add(alas.mesh, g.dasar, g.atas, g.kristal, langit, bot.g, mobil.g);
     const kendaraan = [{id: 'rover', mesh: mobil, st: buatSt(), rumah: {x: 8, z: 3, h: PI}, bebas: true, par: PAR.rover, slot: alat.bayang.ambil()}];
     // jejak kaki dan roda: kolam tetap, yang paling lama dipakai ulang
     const cetak = (b, n) => { const k = alat.kolam(b.geometry(), alat.lambert, n); for (let i = 0; i < n; i++) k.ambil(), k.taruh(i, 0, -9, 0, 0, 0); return {k, n, i: 0, x: 0, z: 0}; };
@@ -194,6 +204,24 @@ window.KOTA.daftar({
     lensa.style.cssText = 'position:absolute;left:50%;top:46%;width:min(72vw,46vh);height:min(72vw,46vh);transform:translate(-50%,-50%);border:10px solid #ffd21f;border-radius:50%;overflow:hidden;pointer-events:none;z-index:2';
     lensa.firstChild.style.cssText = 'display:block;width:100%;height:100%';
     R.el.appendChild(lensa);
+    // tombol pulang selalu ada sejak mendarat, dengan panah ke arah roket
+    const tombol = document.createElement('button');
+    tombol.id = 'kotaPulang'; tombol.type = 'button'; tombol.hidden = true; tombol.setAttribute('aria-label', 'Pulang naik roket');
+    tombol.innerHTML = '<i aria-hidden="true">▲</i>' + ICONS.launch;
+    const panah = tombol.firstChild;
+    let antarPulang = 0, ajakPulang = 20;
+    const pulangYuk = () => { if (R.paused) return; R.hooks.audio(); antarPulang = 25; S.idle = 0; say('Mau pulang? Naik roketmu. Ikuti panah.', '🚀 Ke roket!', 2); };
+    tombol.addEventListener('pointerdown', e => { e.preventDefault(); pulangYuk(); });
+    tombol.addEventListener('click', e => { if (!e.detail) pulangYuk(); });
+    R.el.appendChild(tombol);
+    function pulang(dt) {
+      const ada = S.mode !== 'rocket' && !S.dalamMisi;
+      if (tombol.hidden === ada) tombol.hidden = !ada;
+      if (!ada) return;
+      antarPulang -= dt; ajakPulang -= dt;
+      panah.style.transform = `rotate(${(cam.yaw - Math.atan2(PAD.x - P.x, PAD.z - P.z)).toFixed(2)}rad)`;
+      if (ajakPulang <= 0 && S.sayT <= 0) { ajakPulang = 45; say('Mau pulang? Naik roketmu.', '🚀 Pulang?', 1); }
+    }
     const tujuan = {x: 0, y: 0, z: 0, tampil: false};
     let jalan = 0, tinggi = 0, pantul = 0, lihat = 0, diLensa = false, fakta = {}, puncak = [false, false], rx = 0, rz = 0;
 
@@ -246,6 +274,8 @@ window.KOTA.daftar({
         if (di && !puncak[i] && !S.dalamMisi) { kilau(q.x, q.h + 1, q.z); R.hooks.sound('correct'); say('Tinggi sekali! Kamu sampai di atas!', '🏆 Di atas!', 1); }
         puncak[i] = di;
       }
+      g.atas.visible = !tertutupGua(R.camera.position);
+      if (Math.hypot(P.x - GUA.x, P.z - GUA.z) < 5 && Math.random() < dt * 12) R.parts.emit(['#38e8ff', '#ff5fd0', '#ffd92e', '#fff'][Math.random() * 4 | 0], GUA.x + (Math.random() - .5) * 7, .4 + Math.random(), GUA.z + (Math.random() - .5) * 7, 0, 1, 0, .13, 1.1);
       const dekatLensa = jalanKaki && !S.dalamMisi && Math.hypot(P.x - TELESKOP.x, P.z - TELESKOP.z) < 2.6;
       if (dekatLensa && !diLensa) { lihat = 6; say('Lihat lewat teleskop. Itu Bumi! Dari Bulan, Bumi tampak biru.', '🔭 Bumi biru!', 2); tone(520, .3, 'sine', .12, 1040); }
       diLensa = dekatLensa; lihat = Math.max(0, lihat - dt);
@@ -262,7 +292,7 @@ window.KOTA.daftar({
 
     return {
       id: 'bulan', grup,
-      padat: alas.padat.concat(g.padat), lis: [], pudar: [g.pudar],
+      padat: alas.padat.concat(g.padat), lis: alas.lis, pudar: [],
       fisika: {gravitasi: 7, lompat: 8.2, laju: 6, batas: 34, tepi: 34, pagar: 0, lowong: 32, amanBatas: 33, aman: {x: 0, z: 1}, kamTunduk: .27},
       tanah: () => 0,
       langit: {tetap: true, bg: '#2b2154', senja: '#2b2154', malam: '#2b2154', dekat: 75, jauh: 230, kubah: langit},
@@ -284,7 +314,7 @@ window.KOTA.daftar({
       stiker: rekam,
       misiMulai() {}, misiUsai() { bintang('🌙', 'Di Bulan'); },
       halo: () => ({say: 'Kita di Bulan.', text: '🌕 Bulan', boleh: () => false}),
-      langkah(dt) { if (S.mode !== 'rocket') { jejak(); kejutan(dt); } else if (!lensa.hidden) lensa.hidden = true; },
+      langkah(dt) { pulang(dt); if (S.mode !== 'rocket') { jejak(); kejutan(dt); } else if (!lensa.hidden) lensa.hidden = true; },
       gambar() {},
       tampil(b) { grup.visible = b; setel.visible = true; },
       sudahNyetir() {}, meluncur() {},
@@ -296,10 +326,10 @@ window.KOTA.daftar({
       tujuan() {
         const o = tujuan, d = simpanan().misi, m = !d.batu ? batu : !d.panel ? panel : null;
         o.tampil = S.mode !== 'rocket';
-        if (m) { o.x = m.penanda.x; o.z = m.penanda.z; o.y = 5.6; } else { o.x = PAD.x; o.z = PAD.z; o.y = 11.6; }
+        if (m && antarPulang <= 0) { o.x = m.penanda.x; o.z = m.penanda.z; o.y = 5.6; } else { o.x = PAD.x; o.z = PAD.z; o.y = 11.6; }
         return o;
       },
-      lepas() { R.kid.body.remove(setel); lensa.remove(); }
+      lepas() { R.kid.body.remove(setel); lensa.remove(); tombol.remove(); }
     };
   }
 });

@@ -13,9 +13,10 @@ function batuGeo() {
 function goyang(alat, bag) {
   for (let i = 0; i < bag.batu.length; i++) { const q = bag.batu[i]; if (!q.ambil) bag.kolam.taruh(q.i, q.x, Math.abs(Math.sin(alat.waktu() * 2.4 + i)) * .18, q.z, alat.waktu() * .6 + i); }
 }
-function cari(i) {
-  return {ronde: 1 + (i >> 1), jenis: 'pergi', x: 0, z: 0, r: 1.8, rem: false, tunjuk: {x: 0, z: 0, y: 3.4},
-    say: i ? '' : 'Ayo kumpulkan lima batu Bulan! Ikuti panah.', text: i ? `Cari lagi! ${i}/5` : '🪨 Cari batu!',
+const KATA = n => WORDS[n - 1].toLowerCase();
+function cari(i, n) {
+  return {ronde: 1 + Math.floor(i * 3 / n), jenis: 'pergi', x: 0, z: 0, r: 1.8, rem: false, tunjuk: {x: 0, z: 0, y: 3.4},
+    say: i ? '' : `Ayo kumpulkan ${KATA(n)} batu Bulan! Ikuti panah.`, text: i ? `Cari lagi! ${i}/${n}` : '🪨 Cari batu!',
     bantu: ['Ikuti panah kuning, ya.', 'Jalan ke batu yang bersinar.', 'Itu dia batunya. Dekati, ya.'],
     saatMulai(alat, bag) { this.bag = bag; this.langkah(); },
     // tujuan selalu batu terdekat yang belum diambil, jadi anak bebas memilih urutan
@@ -37,16 +38,19 @@ export const batu = {
   penanda: {x: -9, z: -1, bentuk(b) { b.ball('#8c86c8', 0, -.05, 0, .62, 0, .8); b.ball('#b7b2e8', .35, .2, .3, .28, 0); }},
   mulai: {x: -9, z: 1.5, h: PI},
   ajakan: {say: 'Mau mencari batu Bulan? Tekan tombol besar!', text: 'Cari batu!'},
-  selesai: {say: 'Hebat! Lima batu Bulan terkumpul. Astronot membawa batu seperti ini untuk dipelajari.', text: '🪨 Lima batu!'},
+  selesai: {say: '', text: ''},
   pasang(b, alat) { return {kolam: alat.kolam(batuGeo(), alat.lambert, 5), batu: []}; },
   siapkan(acak, alat, bag) {
     const sisa = TEMPAT.slice();
     bag.kolam.kosong(); bag.batu.length = 0;
-    for (let i = 0; i < 5; i++) { const [x, z] = sisa.splice(acak(sisa.length), 1)[0]; bag.batu.push({x, z, i: bag.kolam.ambil(), ambil: false}); }
+    // jumlahnya berganti tiap main: 3, 4, atau 5
+    const n = 3 + acak(3), kata = KATA(n), Kata = WORDS[n - 1];
+    this.selesai = {say: `Hebat! ${Kata} batu Bulan terkumpul. Astronot juga membawa batu dari Bulan untuk dipelajari.`, text: `🪨 ${Kata} batu!`};
+    for (let i = 0; i < n; i++) { const [x, z] = sisa.splice(acak(sisa.length), 1)[0]; bag.batu.push({x, z, i: bag.kolam.ambil(), ambil: false}); }
     goyang(alat, bag);
-    return [0, 1, 2, 3, 4].map(cari).concat({ronde: 3, jenis: 'pilih', opsi: alat.angkaDekat(5, 3), benar: 5, say: 'Ada berapa batu yang kamu kumpulkan?', text: 'Ada berapa?',
-      bantu: ['Ingat hitungan tadi, ya.', 'Titik di balon menunjukkan jumlahnya. Cari yang paling banyak lima.', 'Yang ini, lima!'],
-      puji: {say: 'Betul! Ada lima batu.', text: '👍 5!'}, sesudah: 2});
+    return Array.from({length: n}, (_, i) => cari(i, n)).concat({ronde: 3, jenis: 'pilih', opsi: alat.angkaDekat(n, 3), benar: n, say: 'Ada berapa batu yang kamu kumpulkan?', text: 'Ada berapa?',
+      bantu: ['Ingat hitungan tadi, ya.', `Titik di balon menunjukkan jumlahnya. Cari yang titiknya ${kata}.`, `Yang ini, ${kata}!`],
+      puji: {say: `Betul! Ada ${kata} batu.`, text: `👍 ${n}!`}, sesudah: 2});
   },
   langkah: (dt, alat, bag) => goyang(alat, bag),
   bereskan(alat, bag) { bag.kolam.kosong(); bag.batu.length = 0; }
