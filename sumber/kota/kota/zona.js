@@ -100,18 +100,11 @@ export const kota = {
       }
     }
 
-    // di kawasan: bintang yang tersisa dulu, sesudah itu penunjuk pulang menyusuri jembatan
+    // di kawasan: bintang yang tersisa dulu, sesudah itu penunjuk pulang; jalurnya dicari (inti/rute.js)
     function panahLuar(o) {
-      const b = petak.bintangDekat();
-      if (b) { o.x = b.x; o.z = b.z; o.y = 3.4; return o; }
-      o.y = 3;
-      const x = P.x, z = P.z, ke = (tx, tz) => { o.x = tx; o.z = tz; };
-      if (x < -29 && z > -40) ke(Math.abs(z + 10.4) < 2.8 ? -26 : -48, -10.4);
-      // memutari hanggar, menara, pesawat parkir, dan istana pasir
-      else if (x > 38 && z < -46 && z > -60.5) ke(x > 50 ? Math.max(x, 60.2) : x, -63);
-      else if (x > 25 && z < -46) ke(23, -63);
-      else if (x < -23 && z < -50) ke(-23, -62);
-      else { const t = x < 0 ? -19.2 : 19.6; ke(t, Math.abs(x - t) < 2.8 ? -26 : -48); }
+      const b = petak.bintangDekat(), k = petak.titik(b);
+      if (!k) { o.x = 0; o.z = 0; o.y = 3; return o; }
+      o.x = k.x; o.z = k.z; o.y = b && k.x === b.x && k.z === b.z ? 3.4 : 3;
       return o;
     }
     return {

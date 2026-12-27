@@ -3,10 +3,12 @@
 import {Group,Mesh,MeshLambertMaterial} from 'three';
 import {Bld,starGeometry,kosongkanCache} from '../geo.js';
 import {shadowBatch} from '../kota/bangun.js';
-import {R,S,P} from './keadaan.js';
+import {R,S,P,C,input} from './keadaan.js';
 import {muat,paket,sumber} from './zona.js';
 import {buatGrid} from './tabrak.js';
 import {makeKolam} from './kolam.js';
+import {tembus} from './tembus.js';
+import {buatRute} from './rute.js';
 import {say,chatter} from './suara.js';
 
 const MASUK = 20, KELUAR = 28, BEDA = 6;
@@ -29,7 +31,30 @@ function unggah(obj) {
 
 export function buatPetak(zona, {grup, alat, gerbang}) {
   let it = null, t = 0, list = [], dekat = '', waktuKabar = 0, pesawat = null, bintang = null, bintangMesh = null, mati = false, dipalang = false;
-  const api = {fase: 'tunggu', dekat: ''};
+  const api = {fase: 'tunggu', dekat: ''}, rute = buatRute(), jangkar = {x: 0, z: 0, t: 0, bantu: 0};
+  const diLuar = () => Math.max(Math.abs(P.x), Math.abs(P.z)) > 32.6;
+  // titik panah dari posisi pemain: menuju bintang kawasan b bila ada jalurnya, selain itu pulang ke kota
+  api.titik = b => {
+    const mode = S.mode === 'car' ? 'mobil' : 'jalan', o = b && rute.titik(P.x, P.z, mode, b);
+    if (o) { if (o.sampai) { o.x = b.x; o.z = b.z; } return o; }
+    return rute.titik(P.x, P.z, mode, null);
+  };
+  // jaring pengaman: didorong terus tetapi tidak maju 3 detik = digeser lembut menyusuri jalur
+  function langkahBantu(dt) {
+    if (!diLuar() || S.dalamMisi || (S.mode !== 'walk' && S.mode !== 'car') || !(input.x || input.y)) { jangkar.t = jangkar.bantu = 0; jangkar.x = P.x; jangkar.z = P.z; return; }
+    jangkar.t += dt;
+    if (Math.hypot(P.x - jangkar.x, P.z - jangkar.z) > 2.5) { jangkar.x = P.x; jangkar.z = P.z; jangkar.t = 0; }
+    else if (jangkar.t > 3) { jangkar.bantu = 1.2; jangkar.t = 0; }
+    if (jangkar.bantu <= 0) return;
+    jangkar.bantu -= dt;
+    const o = api.titik(api.bintangDekat());
+    if (!o) return;
+    const dx = o.x - P.x, dz = o.z - P.z, d = Math.hypot(dx, dz);
+    if (d < .3) return;
+    const g = Math.min(d, 3.5 * dt) / d;
+    P.x += dx * g; P.z += dz * g;
+    if (S.mode === 'car') { C.x = P.x; C.z = P.z; }
+  }
 
   function perkakas(rinciG) {
     const solids = [], sh = shadowBatch(), pokok = new Bld(), rinci = new Bld();
@@ -42,7 +67,8 @@ export function buatPetak(zona, {grup, alat, gerbang}) {
         if (jenis === 1) { pokok.cone('#2e9e57', x, 2.5 * s, z, 1.3 * s, 2 * s, 6); pokok.cone('#57cf74', x, 3.6 * s, z, .9 * s, 1.5 * s, 6); }
         else { pokok.ball(jenis === 2 ? '#ff8fb6' : '#46b64f', x, 2.5 * s, z, 1.2 * s, 0); pokok.ball(jenis === 2 ? '#ffa9c8' : '#62c95a', x + .4 * s, 3.2 * s, z, .8 * s, 0); }
         // pohon kawasan tidak bisa dipudarkan, jadi kamera yang menghindar
-        padat(x, z, .7, .7, 4.2 * s, 0, true);
+        // tapak selebar tajuk bawah: anak tidak bisa berdiri di dalam daun
+        padat(x, z, .7, .7, 4.2 * s, 0, true); padat(x, z, 2.2 * s, 2.2 * s, 3.8 * s);
         sh.add(x + .4, z + .4, 3.6 * s, 3.6 * s);
       },
       kolam(geometri, n, material = R.lambert) { const q = makeKolam(geometri, material, n); rinciG.add(q.mesh); return q; },
@@ -65,6 +91,7 @@ export function buatPetak(zona, {grup, alat, gerbang}) {
       if (w.rinci.p.length) rinciG.add(new Mesh(w.rinci.geometry(), R.lambert));
       rinciG.add(w.sh.mesh(R.lembut));
       grup.add(rinciG);
+      tembus(rinciG); if (q.pokok) tembus(q.pokok);
       if (q.pokok) sumber.pohon(q.pokok);
       sumber.pohon(rinciG);
       solids.push(...w.solids);
@@ -93,6 +120,7 @@ export function buatPetak(zona, {grup, alat, gerbang}) {
     const corong = [];
     for (const q of list) {
       darat.push(...q.d.darat);
+      (z.halang || (z.halang = [])).push(...q.d.halang || []);
       corong.push(...q.d.darat.slice(1));
       if (q.pokok) q.pokok.visible = true;
       if (gerbang[q.d.gerbang]) gerbang[q.d.gerbang].visible = false;
@@ -101,7 +129,13 @@ export function buatPetak(zona, {grup, alat, gerbang}) {
     yield;
     if (pk.pesawat) {
       // galat di pesawat tidak boleh menutup kawasan
-      try { pesawat = pk.pesawat; pesawat.pasang(alat); sumber.pohon(z.grup); }
+      try {
+        const lama = new Set(); z.grup.traverse(n => lama.add(n));
+        pesawat = pk.pesawat; pesawat.pasang(alat);
+        // pesawat parkir juga tidak boleh menutupi anak
+        z.grup.traverse(n => { if (!lama.has(n)) tembus(n); });
+        sumber.pohon(z.grup);
+      }
       catch (e) { pesawat = null; R.modus = null; setTimeout(() => { throw e; }); }
     }
   }
@@ -164,6 +198,7 @@ export function buatPetak(zona, {grup, alat, gerbang}) {
       }
     }
     langkahBintang(dt);
+    langkahBantu(dt);
     if (pesawat && pesawat.langkah) pesawat.langkah(dt);
   }
   // mendekati palang saat jalan belum dibuka
@@ -179,6 +214,8 @@ export function buatPetak(zona, {grup, alat, gerbang}) {
     for (const b of bintang || []) { const j = (b.x - P.x) ** 2 + (b.z - P.z) ** 2; if (!b.got && b.id === dekat && j < d) { d = j; best = b; } }
     return best;
   };
+  // tes: anggap semua bintang kawasan sudah diambil
+  api.habiskan = () => { for (const b of bintang || []) b.got = true; };
   api.langkah = dt => {
     if (mati) return;
     if (api.fase === 'siap') { langkahIsi(dt); if (waktuKabar && S.sayT <= 0 && !S.dalamMisi && S.mode !== 'rocket') { waktuKabar = 0; say('Jalan baru terbuka! Ada bandara, pantai, dan peternakan.', '🎉 Jalan baru!', 1); } return; }
@@ -200,6 +237,7 @@ export function buatPetak(zona, {grup, alat, gerbang}) {
   };
   // tiap permainan dimulai: bintang kawasan kembali, paket yang gagal dicoba lagi
   api.sesi = () => {
+    rute.kosongkan();
     if (api.fase === 'gagal') { api.fase = 'tunggu'; t = 0; }
     for (const b of bintang || []) b.got = false;
     for (const q of list) q.saw.fill(false);

@@ -1,5 +1,5 @@
 // Pantai: pasir, air dangkal, mercusuar, istana pasir, dermaga dan kapal, kepiting, penyu, bola pantai
-import {PI,S} from 'kota-inti';
+import {PI,P,S} from 'kota-inti';
 import {DARAT,HEWAN} from './tata.js';
 import {tanah,pita,jalan,jembatan,gapura,benda,kawanan} from './perkakas.js';
 
@@ -89,6 +89,7 @@ export const pantai = {
     }, [[...HEWAN.penyu, -1.2], [-10, -57, 2.4]], {jalan: .5, laju: .4, angguk: .03});
     // badan penyu padat supaya anak tidak berdiri di dalamnya
     padat(HEWAN.penyu[0], HEWAN.penyu[1], 1.6, 1.6, 1.4); padat(-10, -57, 1.6, 1.6, 1.4);
+    padat(-24, -65.5, 1.2, 1.2, 1.4);
     kapal = benda(k, q => {
       q.box('#e8364f', 0, 0, 0, 5.4, 1.1, 2.4, .5); q.box('#fff', 0, .65, 0, 5, .25, 2.1, 0); q.box('#fff', -1.2, 1.35, 0, 1.6, 1.2, 1.5, .2); q.box('#35b4ff', -1.2, 1.55, .77, 1, .5, .06, 0);
       q.cyl('#8a5a32', .8, 2.9, 0, .1, .1, 4.4, 5);
@@ -98,7 +99,10 @@ export const pantai = {
     for (let i = 0; i < 9; i++) r.box('#fff', -49 + i * 5 + (i % 3), .05, -76.5 + (i % 2) * 1.2, 2.4, .06, .28, 0);
     bola = benda(k, q => { q.ball('#fff', 0, 0, 0, .7, 1); for (let i = 0; i < 3; i++) q.ball(['#ff5a4f', '#35b4ff', '#ffd21f'][i], Math.cos(i * 2.1) * .4, .15, Math.sin(i * 2.1) * .4, .42, 0); }, -24, .7, -65.5);
   },
-  langkah(dt) {
+  langkah(dt, alat) {
+    // air dangkal: percikan di sekitar kaki atau roda (kecuali di atas dermaga)
+    if (P.z < -73.2 && P.y < .3 && Math.abs(P.x + 12) > 1.6 && Math.hypot(P.vx, P.vz) > 1 && Math.random() < dt * 30)
+      alat.partikel(Math.random() < .5 ? '#fff' : '#8fdcff', P.x + (Math.random() - .5), .15, P.z + (Math.random() - .5), (Math.random() - .5) * 2, 2 + Math.random() * 2, (Math.random() - .5) * 2, .18, .5, 9);
     kepiting.langkah(dt); penyu.langkah(dt);
     if (bolaT > 0) bolaT -= dt;
     if (kapalT > 0) kapalT -= dt;

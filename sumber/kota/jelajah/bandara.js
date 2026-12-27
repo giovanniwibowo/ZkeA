@@ -11,10 +11,12 @@ function pesawatKecil(b, x, y, z, s) {
 
 export const bandara = {
   id: 'bandara', gerbang: 'UT', darat: DARAT.bandara,
+  // halangan hanya untuk pencari jalur: badan dan sayap pesawat parkir (TAPAK di pesawat/index.js, menghadap -x, dilebihkan .2)
+  halang: [{x0: APRON.x - 3.1, x1: APRON.x + 3.5, z0: APRON.z - 1.2, z1: APRON.z + 1.2}, {x0: APRON.x - 1.55, x1: APRON.x + .65, z0: APRON.z - 4.5, z1: APRON.z + 4.5}],
   bintang: [{x: 11, z: -60}, {x: 24, z: -70}, {x: 52, z: -62}],
   sapaan: [
     {x: 13, z: -52, r: 5.5, say: 'Helikopter! Baling-balingnya berputar, wuk wuk wuk!', text: '🚁 Helikopter!', saat: a => { heliT = 6; a.nada(90, 1.6, 'sawtooth', .05, 140); }},
-    {x: 53, z: -57, r: 7, say: 'Itu menara bandara. Halo, pilot!', text: '🗼 Menara!', saat: a => { a.nada(880, .15, 'sine', .08); a.nada(1175, .2, 'sine', .08, 0, .2); }},
+    {x: 54, z: -57, r: 7, say: 'Itu menara bandara. Halo, pilot!', text: '🗼 Menara!', saat: a => { a.nada(880, .15, 'sine', .08); a.nada(1175, .2, 'sine', .08, 0, .2); }},
     {x: 41, z: -61, r: 4.5, say: 'Kereta koper! Tut tut!', text: '🧳 Koper!', saat: a => { koperT = 9; a.nada(520, .18, 'square', .05); a.nada(520, .2, 'square', .05, 0, .28); }}
   ],
   *siapkan(k) {
@@ -29,18 +31,18 @@ export const bandara = {
     pita(b, '#ffd23f', 24, APRON.z, 38, APRON.z, .3, .05); pita(b, '#ffd23f', 24, APRON.z, 24, -66, .3, .05);
     jembatan(b, false, 19.6, -32.8, -46);
     jalan(b, [[15.4, -15.6], [19.6, -29], [19.6, -50], [22.5, -55]]);
-    gapura(b, 19.6, -35, false, '#35b4ff', (x, y, z) => pesawatKecil(b, x, y, z, .9));
+    gapura(b, 19.6, -35, false, '#35b4ff', (x, y, z) => pesawatKecil(b, x, y, z, .7));
     yield;
     // hanggar beratap lengkung, pintu menghadap apron
     b.box('#8c7ae6', 45.5, 1.8, -51, 8, 3.6, 7.6, 0); b.box('#2b3346', 41.45, 1.5, -51, .1, 3, 5.6, 0);
     b.cyl('#c9d3e6', 45.5, 3.6, -51, 3.8, 3.8, 8, 10, 0, 0, PI / 2);
     padat(45.5, -51, 8, 7.6, 6.4, 0, true); bayang(46, -50.5, 11, 10.5);
     // menara pengawas (puncak benda padat 8,4: kamera pada tunduk maksimum selalu di atasnya)
-    b.cyl('#fff', 56, 2.75, -52, .9, 1.3, 5.5, 8); b.cyl('#ff5a4f', 56, 1.9, -52, 1.15, 1.22, .9, 8); b.cyl('#ff5a4f', 56, 3.9, -52, 1, 1.06, .9, 8);
-    b.cyl('#5ecbf5', 56, 6.2, -52, 1.55, 1.25, 1.6, 8); b.cyl('#ff5a4f', 56, 7.35, -52, .35, 1.7, .7, 8); b.cyl('#8b96ad', 56, 8.2, -52, .07, .07, 1.1, 5);
-    padat(56, -52, 2.8, 2.8, 8.4, 0, true); bayang(56.6, -51.4, 7, 7);
+    b.cyl('#fff', 57, 2.75, -52, .9, 1.3, 5.5, 8); b.cyl('#ff5a4f', 57, 1.9, -52, 1.15, 1.22, .9, 8); b.cyl('#ff5a4f', 57, 3.9, -52, 1, 1.06, .9, 8);
+    b.cyl('#5ecbf5', 57, 6.2, -52, 1.55, 1.25, 1.6, 8); b.cyl('#ff5a4f', 57, 7.35, -52, .35, 1.7, .7, 8); b.cyl('#8b96ad', 57, 8.2, -52, .07, .07, 1.1, 5);
+    padat(57, -52, 2.8, 2.8, 8.4, 0, true); bayang(57.6, -51.4, 7, 7);
     // taman bundar di kaki menara: menahan anak cukup jauh supaya kamera tidak masuk ke badan menara
-    b.cyl('#c9b9a6', 56, .25, -52, 2.8, 2.9, .5, 12); b.cyl('#57cf74', 56, .53, -52, 2.5, 2.5, .08, 12); padat(56, -52, 5.4, 5.4, 3);
+    b.cyl('#c9b9a6', 57, .25, -52, 2.8, 2.9, .5, 12); b.cyl('#57cf74', 57, .53, -52, 2.5, 2.5, .08, 12); padat(57, -52, 5.4, 5.4, 3);
     // pesawat yang parkir di apron dibuat pesawat.js; di sini hanya badannya yang padat
     padat(APRON.x, APRON.z, 2.6, 2.2, 3, 0, true);
     yield;
@@ -60,6 +62,8 @@ export const bandara = {
     r.cyl('#2b3346', 13, 2.1, -55, .12, .12, .45, 6);
     padat(13, -55.4, 2, 3, 2.4); bayang(13.3, -54.8, 4, 4.6);
     yield;
+    // kereta koper yang parkir padat supaya anak tidak berdiri di dalamnya
+    padat(41, -62.7, 1.2, 4.8, 1.4);
     heli = benda(k, q => { q.box('#2b3346', 0, 0, 0, 5, .08, .34, 0); q.box('#2b3346', 0, 0, 0, .34, .08, 5, 0); q.ball('#ffd21f', 0, .1, 0, .22, 0); }, 13, 2.36, -55);
     koper = benda(k, q => {
       for (let i = 0; i < 3; i++) {
@@ -70,7 +74,7 @@ export const bandara = {
       }
     }, 41, 0, -60);
     angin = benda(k, q => { for (let i = 0; i < 4; i++) q.cyl(i % 2 ? '#fff' : '#ff8c1f', .35 + i * .6, 0, 0, .42 - i * .07, .49 - i * .07, .6, 7, 0, 0, -PI / 2); }, 10, 3.7, -63);
-    lampu = benda(k, q => { q.ball('#fff29a', 0, 0, 0, .3, 0); }, 56, 8.8, -52);
+    lampu = benda(k, q => { q.ball('#fff29a', 0, 0, 0, .3, 0); }, 57, 8.8, -52);
   },
   langkah(dt) {
     heliT = Math.max(0, heliT - dt); roda += dt * (heliT > 0 ? 16 : 2.5); heli.rotation.y = roda;
