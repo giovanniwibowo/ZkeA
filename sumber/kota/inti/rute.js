@@ -49,7 +49,8 @@ export function buatRute() {
   return {
     kosongkan() { medan.clear(); delete peta.jalan; delete peta.mobil; },
     // titik yang dituju panah dari (x, z); bintang = null berarti pulang ke kota. null bila tidak ada jalur.
-    titik(x, z, mode, bintang) {
+    // wajibLurus (sesudah terhalang): bila titik itu tidak bisa dicapai lurus, ke sel aman terdekat dulu
+    titik(x, z, mode, bintang, wajibLurus) {
       const g = grid(mode), r = mode === 'mobil' ? 1.8 : 1.3;
       const d = bintang ? isi(mode + bintang.x + ',' + bintang.z, mode, (a, b) => Math.hypot(a - bintang.x, b - bintang.z) < r)
         : isi(mode, mode, (a, b) => Math.abs(a) <= KOTA && Math.abs(b) <= KOTA);
@@ -68,6 +69,13 @@ export function buatRute() {
         for (let t = 0; t < 8; t++) { const c = i + TETANGGA[t]; if (d[c] < d[j]) j = c; }
         if (j === i || (k > 1 && !lurus(g, x, z, tx(j), tz(j)))) break;
         i = j;
+      }
+      if (wajibLurus && !lurus(g, x, z, tx(i), tz(i))) {
+        let dekat = 1e9;
+        for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) {
+          const j = id(x + dx, z + dz), v = Math.hypot(tx(j) - x, tz(j) - z);
+          if (d[j] !== undefined && d[j] !== 65535 && v > .6 && v < dekat) { dekat = v; i = j; }
+        }
       }
       hasil.x = tx(i); hasil.z = tz(i); hasil.sampai = d[i] === 0;
       return hasil;

@@ -43,13 +43,26 @@ export function diDarat(x, z, r = 0) {
 // true = sudah dijaga: sah bila di daratan tambahan atau di dalam persegi kota (setengah sisi `kota`)
 export function jagaDarat(px, pz, o, r, kota) {
   const lama = diDarat(px, pz, r);
-  if (!lama && !diDarat(o.x, o.z, r)) return false;
+  if (!lama && !diDarat(o.x, o.z, r)) return jepitDarat(o, r);
   const sah = (x, z) => diDarat(x, z, r) || (Math.abs(x) <= kota && Math.abs(z) <= kota);
   if (!sah(o.x, o.z)) {
     if (sah(o.x, pz)) o.z = pz;
     else if (sah(px, o.z)) o.x = px;
     else { o.x = px; o.z = pz; }
   }
+  return true;
+}
+// Di luar tepi terjauh kota lama hanya ada daratan tambahan: yang sedikit keluar dijepit ke kotak terdekat.
+function jepitDarat(o, r) {
+  const L = R.zona.darat, t = R.zona.fisika.tepi;
+  if (!L || Math.max(Math.abs(o.x), Math.abs(o.z)) <= t) return false;
+  let x = 0, z = 0, d = 4;
+  for (const a of L) {
+    const cx = clamp(o.x, a.x0 + r, a.x1 - r), cz = clamp(o.z, a.z0 + r, a.z1 - r), j = Math.hypot(cx - o.x, cz - o.z);
+    if (j < d) { d = j; x = cx; z = cz; }
+  }
+  if (d >= 4) return false;
+  o.x = x; o.z = z;
   return true;
 }
 // Corong mulut jembatan: mobil yang mengarah ke jembatan digeser lembut ke tengahnya (o = {x, z}; f = arah hadap).

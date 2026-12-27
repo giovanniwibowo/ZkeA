@@ -5,7 +5,8 @@ import {Bld,starGeometry,kosongkanCache} from '../geo.js';
 import {shadowBatch} from '../kota/bangun.js';
 import {R,S,P,C,input} from './keadaan.js';
 import {muat,paket,sumber} from './zona.js';
-import {buatGrid} from './tabrak.js';
+import {buatGrid,dekat as benda,hit,jagaDarat,pushOut} from './tabrak.js';
+import {R_KID} from './gerak.js';
 import {makeKolam} from './kolam.js';
 import {tembus} from './tembus.js';
 import {buatRute} from './rute.js';
@@ -31,20 +32,39 @@ function unggah(obj) {
 
 export function buatPetak(zona, {grup, alat, gerbang}) {
   let it = null, t = 0, list = [], dekat = '', waktuKabar = 0, pesawat = null, bintang = null, bintangMesh = null, mati = false, dipalang = false;
-  const api = {fase: 'tunggu', dekat: ''}, rute = buatRute(), jangkar = {x: 0, z: 0, t: 0, bantu: 0};
+  const api = {fase: 'tunggu', dekat: '', bantu: 0}, rute = buatRute(), jangkar = {x: 0, z: 0, t: 0, macet: 0, lx: 0, lz: 0, bantu: 0, pandu: 0};
   const diLuar = () => Math.max(Math.abs(P.x), Math.abs(P.z)) > 32.6;
   // titik panah dari posisi pemain: menuju bintang kawasan b bila ada jalurnya, selain itu pulang ke kota
   api.titik = b => {
-    const mode = S.mode === 'car' ? 'mobil' : 'jalan', o = b && rute.titik(P.x, P.z, mode, b);
+    const mode = S.mode === 'car' ? 'mobil' : 'jalan', o = b && rute.titik(P.x, P.z, mode, b, jangkar.pandu > 0);
     if (o) { if (o.sampai) { o.x = b.x; o.z = b.z; } return o; }
-    return rute.titik(P.x, P.z, mode, null);
+    return rute.titik(P.x, P.z, mode, null, jangkar.pandu > 0);
   };
-  // jaring pengaman: didorong terus tetapi tidak maju 3 detik = digeser lembut menyusuri jalur
+  // geseran bantuan melewati benda padat dan batas daratan yang sama dengan gerak biasa
+  function geser(dx, dz) {
+    const mobil = S.mode === 'car', o = mobil ? C : P, F = R.zona.fisika, r = mobil ? S.kend.par.r : R_KID;
+    const poros = mobil ? S.kend.par.poros : [0], fx = Math.sin(C.heading), fz = Math.cos(C.heading), px = o.x, pz = o.z;
+    o.x += dx; o.z += dz;
+    for (const p of poros) for (const s of benda(o.x + fx * p, o.z + fz * p))
+      if ((mobil ? s.y0 < 1.5 : s.y0 < P.y + 1.6 && s.y1 > P.y + .55) && pushOut(o.x + fx * p, o.z + fz * p, r, s)) { o.x = hit.x - fx * p; o.z = hit.z - fz * p; }
+    jagaDarat(px, pz, o, r, mobil ? F.batas - r + .5 - (poros.length > 1 ? Math.abs(poros[0]) : 0) : F.batas);
+    if (mobil) { P.x = C.x; P.z = C.z; }
+  }
+  // jaring pengaman: 3 detik didorong tetapi terhalang dan tidak ke mana-mana = digeser lembut menyusuri jalur
   function langkahBantu(dt) {
-    if (!diLuar() || S.dalamMisi || (S.mode !== 'walk' && S.mode !== 'car') || !(input.x || input.y)) { jangkar.t = jangkar.bantu = 0; jangkar.x = P.x; jangkar.z = P.z; return; }
+    const maju = Math.hypot(P.x - jangkar.lx, P.z - jangkar.lz), mag = Math.min(1, Math.hypot(input.x, input.y));
+    const ulang = () => { jangkar.x = P.x; jangkar.z = P.z; jangkar.t = jangkar.macet = 0; };
+    jangkar.lx = P.x; jangkar.lz = P.z; jangkar.pandu -= dt;
+    if (!diLuar() || S.dalamMisi || S.splashT > 0 || (S.mode !== 'walk' && S.mode !== 'car') || !mag) { ulang(); jangkar.bantu = 0; return; }
+    const laju = S.mode === 'car' ? S.kend.par.laju : R.zona.fisika.laju;
     jangkar.t += dt;
-    if (Math.hypot(P.x - jangkar.x, P.z - jangkar.z) > 2.5) { jangkar.x = P.x; jangkar.z = P.z; jangkar.t = 0; }
-    else if (jangkar.t > 3) { jangkar.bantu = 1.2; jangkar.t = 0; }
+    // terhalang = jauh lebih lambat daripada dorongan stik (berputar-putar tetap melaju, jadi tidak dihitung)
+    if (maju < .4 * laju * mag * dt) jangkar.macet += dt;
+    if (Math.hypot(P.x - jangkar.x, P.z - jangkar.z) > 2.5) ulang();
+    else if (jangkar.t > 3) {
+      if (jangkar.macet > .4 * jangkar.t) { jangkar.bantu = 1.2; jangkar.pandu = 4; api.bantu++; }
+      ulang();
+    }
     if (jangkar.bantu <= 0) return;
     jangkar.bantu -= dt;
     const o = api.titik(api.bintangDekat());
@@ -52,8 +72,8 @@ export function buatPetak(zona, {grup, alat, gerbang}) {
     const dx = o.x - P.x, dz = o.z - P.z, d = Math.hypot(dx, dz);
     if (d < .3) return;
     const g = Math.min(d, 3.5 * dt) / d;
-    P.x += dx * g; P.z += dz * g;
-    if (S.mode === 'car') { C.x = P.x; C.z = P.z; }
+    geser(dx * g, dz * g);
+    jangkar.lx = P.x; jangkar.lz = P.z;
   }
 
   function perkakas(rinciG) {

@@ -7,7 +7,7 @@ import {startRocket} from './roket.js';
 import {R,P,S,cam,input} from './keadaan.js';
 import {M,mulai,tawaran,tekan} from './misi.js';
 
-const R_KID = .45;
+export const R_KID = .45;
 export function currentAction() {
   if (S.splashT > 0) return 'jump';
   if (S.mode === 'rocket') return 'launch';
