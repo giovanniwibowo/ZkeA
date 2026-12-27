@@ -26,8 +26,10 @@ Aturan arah: zona dan misi boleh memakai inti; inti tidak mengimpor zona. Hanya 
 1. Isi `misi/<id>.js` (antarmuka di `/home/claude/work/kota/MISI_SIAP.txt`, contoh `misi/bus.js`).
 2. Misi baru di luar empat yang ada: tambah satu baris di `misi/daftar.js`. Ikon tombol/stiker ada di `icons.js`.
 3. Jenis langkah: pergi, hitung, pilih, tahan, antar, patuh, tunggu. Jenis baru hanya bila dipakai >= 2 misi.
-4. Selalu bisa selesai: `tolong()` di `inti/misi.js` mengantar pemain ke tujuan langkah (pergi, antar, patuh, tahan bertempat) bila
-   kendaraan tersangkut (didorong tanpa berpindah, jendela 4 dtk) atau langkah lewat 90 dtk.
+4. Selalu bisa selesai: `pandu()` di `inti/misi.js`. 20 dtk tanpa kemajuan atau 2 salah: panah dan kalimat petunjuk. 40 dtk
+   tanpa kemajuan, 3 salah, atau langkah berpindah lewat 26 dtk: Tara mengantar tanpa tabrakan (zona boleh memberi `antar(x,z,t,o)`,
+   kota: `kota/lajur.js`). Langkah pilih/tahan menunggu 45 dtk (30 bila sudah mencoba) lalu Tara memberi contoh.
+   Langkah dan pujian menunggu ucapan selesai (`alat.bicara()`). Pandangan sementara: `alat.lihat(yaw, geserX, geserZ)`.
 5. Benda yang hanya milik satu misi dibuat di mesh sendiri lewat `alat.tambah`, `visible=false` di luar misi (contoh `misi/lampu.js`).
 
 ## Menambah zona

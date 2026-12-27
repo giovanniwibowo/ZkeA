@@ -293,8 +293,13 @@ export function bangun(soft, lambert) {
     b.cyl('#3fa34d', x, .2, z, .03, .03, .4, 4); b.ball(['#ff6b9d', '#fff', '#ffd21f', '#c99cf5', '#ff8c4b'][i % 5], x, .45, z, .17, 0, .7);
   }
   for (const [x, z] of [[-3, 12.6], [3, 12.6], [-12.5, -3], [12.6, 3.8], [-3, -13], [3.2, -13]]) { b.ball('#43b04f', x, .25, z, .65, 0, .8); b.ball('#5cc75c', x + .55, .18, z + .15, .45, 0, .8); }
+  const tiangB = new Bld();
+  let tiangKotak;
   for (const [x, z] of [[-12.6, -12.6], [12.6, 12.6], [-12.6, 12.6], [12.6, -7], [21.6, -13.4], [-21.6, 8.6], [-21.6, -13.4], [21.6, 9.1], [-8.2, 21.6], [8.7, 21.6]]) {
-    b.cyl('#5a6580', x, 1.5, z, .1, .14, 3, 6); b.box('#ffcf3f', x, 3.1, z, .55, .2, .55, .08); b.ball('#fff6c0', x, 3.35, z, .3, 0); solid(x, z, .35, .35, 3.4, 0, false); sh.add(x + .2, z + .2, 1.2, 1.2);
+    // tiang di dekat perhentian Pemadam dipisah agar bisa disingkirkan selama misi itu
+    const t = x === -8.2 ? tiangB : b;
+    t.cyl('#5a6580', x, 1.5, z, .1, .14, 3, 6); t.box('#ffcf3f', x, 3.1, z, .55, .2, .55, .08); t.ball('#fff6c0', x, 3.35, z, .3, 0); solid(x, z, .35, .35, 3.4, 0, false);
+    if (t === tiangB) tiangKotak = solids[solids.length - 1]; sh.add(x + .2, z + .2, 1.2, 1.2);
   }
   // pagar putih rendah di sekeliling
   for (let k = -30; k <= 30; k += 2.5) for (const [x, z, r] of [[k, -FENCE, 0], [k, FENCE, 0], [-FENCE, k, 1], [FENCE, k, 1]]) {
@@ -307,6 +312,8 @@ export function bangun(soft, lambert) {
   for (const [x, z, c] of [[-20, -46, '#e8364f'], [44, 2, '#2f80ed'], [-46, 18, '#ff8c2b']]) { b.box(c, x, -.3, z, 4, 1, 1.7, .45); b.box('#fff', x, .5, z, 1.6, .7, 1.2, .2); b.cyl('#8a5a32', x + .6, 1.6, z, .08, .08, 2.4, 5); b.tri('#fff', [x + .65, 2.8, z], [x + .65, 1.1, z], [x + 2, 1.2, z]); b.tri('#fff', [x + .65, 1.1, z], [x + .65, 2.8, z], [x + 2, 1.2, z]); }
 
   const city = new Mesh(b.geometry(), lambert);
+  const tiang = new Mesh(tiangB.geometry(), lambert);
+  g.add(tiang);
   g.add(city, sh.mesh(soft), signs.mesh(tex));
   for (const f of faders) g.add(...f.parts);
 
@@ -353,5 +360,5 @@ export function bangun(soft, lambert) {
 
   // landasan: roket itu sendiri adalah mesh inti, kotaknya milik zona
   solid(PAD.x, PAD.z, 3.4, 3.4, 9);
-  return {group: g, sky, tick, solids, eaves, faders, parkir};
+  return {group: g, sky, tick, solids, eaves, faders, parkir, tiang: ada => { tiang.visible = ada; tiangKotak.mati = !ada; }};
 }

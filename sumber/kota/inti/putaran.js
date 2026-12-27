@@ -29,7 +29,8 @@ export function step(dt) {
   if (S.mode === 'rocket') { stepRocket(dt); if (S.mode === 'rocket') S.action = 'launch'; }
   else {
     // kendaraan atau anak ditahan di tempat saat misi memintanya
-    const g = M.diam ? 0 : mag;
+    const g = M.diam || M.antar ? 0 : mag;
+    S.diantar = M.antar;
     if (S.mode === 'car') stepKendaraan(S.kend, dt, g, rel); else stepWalk(dt, g, rel);
     langkahMisi(dt, mag);
     S.action = currentAction();

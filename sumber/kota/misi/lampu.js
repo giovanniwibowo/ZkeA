@@ -3,7 +3,7 @@ import {Mesh,MeshBasicMaterial} from 'three';
 import {Bld} from '../geo.js';
 import {clamp, wrap} from '../inti/util.js';
 
-const PI = Math.PI, LAJU = 7, PELAN = 3.5, LAMA_MERAH = 4.5, LAMA_KUNING = 2.5;
+const PI = Math.PI, TENGOK = {kanan: [-.1, 1.6, 3], kiri: [PI - .1, 2, -3]}, LAJU = 7, PELAN = 3.5, LAMA_MERAH = 4.5, LAMA_KUNING = 2.5;
 // garis = koordinat garis henti di sumbu jalan; arah = tanda gerak di sumbu itu; (tx,tz) = tiang di trotoar KIRI pengemudi
 const LAMPU = [
   {sb: 'x', garis: 4, arah: 1, lajur: -18.45, h: PI / 2, tx: 4.3, tz: -20.9, awal: 'merah'},
@@ -85,40 +85,44 @@ function bicara(s, alat, say, text, bantu) {
   s.say = say; s.text = text; s.bantu = bantu;
   alat.ucap(say, text, 3);
 }
-const BANTU_MERAH = ['Lampu merah artinya berhenti. Lepas jarimu dan tunggu.', 'Tunggu ya. Nanti lampu di bawah menyala hijau.', 'Diam dulu. Lampu merah, mobil berhenti.'];
+const BANTU_MERAH = ['Merah, berhenti. Lepas jarimu.', 'Tunggu lampu hijau di bawah.', 'Diam dulu, ya.'];
 const BANTU_HIJAU = ['Lampu hijau artinya jalan. Geser jarimu.', 'Ikuti panah. Hijau, ayo jalan.', 'Taruh jari, lalu dorong ke atas.'];
 
 // satu lampu: anak mengemudi mendekat, lampu berganti sesuai posisi dan kesabaran
 function langkahLampu(i, mobil) {
-  const L = LAMPU[i], G = titik(L, -.2), T = titik(L, i === 1 ? -4.5 : -5);
-  return {ronde: i ? 2 : 1, jenis: 'patuh', garis: {x: G.x, z: G.z, r: 5}, x: T.x, z: T.z, tunjuk: {x: L.tx, z: L.tz, y: 7.2},
+  const L = LAMPU[i], G = titik(L, -.2), T = titik(L, i === 1 ? -4.5 : -5), H = titik(L, 3.2);
+  const ganti = (alat, bag, fase) => { nyalakan(bag, i, fase); alat.lampu(fase); };
+  return {ronde: i ? 2 : 1, jenis: 'patuh', garis: {x: G.x, z: G.z, r: 5}, henti: H, x: T.x, z: T.z, tunjuk: {x: L.tx, z: L.tz, y: 7.2},
     boleh: (alat, bag) => bag.boleh,
-    saatMulai(alat, bag) { bag.boleh = false; bag.t = 0; bag.puji = false; nyalakan(bag, i, L.awal); mobil.par.laju = LAJU; },
+    saatMulai(alat, bag) { bag.boleh = false; bag.t = 0; bag.puji = false; ganti(alat, bag, L.awal); mobil.par.laju = LAJU; },
     langkah(dt, alat, bag) {
       const st = mobil.st, u = (L.garis - st[L.sb]) * L.arah, fase = bag.fase[i];
+      alat.lampu(fase);
       if (bag.boleh) return;
+      const sunyi = !alat.bicara();
       if (fase === 'hijau') {
         // lampu kedua: hijau berubah kuning saat mobil mendekat
-        if (u < 13 && Math.abs(st[L.sb === 'x' ? 'z' : 'x'] - L.lajur) < 3) {
-          nyalakan(bag, i, 'kuning'); bag.t = 0; mobil.par.laju = PELAN;
-          bicara(this, alat, 'Lampu kuning! Pelan-pelan, bersiap berhenti.', '🟡 Pelan!', BANTU_MERAH);
+        if (u < 13 && (sunyi || u < 7) && Math.abs(st[L.sb === 'x' ? 'z' : 'x'] - L.lajur) < 3) {
+          ganti(alat, bag, 'kuning'); bag.t = 0; mobil.par.laju = PELAN;
+          bicara(this, alat, 'Lampu kuning! Pelan-pelan.', '🟡 Pelan!', BANTU_MERAH);
         }
       } else if (fase === 'kuning') {
         bag.t += dt;
-        if (bag.t >= LAMA_KUNING) { nyalakan(bag, i, 'merah'); bag.t = 0; bicara(this, alat, 'Lampu merah. Berhenti.', '✋ Berhenti!', BANTU_MERAH); }
+        if (bag.t >= LAMA_KUNING && sunyi) { ganti(alat, bag, 'merah'); bag.t = 0; bicara(this, alat, 'Lampu merah. Berhenti.', '✋ Berhenti!', BANTU_MERAH); }
       } else if (u < 8 && Math.abs(st.speed) < 1) {
-        if (!bag.puji) { bag.puji = true; bicara(this, alat, 'Bagus! Kamu berhenti di lampu merah. Tunggu lampu hijau, ya.', '✋ Tunggu', BANTU_MERAH); }
+        // pujian berhenti hanya setelah jari dilepas
+        if (!bag.puji && sunyi && alat.dorong() < .1) { bag.puji = true; bicara(this, alat, 'Bagus, kamu berhenti. Tunggu hijau.', '✋ Tunggu', BANTU_MERAH); }
         bag.t += dt;
-        if (bag.t >= LAMA_MERAH) {
-          nyalakan(bag, i, 'hijau'); bag.boleh = true; mobil.par.laju = LAJU;
-          bicara(this, alat, 'Lampu hijau! Sekarang boleh jalan.', '⬆️ Jalan!', BANTU_HIJAU);
+        if (bag.t >= LAMA_MERAH && !alat.bicara()) {
+          ganti(alat, bag, 'hijau'); bag.boleh = true; mobil.par.laju = LAJU;
+          bicara(this, alat, 'Lampu hijau! Ayo jalan.', '⬆️ Jalan!', BANTU_HIJAU);
           alat.nada(660, .15, 'triangle', .14, 990);
         }
       }
     },
     ...[
-      {say: 'Ada lampu lalu lintas. Lampu di atas merah, artinya berhenti. Maju sampai garis putih.', text: '🚦 Lihat lampu!', bantu: BANTU_MERAH},
-      {say: 'Lampunya hijau. Jalan, sambil lihat lampunya.', text: '🚦 Lihat lampu!', bantu: BANTU_HIJAU},
+      {say: 'Lampu merah, berhenti. Maju sampai garis putih.', text: '🚦 Lihat lampu!', bantu: BANTU_MERAH},
+      {say: 'Lampu hijau. Ayo jalan.', text: '🚦 Lihat lampu!', bantu: BANTU_HIJAU},
       {say: 'Satu lampu lagi. Merah berhenti, hijau jalan.', text: '🚦 Satu lagi!', bantu: BANTU_MERAH}][i],
     puji: {say: ['Hebat! Merah berhenti, hijau jalan.', 'Pintar! Kuning bersiap, merah berhenti.', 'Kamu pengemudi yang sabar!'][i], text: '👍 Hebat!'}, sesudah: 2};
 }
@@ -130,7 +134,11 @@ function pagar(bag, pagarAktif, gerbang) {
 function pendamping(alat, bag) {
   if (!bag.gandeng) return;
   const p = alat.posisi();
-  bag.dewasa.taruh(0, p.x - Math.cos(p.h) * .85, 0, p.z + Math.sin(p.h) * .85, p.h);
+  let x = p.x - Math.cos(p.h) * .85, z = p.z + Math.sin(p.h) * .85;
+  // bila sisi itu menghadap kamera, orang dewasa digeser menjauh supaya anak tetap terlihat
+  const k = alat.arahKamera(), fx = Math.sin(k), fz = Math.cos(k), dekat = -((x - p.x) * fx + (z - p.z) * fz);
+  if (dekat > 0) { x += fx * dekat * 2.2; z += fz * dekat * 2.2; }
+  bag.dewasa.taruh(0, x, 0, z, p.h);
 }
 // mobil lain: merayap saat anak menengok, lalu melambat dan berhenti
 function lain(dt, bag) {
@@ -150,7 +158,9 @@ function turunkanDiTrotoar(alat, bag) {
   alat.naik('mobil', {x: -22.8, z: ZEBRA, h: PI / 2});
   alat.turun(-22.8, ZEBRA, PI / 2);
   pagar(bag, true, true);
-  nyalakan(bag, 2, 'merah');
+  // '' = tidak ada lensa menyala
+  nyalakan(bag, 2, '');
+  bag.tiang3.visible = false;
   bag.dewasa.ambil(); bag.dewasa.taruh(0, -22.4, 0, ZEBRA + 1.2, PI / 2);
 }
 
@@ -167,8 +177,10 @@ export const lampu = {
   pasang(_, alat) {
     // tiang, garis henti, dan zebra hanya milik misi ini: mesh sendiri yang disembunyikan di luar misi
     const b = new Bld(), tg = tiang();
+    // tiang ketiga berdiri di trotoar tempat menengok: mesh sendiri, disingkirkan saat jalan kaki
+    const b3 = new Bld();
     for (const L of LAMPU) {
-      tempel(b, tg, L.tx, L.tz, L.h + PI);
+      tempel(L === LAMPU[2] ? b3 : b, tg, L.tx, L.tz, L.h + PI);
       // garis henti hanya melintang di lajur yang menuju lampu (kiri)
       const tengah = Math.sign(L.lajur) * 18.38;
       if (L.sb === 'x') b.box('#fff', L.garis, .053, tengah, .45, .014, 2.65, 0); else b.box('#fff', tengah, .053, L.garis, 2.65, .014, .45, 0);
@@ -181,8 +193,10 @@ export const lampu = {
     const terang = new MeshBasicMaterial({vertexColors: true});
     const jalanan = alat.tambah(new Mesh(b.geometry(), alat.lambert));
     jalanan.visible = false;
+    const tiang3 = alat.tambah(new Mesh(b3.geometry(), alat.lambert));
+    tiang3.visible = false;
     const bag = {
-      jalanan,
+      jalanan, tiang3,
       pagar: [kotak(-23.8, -11.2, ZEBRA + 1.5, ZEBRA + 1.9), kotak(-23.8, -11.2, ZEBRA - 1.9, ZEBRA - 1.5), kotak(-24, -23.6, -1.4, 2.4), kotak(-11.6, -11.2, -1.4, 2.4)],
       gerbang: kotak(-20.3, -19.9, -1.4, 2.4),
       lampu: [0, 1, 2].map(j => alat.kolam(nyala(j), terang, 3)),
@@ -196,12 +210,13 @@ export const lampu = {
   siapkan(acak, alat, bag) {
     const mobil = alat.kendaraan('mobil');
     Object.assign(bag, {st: mobil.st, tahap: 'mobil', jalan: 0, gandeng: false, boleh: false, t: 0});
-    bag.jalanan.visible = true;
+    bag.jalanan.visible = bag.tiang3.visible = true;
     for (let i = 0; i < 3; i++) { for (const k of bag.lampu) k.ambil(); }
     LAMPU.forEach((L, i) => nyalakan(bag, i, L.awal));
     const tengok = (ke, say, bantu, puji) => ({ronde: 3, jenis: 'pilih', benar: ke, say, text: ke === 'kanan' ? '👉 Kanan?' : '👈 Kiri?',
       opsi: [{n: 'kiri', label: 'Kiri', svg: arah(true, 'KIRI')}, {n: 'kanan', label: 'Kanan', svg: arah(false, 'KANAN')}],
-      bantu: [bantu, `${ke === 'kanan' ? 'Kanan' : 'Kiri'} itu panah yang ke ${ke}.`, `Ketuk yang ini, ${ke}.`], puji: {say: puji, text: '👀 Lihat!'}, sesudah: 2});
+      bantu: [bantu, `${ke === 'kanan' ? 'Kanan' : 'Kiri'} itu panah yang ke ${ke}.`, `Ketuk yang ini, ${ke}.`], puji: {say: puji, text: '👀 Lihat!'}, sesudah: 3.2,
+      saatMulai: alat => alat.lihat(PI / 2), saatSelesai: alat => alat.lihat(...TENGOK[ke])});
     const pegang = [{n: 'pegang', label: 'Pegang tangan', svg: GANDENG}, {n: 'lari', label: 'Lari sendiri', svg: SENDIRI}];
     if (acak(2)) pegang.reverse();
     return [
@@ -212,11 +227,11 @@ export const lampu = {
         bantu: ['Jangan lari sendiri. Cari tangan orang dewasa.', 'Pilih gambar anak yang bergandengan.', 'Yang ini, pegang tangan.'],
         saatSelesai: () => { bag.gandeng = true; }, puji: {say: 'Betul! Selalu pegang tangan orang dewasa saat menyeberang.', text: '🤝 Gandeng!'}, sesudah: 3},
       {...tengok('kanan', 'Tengok kanan dulu. Ketuk panah kanan.', 'Mobil terdekat datang dari kanan. Tengok kanan.', 'Di kanan ada mobil.'),
-        saatMulai: () => { bag.jalan = 1; for (let i = 0; i < 2; i++) { bag.mobil.ambil(); bag.z[i] = LAIN[i].dari; bag.mobil.taruh(i, LAIN[i].x, 0, bag.z[i], LAIN[i].h); } }},
+        saatMulai: a => { a.lihat(PI / 2); bag.jalan = 1; for (let i = 0; i < 2; i++) { bag.mobil.ambil(); bag.z[i] = LAIN[i].dari; bag.mobil.taruh(i, LAIN[i].x, 0, bag.z[i], LAIN[i].h); } }},
       tengok('kiri', 'Sekarang tengok kiri.', 'Lihat juga sebelah kiri.', 'Di kiri juga ada mobil.'),
       tengok('kanan', 'Tengok kanan sekali lagi.', 'Sekali lagi ke kanan.', 'Sudah tengok kanan dan kiri.'),
       {ronde: 3, jenis: 'tunggu', say: 'Tunggu sampai semua mobil berhenti. Diam dulu, ya.', text: '✋ Tunggu',
-        saatMulai: () => { bag.jalan = 2; bag.t = 0; }, langkah: dt => { bag.t += dt; },
+        saatMulai: a => { a.lihat(PI / 2); bag.jalan = 2; bag.t = 0; }, langkah: dt => { bag.t += dt; },
         sampai: () => bag.t > 2 && bag.z[0] === LAIN[0].henti && bag.z[1] === LAIN[1].henti,
         puji: {say: 'Mobilnya sudah berhenti. Kamu hebat, mau menunggu!', text: '👍 Sabar!'}, sesudah: 2.4},
       {ronde: 3, jenis: 'pergi', x: -13.2, z: ZEBRA, r: 1, rem: false, say: 'Ayo menyeberang di zebra cross. Jalan saja, jangan lari.', text: '🚶 Menyeberang!',
@@ -242,7 +257,7 @@ export const lampu = {
   bereskan(alat, bag) {
     for (const k of bag.lampu) k.kosong();
     bag.mobil.kosong(); bag.dewasa.kosong();
-    bag.jalanan.visible = false;
+    bag.jalanan.visible = bag.tiang3.visible = false;
     pagar(bag, false, false);
     Object.assign(bag, {tahap: '', jalan: 0, gandeng: false, boleh: false});
   }

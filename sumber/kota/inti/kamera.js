@@ -48,8 +48,11 @@ export function needPitch(yaw, base, dist) {
 }
 export function stepCamera(dt, mag, rel, snap) {
   const camera = R.camera, ghost = R.ghost, driving = S.mode === 'car', max = R.reduced ? 1 : 1.7, C = driving ? S.kend.st : null;
-  cam.tx += (P.x - cam.tx) * (snap ? 1 : ease(12, dt));
-  cam.tz += (P.z - cam.tz) * (snap ? 1 : ease(12, dt));
+  // geseran titik pandang yang diminta misi (0 bila tidak diminta)
+  cam.gx = snap ? cam.ox : cam.gx + (cam.ox - cam.gx) * ease(3, dt);
+  cam.gz = snap ? cam.oz : cam.gz + (cam.oz - cam.gz) * ease(3, dt);
+  cam.tx += (P.x + cam.gx - cam.tx) * (snap ? 1 : ease(12, dt));
+  cam.tz += (P.z + cam.gz - cam.tz) * (snap ? 1 : ease(12, dt));
   cam.ty += (Math.max(0, P.y) + 1.3 - cam.ty) * (snap ? 1 : ease(5, dt));
   const port = camera.aspect < .8;
   const D = (driving ? S.kend.par.kamJarak : 8.4) * (port ? 1.12 : 1), base = driving ? S.kend.par.kamTunduk : .4;
@@ -62,6 +65,8 @@ export function stepCamera(dt, mag, rel, snap) {
   // terlalu curam: putar pelan ke sisi yang lapang
   if (needPitch(cam.yaw, base, cam.dist) > base + .5) for (let i = 0; i < TURNS.length; i++)
     if (needPitch(cam.yaw + TURNS[i], base, cam.dist) < base + .3) { want += clamp(TURNS[i] * 1.5, -1.2, 1.2); break; }
+  // misi boleh meminta pandangan tertentu untuk sementara; tetap lewat batas laju di bawah
+  if (cam.lihat !== null) want = wrap(cam.lihat - cam.yaw) * 2.5;
   // semua putaran lewat satu jalur: laju dibatasi dan berubah halus
   want = clamp(want, -max, max);
   cam.rate = snap ? 0 : cam.rate + clamp(want - cam.rate, -6 * dt, 6 * dt);

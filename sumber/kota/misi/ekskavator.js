@@ -3,7 +3,8 @@ import {Bld} from '../geo.js';
 
 // area proyek di taman (di luar jalan, jadi bantuan lajur tidak membelokkan ekskavator)
 const BALOK = {x: -3.5, z: 6.2};
-const TEMPAT = [{x: -8.4, z: -.8}, {x: -3.5, z: -3.6}, {x: 1.4, z: -.8}];
+// kotak tengah digeser dari garis lurus titik mulai -> balok
+const TEMPAT = [{x: -9.6, z: 1.6}, {x: -6.2, z: -4}, {x: 1.8, z: 0}];
 const R_ANTAR = 3.1;
 
 const WARNA = [
@@ -54,7 +55,7 @@ function gundukan() {
   b.cone('#c98d52', 0, .55, 0, 1.3, 1.1, 9); b.cone('#b87c44', .9, .35, .5, .8, .7, 8); b.ball('#d9a066', -.9, .15, .6, .28, 0); b.ball('#b87c44', -.5, .12, 1.1, .2, 0);
   return b.geometry();
 }
-const KERUCUT = [[-11, 3.4], [-11.2, -3.6], [-8, -6], [1.2, -5.4], [4.4, -2.6], [-9.4, 10.6], [1.8, 11]];
+const KERUCUT = [[-12.2, 4.2], [-11.2, -3.6], [-8, -6], [1.2, -5.4], [4.4, -2.6], [-9.4, 10.6], [1.8, 11]];
 
 // ujung keruk di koordinat ekskavator untuk sudut lengan a
 function ujung(st, a, o) {
@@ -107,13 +108,13 @@ function susun(alat, bag, warna) {
 }
 
 function angkut(ronde, warna, w, baru) {
-  const i = warna.indexOf(w), p = TEMPAT[warna.length === 2 ? i * 2 : i], q = WARNA[w], nama = `${q.warna}, gambarnya ${q.bentuk}`;
-  return {ronde, jenis: 'antar', r: R_ANTAR, benda: {x: BALOK.x, z: BALOK.z, warna: q.warna}, tujuan: warna.map((v, n) => {
+  const i = warna.indexOf(w), p = TEMPAT[warna.length === 2 ? i * 2 : i], q = WARNA[w], bentuk = q.bentuk === 'kotak' ? 'persegi' : q.bentuk, nama = `${q.warna}, gambarnya ${bentuk}`;
+  return {ronde, jenis: 'antar', r: R_ANTAR, tunjukBenar: ronde === 1, benda: {x: BALOK.x, z: BALOK.z, warna: q.warna}, tujuan: warna.map((v, n) => {
       const t = TEMPAT[warna.length === 2 ? n * 2 : n];
       return {x: t.x, z: t.z, warna: WARNA[v].warna};
     }),
     say: `Ambil balok ${nama}. Antar ke kotak ${q.warna}.`, text: `Ke kotak ${q.warna}!`,
-    bantu: ['Lihat warnanya. Cari kotak yang warnanya sama.', `Balokmu ${nama}. Cari gambar ${q.bentuk} yang besar.`, `Ikuti panah. Itu kotak ${q.warna}.`],
+    bantu: ['Lihat warnanya. Cari kotak yang warnanya sama.', `Balokmu ${nama}. Cari gambar ${bentuk} yang besar.`, `Ikuti panah. Itu kotak ${q.warna}.`],
     saatMulai(alat, bag) {
       if (baru) susun(alat, bag, warna);
       bag.kini = {w, st: 'lempar', k: 0, x: BALOK.x, y: 0, z: BALOK.z, dx: BALOK.x, dy: 6, dz: BALOK.z, akhir: 'tunggu'};

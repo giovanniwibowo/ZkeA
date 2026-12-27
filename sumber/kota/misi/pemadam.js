@@ -2,27 +2,8 @@
 // Tidak ada orang atau rumah yang terancam: api hanya di tempat sampah dan api unggun.
 import {MeshBasicMaterial} from 'three';
 import {Bld} from '../geo.js';
+import {KELILING,titikLajur,jarakLintas} from '../kota/lajur.js';
 
-// ── lajur kiri sebagai lintasan tertutup, untuk panah penuntun yang mengikuti jalan ──
-const B = 11, JARI = 7.45, LURUS = 2 * B, BUSUR = JARI * Math.PI / 2, SISI = LURUS + BUSUR, KELILING = 4 * SISI;
-const PUTAR = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-function titikLajur(u, o) {
-  u = ((u % KELILING) + KELILING) % KELILING;
-  const k = Math.floor(u / SISI) % 4, t = u - k * SISI, [c, s] = PUTAR[k];
-  let x, z;
-  if (t <= LURUS) { x = t - B; z = -(B + JARI); }
-  else { const a = (t - LURUS) / JARI - Math.PI / 2; x = B + Math.cos(a) * JARI; z = -B + Math.sin(a) * JARI; }
-  o.x = x * c - z * s; o.z = x * s + z * c;
-  return o;
-}
-function jarakLintas(x, z) {
-  // putar balik ke sisi atas (z negatif), lalu hitung jarak sepanjang lintasan
-  let k = 0;
-  if (Math.abs(x) > Math.abs(z)) k = x > 0 ? 1 : 3; else k = z > 0 ? 2 : 0;
-  const [c, s] = PUTAR[k], lx = x * c + z * s, lz = -x * s + z * c;
-  if (lx <= B) return k * SISI + Math.max(0, lx + B);
-  return k * SISI + LURUS + Math.max(0, Math.min(BUSUR, (Math.atan2(lz + B, lx - B) + Math.PI / 2) * JARI));
-}
 function tuntun(s, st) {
   const u = jarakLintas(st.x, st.z);
   let d = jarakLintas(s.x, s.z) - u;

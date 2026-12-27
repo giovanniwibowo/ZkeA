@@ -99,12 +99,12 @@ export function stepWalk(dt, mag, rel) {
   if (mag) P.yaw += wrap(want - P.yaw) * ease(13, dt);
   const px = P.x, pz = P.z;
   P.x += P.vx * dt; P.z += P.vz * dt;
-  // mobil yang diparkir
-  if (P.y < 1.5) for (const v of R.zona.kendaraan) if (v.bebas) {
+  // selama diantar Tara tidak ada tabrakan, supaya tidak tersangkut
+  if (P.y < 1.5 && !S.diantar) for (const v of R.zona.kendaraan) if (v.bebas) {
     const C = v.st, dx = P.x - C.x, dz = P.z - C.z, d = Math.hypot(dx, dz), m = v.par.r + R_KID - .15;
     if (d < m && d > .001) { P.x = C.x + dx / d * m; P.z = C.z + dz / d * m; }
   }
-  for (const s of dekat(P.x, P.z)) if (s.y0 < P.y + 1.6 && s.y1 > P.y + .55 && pushOut(P.x, P.z, R_KID, s)) { P.x = hit.x; P.z = hit.z; }
+  if (!S.diantar) for (const s of dekat(P.x, P.z)) if (s.y0 < P.y + 1.6 && s.y1 > P.y + .55 && pushOut(P.x, P.z, R_KID, s)) { P.x = hit.x; P.z = hit.z; }
   // pagar menahan; hanya lompatan yang bisa melewatinya
   if (P.y < .7) {
     if (Math.abs(px) <= F.batas) P.x = clamp(P.x, -F.batas, F.batas);
@@ -172,13 +172,13 @@ export function stepKendaraan(k, dt, mag, rel) {
   C.x += fx * C.speed * dt; C.z += fz * C.speed * dt;
   let impact = 0;
   const poros = par.poros, rad = par.r;
-  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < poros.length; i++) {
+  if (!S.diantar) for (let pass = 0; pass < 2; pass++) for (let i = 0; i < poros.length; i++) {
     const o = poros[i], ox = o ? fx * o : 0, oz = o ? fz * o : 0;
     for (const s of dekat(C.x + ox, C.z + oz)) if (s.y0 < 1.5 && pushOut(o ? C.x + ox : C.x, o ? C.z + oz : C.z, rad, s)) {
       C.x = o ? hit.x - ox : hit.x; C.z = o ? hit.z - oz : hit.z; impact = Math.max(impact, -(fx * hit.nx + fz * hit.nz) * C.speed);
     }
   }
-  if (!k.bebas) for (const v of R.zona.kendaraan) if (v.bebas) for (let i = 0; i < poros.length; i++) {
+  if (!k.bebas && !S.diantar) for (const v of R.zona.kendaraan) if (v.bebas) for (let i = 0; i < poros.length; i++) {
     const dx = C.x + fx * poros[i] - v.st.x, dz = C.z + fz * poros[i] - v.st.z, d = Math.hypot(dx, dz), m = rad + v.par.r;
     if (d < m && d > .001) { C.x += dx / d * (m - d); C.z += dz / d * (m - d); impact = Math.max(impact, -(fx * dx + fz * dz) / d * C.speed); }
   }

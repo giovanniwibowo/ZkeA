@@ -5,7 +5,7 @@ export const R = {renderer: null, lost: false, built: false, running: false, pau
 export const S = {};
 export const P = {x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, grounded: true};
 export const C = {x: 0, z: 0, heading: 0, speed: 0, spin: 0, roll: 0, pitch: 0, steer: 0};
-export const cam = {rate: 0, yaw: Math.PI, pitch: .42, dist: 9, tx: 0, ty: 1.3, tz: 12};
+export const cam = {lihat: null, ox: 0, oz: 0, gx: 0, gz: 0, rate: 0, yaw: Math.PI, pitch: .42, dist: 9, tx: 0, ty: 1.3, tz: 12};
 export const input = {x: 0, y: 0, jx: 0, jy: 0, keys: new Set(), joyId: null, ax: 0, ay: 0, ox: 0, oy: 0};
 
 export function reset() {

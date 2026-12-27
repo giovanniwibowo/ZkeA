@@ -2,14 +2,16 @@
 import {Group,Mesh,MeshBasicMaterial} from 'three';
 import {Bld} from '../geo.js';
 import {R,S,P,cam,input,pulangkan} from './keadaan.js';
-import {TAU,WORDS,clamp} from './util.js';
+import {TAU,WORDS,clamp,wrap} from './util.js';
 import {say,tone,utter,engineOff} from './suara.js';
 import * as hud from './hud.js';
 import {freeSpot,groundAt} from './tabrak.js';
 import {catatMisi,simpanan} from './simpan.js';
 
 export const M = {fase: 'sepi', def: null, bag: null, langkah: null, i: -1, st: null, t: 0, n: 0, wrong: 0, help: 0, idle: 0, lama: 0, jeda: 0, kunci: 0,
-  diam: false, tahan: false, bawa: false, umur: 0, cekT: 0, cekX: 0, cekZ: 0, dorong: 0, tolong: 0, lolos: false, paksa: 0, dihitung: false, bintang: 0, jarak: '', par: null, ajak: null};
+  diam: false, tahan: false, bawa: false, umur: 0, mandek: 0, dekat: 0, tuju: null, salah: 0, antar: false, contoh: 0, tolong: 0,
+  mag: 0, puji: null, lamaJeda: 0, berikut: 0, lolos: false, paksa: 0, dihitung: false, bintang: 0, jarak: '', par: null, ajak: null};
+const bicara = () => S.sayT > 0 || !!S.queue;
 const acak = n => Math.floor(Math.random() * n);
 const jarakKe = o => Math.hypot(P.x - o.x, P.z - o.z);
 
@@ -36,7 +38,14 @@ export function buatAlat(dasar) {
     kendaraan: id => R.zona.kendaraan.find(v => v.id === id),
     naik: (id, di) => naikkan(alat.kendaraan(id), di),
     turun: (x, z, yaw) => turunkan(x, z, yaw),
-    waktu: () => S.t
+    waktu: () => S.t,
+    // ada ucapan yang belum selesai; langkah dan pujian menunggu ini (S.sayT selalu habis, juga tanpa TTS)
+    bicara,
+    dorong: () => M.mag,
+    // arahkan pandangan kamera sementara (null = otomatis lagi)
+    lihat: (h, ox = 0, oz = 0) => { cam.lihat = h; cam.ox = ox; cam.oz = oz; },
+    arahKamera: () => cam.yaw,
+    lampu: hud.lampu
   };
   return alat;
 }
@@ -96,7 +105,7 @@ export function mulai(def) {
   const z = R.zona;
   if (S.mode === 'car') turunkan(S.kend.st.x, S.kend.st.z);
   for (const v of z.kendaraan) if (v.bebas) pulangkan(v);
-  Object.assign(M, {fase: 'main', def, bag: z.bag[def.id], i: -1, t: 0, wrong: 0, help: 0, idle: 0, lama: 0, jeda: 0, diam: false, tahan: false, par: null, tolong: 0});
+  Object.assign(M, {fase: 'main', def, bag: z.bag[def.id], i: -1, t: 0, wrong: 0, help: 0, idle: 0, lama: 0, jeda: 0, diam: false, tahan: false, par: null, tolong: 0, puji: null, mag: 0});
   S.dalamMisi = true; S.queue = null; S.sayT = 0; S.hello = null; S.left = null;
   hud.flash();
   if (z.misiMulai) z.misiMulai(def);
@@ -114,7 +123,9 @@ function lanjut() {
   const s = M.langkah[++M.i];
   M.jeda = 0;
   if (!s) return pesta();
-  M.st = s; M.t = 0; M.n = 0; M.help = 0; M.idle = 0; M.lama = 0; M.diam = false; M.bawa = false; M.lolos = false; M.paksa = 0; M.dihitung = false; M.umur = 0; M.cekT = 0; M.cekX = P.x; M.cekZ = P.z; M.dorong = 0;
+  M.st = s; M.t = 0; M.n = 0; M.help = 0; M.idle = 0; M.lama = 0; M.diam = false; M.bawa = false; M.lolos = false; M.paksa = 0; M.dihitung = false;
+  Object.assign(M, {umur: 0, mandek: 0, dekat: Infinity, tuju: null, salah: 0, antar: false, contoh: 0, berikut: s.awal !== undefined ? s.awal : 1.4});
+  cam.lihat = null; cam.ox = cam.oz = 0; hud.lampu('');
   if (s.saatMulai) s.saatMulai(R.zona.alat, M.bag);
   if (s.say) { say(s.say, s.text, 2); S.hintSay = s.say; }
   hud.misi({ronde: s.ronde || 1, dari: M.langkah.reduce((a, b) => Math.max(a, b.ronde || 1), 1)});
@@ -124,21 +135,27 @@ function lanjut() {
 function selesaiLangkah() {
   const s = M.st;
   if (s.saatSelesai) s.saatSelesai(R.zona.alat, M.bag);
-  if (s.puji) say(s.puji.say, s.puji.text, 3);
+  // jawaban yang diketuk langsung dipuji; selain itu tunggu panduan selesai diucapkan
+  M.puji = s.puji || null; M.lamaJeda = 0; M.antar = false; M.contoh = 0;
+  if (M.puji && s.jenis === 'pilih') ucapPuji();
   hud.pilih(null);
   M.diam = true; M.tahan = false; input.tahan = false;
   M.jeda = s.sesudah !== undefined ? s.sesudah : s.puji ? 1.8 : .5;
   M.st = null;
 }
 
+function ucapPuji() { say(M.puji.say, M.puji.text, 3); M.puji = null; }
+
 // bantuan makin jelas; salah = true menambah hitungan salah
 function bantu(salah) {
-  if (salah) M.wrong++;
+  if (salah) { M.wrong++; M.salah++; }
   M.help = Math.min(3, M.help + 1); M.idle = 0;
   // pada 'tahan', lama = kemajuan menahan: tidak boleh hilang karena bantuan
   if (M.st.jenis !== 'tahan') M.lama = 0;
   const s = M.st, b = s.bantu && s.bantu[M.help - 1];
-  if (b) say(b.say || b, b.text || s.text, 3); else say(s.say, s.text, 2);
+  // hanya jawaban salah yang diketuk boleh memotong ucapan
+  const pri = salah && s.jenis === 'pilih' ? 3 : 2;
+  if (b) say(b.say || b, b.text || s.text, pri); else say(s.say, s.text, pri);
   if (s.jenis === 'pilih' && M.help >= 3) hud.sorot(s.opsi.findIndex(o => o.n === s.benar));
   S.demo = 4;
 }
@@ -159,6 +176,7 @@ export function tekan(b) { M.tahan = b; if (b) M.idle = 0; }
 // mag = dorongan joystick yang sebenarnya
 export function langkahMisi(dt, mag) {
   if (M.fase === 'sepi') return;
+  M.mag = mag;
   const alat = R.zona.alat, def = M.def;
   if (M.fase === 'pesta') {
     M.t += dt; M.n -= dt;
@@ -173,11 +191,17 @@ export function langkahMisi(dt, mag) {
   }
   if (def.langkah) def.langkah(dt, alat, M.bag);
   const s = M.st;
-  if (!s) { M.jeda -= dt; if (M.jeda <= 0) lanjut(); return; }
+  if (!s) {
+    M.jeda -= dt; M.lamaJeda += dt;
+    const sunyi = !bicara() || M.lamaJeda > 10;
+    if (M.puji) { if (sunyi) { ucapPuji(); M.lamaJeda = 0; } }
+    else if (M.jeda <= 0 && sunyi) lanjut();
+    return;
+  }
   M.t += dt;
   if (s.langkah) s.langkah(dt, alat, M.bag);
   if (mag && !M.diam) M.idle = 0; else M.idle += dt;
-  if (!M.diam && (s.jenis === 'pergi' || s.jenis === 'antar' || s.jenis === 'patuh' || (s.jenis === 'tahan' && s.x !== undefined))) tolong(dt, mag, s);
+  if (s.jenis !== 'hitung' && s.jenis !== 'tunggu' && pandu(dt, s)) return;
   const speed = alat.posisi().speed;
   switch (s.jenis) {
     case 'pergi': {
@@ -189,20 +213,23 @@ export function langkahMisi(dt, mag) {
     }
     case 'hitung': {
       M.diam = true; M.idle = 0;
-      const jeda = s.jeda || 1.1, awal = s.awal !== undefined ? s.awal : 1.4;
-      if (M.n < s.n && M.t >= awal + M.n * jeda) {
+      const jeda = s.jeda || 1.1;
+      // hitungan menunggu ucapan sebelumnya selesai (batas 8 dtk)
+      if (M.t < M.berikut || (bicara() && M.t < M.berikut + 8)) return;
+      if (M.n < s.n) {
         const k = M.n++;
+        M.berikut = M.t + jeda;
         if (s.tiap) s.tiap(k, alat, M.bag);
         const kata = WORDS[(s.dari || 0) + k];
         hud.big(String((s.dari || 0) + k + 1)); utter(kata + '!', kata + '!', 3); tone(520 + k * 80, .2, 'square', .08);
-      } else if (M.n >= s.n && M.t >= awal + s.n * jeda) return selesaiLangkah();
+      } else return selesaiLangkah();
       return;
     }
     case 'pilih': M.diam = true; break;
     case 'tahan': {
       const dekat = s.x === undefined || jarakKe(s) <= (s.r || 4);
       M.diam = dekat && s.x !== undefined;
-      const aktif = M.tahan && dekat;
+      const aktif = (M.tahan || M.contoh > 0) && dekat;
       if (aktif) { M.lama += dt; M.idle = 0; }
       if (s.tiap) s.tiap(clamp(M.lama / s.lama, 0, 1), aktif, dt, alat, M.bag);
       if (M.lama >= s.lama) return selesaiLangkah();
@@ -216,7 +243,8 @@ export function langkahMisi(dt, mag) {
       } else {
         if (s.bawa) s.bawa(P.x, P.z, h, alat, M.bag);
         const t = s.tujuan.find(o => jarakKe(o) <= r);
-        if (!t) M.paksa = 0;
+        // salah hanya bila berhenti di kotak itu atau masuk pusatnya, bukan sekadar lewat
+        if (!t || (t.warna !== s.benda.warna && (M.antar || (jarakKe(t) > r * .5 && Math.abs(alat.posisi().speed) > .5)))) M.paksa = 0;
         else if (t.warna === s.benda.warna) { if (s.taruh) s.taruh(t, alat, M.bag); return selesaiLangkah(); }
         else if (!M.paksa) { M.paksa = 1; M.bawa = false; M.lolos = true; R.hooks.sound('wrong'); if (s.kembali) s.kembali(t, alat, M.bag); if (s.saatSalah) s.saatSalah(t, alat, M.bag); bantu(true); }
       }
@@ -228,7 +256,7 @@ export function langkahMisi(dt, mag) {
       else if (boleh) M.lolos = true;
       M.diam = diGaris && !M.lolos && !boleh;
       // hanya dihitung salah bila terus mendorong saat harus berhenti
-      if (M.diam && mag) { M.paksa += dt; if (M.paksa > 1.5 && !M.dihitung) { M.dihitung = true; if (s.saatSalah) s.saatSalah(alat, M.bag); bantu(true); } }
+      if (M.diam && mag && !M.antar) { M.paksa += dt; if (M.paksa > 1.5 && !M.dihitung) { M.dihitung = true; if (s.saatSalah) s.saatSalah(alat, M.bag); bantu(true); } }
       if (M.diam) M.idle = 0;
       if (M.lolos && jarakKe(s) <= (s.r || 3.5)) return selesaiLangkah();
       break;
@@ -236,7 +264,7 @@ export function langkahMisi(dt, mag) {
     case 'tunggu': {
       if (s.diam !== false) M.diam = true;
       M.idle = 0;
-      if (s.sampai ? s.sampai(alat, M.bag) : M.t >= s.t) return selesaiLangkah();
+      if ((s.sampai ? s.sampai(alat, M.bag) : M.t >= s.t) && (!bicara() || M.t > 15)) return selesaiLangkah();
       break;
     }
   }
@@ -244,23 +272,66 @@ export function langkahMisi(dt, mag) {
   if (M.idle > 12 || (M.lama > 30 && (s.jenis === 'pergi' || s.jenis === 'antar'))) bantu(false);
 }
 
-// Tidak ada kegagalan: kendaraan tersangkut (didorong 4 dtk tanpa berpindah) atau langkah yang lewat 90 dtk
-// diantar Tara ke tujuan langkah
-function tolong(dt, mag, s) {
-  M.umur += dt; M.cekT += dt;
-  if (mag > .3) M.dorong += dt;
-  let macet = false;
-  if (M.cekT >= 4) {
-    macet = S.mode === 'car' && M.dorong > 3 && Math.hypot(P.x - M.cekX, P.z - M.cekZ) < 1.2;
-    M.cekT = M.dorong = 0; M.cekX = P.x; M.cekZ = P.z;
+// tempat yang harus didatangi pada langkah ini (null = tidak perlu berpindah)
+function sasaran(s) {
+  if (s.jenis === 'pergi') return s;
+  if (s.jenis === 'antar') return M.bawa ? s.tujuan.find(q => q.warna === s.benda.warna) : s.benda;
+  if (s.jenis === 'patuh') return M.lolos ? s : s.henti || s.garis;
+  if (s.jenis === 'tahan' && s.x !== undefined && jarakKe(s) > (s.r || 4)) return s;
+  return null;
+}
+// Tidak ada kegagalan, bertingkat: 20 dtk tanpa kemajuan atau 2 salah = panah tujuan benar + kalimat;
+// 40 dtk atau 3 salah = Tara mengantar pelan-pelan sampai langkah selesai. Langkah pilih/tahan menunggu
+// sampai 45 dtk lalu Tara memberi contoh. Batas umur langkah (20/30 dtk) menahan anak yang berputar-putar.
+// Mengembalikan true bila langkah diselesaikan di sini.
+function pandu(dt, s) {
+  const t = sasaran(s), pindah = !!t;
+  if (pindah) {
+    if (M.tuju !== t) { M.tuju = t; M.dekat = Infinity; }
+    const d = jarakKe(t);
+    if (d < M.dekat - 2) { M.dekat = d; M.mandek = 0; }
   }
-  if (!macet && M.umur < 90) return;
-  const t = s.jenis === 'antar' ? (M.bawa ? s.tujuan.find(q => q.warna === s.benda.warna) : s.benda) : s.jenis === 'patuh' && !M.lolos ? s.garis : s;
-  M.umur = M.cekT = M.dorong = 0; M.tolong++;
-  if (s.jenis === 'antar') M.lolos = false;
-  if (S.mode === 'car') { const st = S.kend.st; st.x = P.x = t.x; st.z = P.z = t.z; st.speed = 0; } else { P.x = t.x; P.z = t.z; P.y = groundAt(t.x, t.z, .5); P.vx = P.vz = 0; }
-  S.cut = true; hud.flash();
-  say('Tara bantu, ya. Sudah dekat!', '✨ Dibantu Tara', 3);
+  // menunggu lampu dengan diam di garis bukan macet
+  if (s.jenis === 'patuh' && M.diam) M.mandek = 0;
+  else { M.mandek += dt; M.umur += dt; }
+  const pilih = s.jenis === 'pilih';
+  if (M.help < 3 && (M.salah >= 2 || M.mandek >= 20 || M.umur >= (pindah ? 20 : 25))) {
+    M.help = 3;
+    const b = s.bantu && s.bantu[2];
+    say(b ? b.say || b : s.say, (b && b.text) || s.text, 2);
+    if (pilih) hud.sorot(s.opsi.findIndex(o => o.n === s.benar));
+  }
+  if (pindah) {
+    if (!M.antar && (M.salah >= 3 || M.mandek >= 40 || M.umur >= 26)) {
+      M.antar = true; M.tolong++;
+      say('Tara bantu antar, pelan-pelan.', '✨ Dibantu Tara', 2);
+    }
+    if (M.antar) bawaKe(dt, t);
+  } else {
+    // anak yang sudah mencoba (salah atau sempat menyemprot) dibantu lebih cepat daripada yang diam
+    if (!M.contoh && (M.salah >= 3 || M.umur >= (M.salah || M.lama ? 30 : 45))) {
+      M.contoh = 3.5; M.tolong++;
+      const b = s.bantu && s.bantu[2];
+      say(pilih ? 'Tara contohkan. ' + (b ? b.say || b : '') : 'Tara bantu semprot.', '✨ Dibantu Tara', 3);
+      if (pilih) hud.sorot(s.opsi.findIndex(o => o.n === s.benar));
+    }
+    if (pilih && M.contoh && (M.contoh -= dt) <= 0) { selesaiLangkah(); return true; }
+  }
+  return false;
+}
+const titikAntar = {x: 0, z: 0};
+// gerakkan anak/kendaraan ke tujuan; joystick diabaikan selama M.antar
+function bawaKe(dt, t) {
+  const mobil = S.mode === 'car', st = mobil ? S.kend.st : null;
+  const d = jarakKe(t);
+  if (mobil) { st.speed = 0; cam.lihat = st.heading; }
+  if (d < .4) return;
+  const q = mobil && R.zona.antar ? R.zona.antar(P.x, P.z, t, titikAntar) : t;
+  const dx = q.x - P.x, dz = q.z - P.z, l = Math.hypot(dx, dz) || 1, v = Math.min((mobil ? 7 : 3.2) * dt, l), h = Math.atan2(dx, dz);
+  const lama = mobil ? st.heading : P.yaw, arah = lama + clamp(wrap(h - lama), -4 * dt, 4 * dt);
+  P.x += dx / l * v; P.z += dz / l * v;
+  if (mobil) { st.x = P.x; st.z = P.z; st.heading = arah; }
+  else { P.yaw = arah; P.y = groundAt(P.x, P.z, .5); P.vx = P.vz = 0; }
 }
 
 function pesta() {
@@ -271,7 +342,9 @@ function pesta() {
   hud.stiker(simpanan().stiker, def.stiker);
   R.hooks.bintang(def.bintang, M.bintang);
   R.hooks.sound('win');
-  hud.pilih(null);
+  hud.pilih(null); hud.lampu(''); cam.lihat = null; cam.ox = cam.oz = 0;
+  // antrean lama dibuang: pesan penutup yang terakhir terdengar dan tampil
+  S.queue = null; S.sayT = 0; M.puji = null; M.antar = false;
   if (def.selesai) say(def.selesai.say, def.selesai.text, 3);
   S.wave = 4;
 }
@@ -280,6 +353,7 @@ function pesta() {
 function usai(diam) {
   if (M.fase === 'sepi') return;
   const def = M.def, z = R.zona, v = z.kendaraan.find(k => k.id === def.kendaraan);
+  cam.lihat = null; cam.ox = cam.oz = 0; hud.lampu(''); M.antar = false; M.puji = null;
   M.fase = 'sepi'; M.st = null; M.diam = false; M.tahan = false; input.tahan = false; M.jarak = def.id;
   if (def.bereskan) def.bereskan(z.alat, M.bag);
   if (S.mode === 'car') turunkan(S.kend.st.x, S.kend.st.z);
@@ -306,7 +380,7 @@ export function tujuanMisi(o) {
   if (M.fase !== 'main' || !s) return o;
   let t = s.tunjuk || null;
   if (!t && (s.jenis === 'pergi' || s.jenis === 'tahan' && s.x !== undefined || s.jenis === 'patuh')) t = s;
-  if (s.jenis === 'antar') t = !M.bawa ? s.benda : M.help >= 3 ? s.tujuan.find(q => q.warna === s.benda.warna) : null;
+  if (s.jenis === 'antar') t = !M.bawa ? s.benda : M.help >= 3 || s.tunjukBenar ? s.tujuan.find(q => q.warna === s.benda.warna) : null;
   if (t) { o.x = t.x; o.z = t.z; o.y = t.y || 4.6; o.tampil = !(M.diam && s.jenis !== 'patuh'); }
   return o;
 }

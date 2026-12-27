@@ -1,3 +1,4 @@
+import {antarLajur} from './lajur.js';
 // Zona kota: dunia, mobil merah, 10 bintang, tempat cuci, dan urutan bintang -> mobil -> roket
 import {Group,Object3D} from 'three';
 import {bangun,STAR_SPOTS,PAD,WASH,ROAD,ROAD_R,LIMIT,FENCE,sights} from './bangun.js';
@@ -93,7 +94,7 @@ export const kota = {
       langit: {...WARNA, dekat: 60, jauh: 170, kubah: dunia.sky},
       mulai: {x: 0, z: 11, yaw: Math.PI},
       landasan: {x: PAD.x, z: PAD.z, turun: 6.4, parkir: {x: 9.4, z: -21.8, h: -Math.PI / 2}},
-      jalan: {pusat: ROAD, sudut: ROAD_R},
+      jalan: {pusat: ROAD, sudut: ROAD_R}, antar: antarLajur,
       kendaraan: armada, misi: MISI, sapaan: sights,
       tercebur: {say: 'Byur! Ayo kembali ke kota.', text: '💦 Byur!'},
       sesi() {
@@ -103,8 +104,8 @@ export const kota = {
         S.goal = i ? i.goal : 'stars'; savedStars = i ? i.savedStars : 0; sparkle = 0; inWash = false; hud();
       },
       keluar() { S.ingat.kota = {stars: S.stars, goal: S.goal, savedStars}; },
-      misiMulai() { stars.visible = false; },
-      misiUsai() { stars.visible = true; hud(); },
+      misiMulai(def) { stars.visible = false; if (def.id === 'pemadam') dunia.tiang(false); },
+      misiUsai() { stars.visible = true; dunia.tiang(true); hud(); },
       // sapaan saat mulai; dipanggil sekali setelah jeda singkat
       halo() {
         const t = keyboardOnly() ? 'Halo! Ayo cari bintang! Tekan tombol panah. Spasi untuk lompat.' : 'Halo! Ayo cari bintang! Geser jarimu untuk jalan.';

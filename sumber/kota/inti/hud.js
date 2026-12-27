@@ -8,7 +8,7 @@ export function cari(stage) {
   const q = id => stage.querySelector(id);
   R.ui = {stage, view: q('#kotaView'), stars: q('#kotaStars'), say: q('#kotaSay'), sayText: q('#kotaSayText'), joy: q('#kotaJoy'), knob: q('#kotaJoy i'),
     finger: q('#kotaFinger'), act: q('#kotaAct'), skip: q('#kotaSkip'), horn: q('#kotaHorn'), fade: q('#kotaFade'), big: q('#kotaBig'),
-    stiker: q('#kotaStiker'), keluar: q('#kotaKeluar'), ronde: q('#kotaRonde'), pilih: q('#kotaPilih')};
+    stiker: q('#kotaStiker'), keluar: q('#kotaKeluar'), ronde: q('#kotaRonde'), pilih: q('#kotaPilih'), lampu: q('#kotaLampu')};
   lama = {misi: '', stiker: ''};
 }
 export function balon(short) { const u = R.ui; u.sayText.textContent = short; u.say.classList.remove('pop'); void u.say.offsetWidth; u.say.classList.add('pop'); }
@@ -64,6 +64,14 @@ export function pilih(opsi, fn) {
     b.addEventListener('click', e => { if (!e.detail) fn(i); });
     box.appendChild(b);
   });
+}
+// gambar lampu besar di layar, menyala sama dengan lampu di jalan ('' = sembunyi)
+export function lampu(nyala) {
+  const el = R.ui.lampu;
+  if (!el || el.dataset.nyala === nyala) return;
+  el.dataset.nyala = nyala; el.hidden = !nyala;
+  R.ui.stage.classList.toggle('berlampu', !!nyala);
+  if (nyala) el.setAttribute('aria-label', 'Lampu ' + nyala);
 }
 export function goyang(i) { const b = R.ui.pilih.children[i]; if (b) { b.classList.remove('goyang'); void b.offsetWidth; b.classList.add('goyang'); } }
 export function sorot(i) { const b = R.ui.pilih.children[i]; if (b) b.classList.add('sorot'); }
