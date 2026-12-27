@@ -1,16 +1,13 @@
 import {Group,Mesh,MeshLambertMaterial,MeshBasicMaterial,CanvasTexture,BufferGeometry,Float32BufferAttribute,SphereGeometry,BackSide,InstancedMesh,Object3D,SRGBColorSpace,DoubleSide,PlaneGeometry,Color} from 'three';
-import {Bld} from './geo.js';
+import {Bld} from '../geo.js';
 
 export const ROAD = 17, ROAD_R = 6, ROAD_W = 6, FENCE = 33, LIMIT = 32.55;
 export const PAD = {x: 0, z: -27};
 export const WASH = {x: ROAD, z: 2, half: 3.2};
 
-// Benda padat: kotak sejajar sumbu {x0,x1,z0,z1,y0,y1}
-export const solids = [];
-// Lis atap: hanya dihindari kamera, pemain tidak menabraknya
-export const eaves = [];
-// Benda yang dipudarkan bila menutupi pemain (pohon, kanopi toko, tempat cuci)
-export const faders = [];
+// Benda padat: kotak sejajar sumbu {x0,x1,z0,z1,y0,y1}. Lis atap: hanya dihindari kamera.
+// Pudar: benda yang dibuat tembus bila menutupi pemain (pohon, kanopi toko, tempat cuci).
+let solids, eaves, faders;
 const faderMat = opt => new MeshLambertMaterial({transparent: true, vertexColors: true, ...opt});
 function fader(parts, x, z, w, d, y0, y1) {
   faders.push({x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y0, y1, o: 1, parts});
@@ -19,7 +16,7 @@ const solid = (x, z, w, d, y1, y0 = 0, cam = true) => { solids.push({x0: x - w /
 
 // Kendaraan hiasan: disebut namanya saat didekati
 export const sights = [
-  {x: -13, z: -27.6, r: 6.5, say: 'Itu bus sekolah!', text: '🚌 Bus!'},
+  {x: -13, z: -27.6, r: 6.5, say: 'Itu bus wisata!', text: '🚌 Bus!'},
   {x: 13.2, z: -27.6, r: 6.5, say: 'Itu mobil pemadam kebakaran!', text: '🚒 Pemadam!'},
   {x: -26.5, z: 26.5, r: 7, say: 'Itu ekskavator! Tukang keruk tanah.', text: '🚜 Ekskavator!'}
 ];
@@ -68,14 +65,6 @@ function shadowBatch() {
     }
   };
 }
-export function softTexture(soft = .55) {
-  const c = document.createElement('canvas'); c.width = c.height = 64;
-  const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 32 * soft, 32, 32, 32);
-  gr.addColorStop(0, 'rgba(10,30,50,1)'); gr.addColorStop(1, 'rgba(10,30,50,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-  return new CanvasTexture(c);
-}
-
 // Papan bergambar (tanpa tulisan): satu atlas 4x2
 function signAtlas() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256;
@@ -178,37 +167,15 @@ function tree(sh, x, z, kind, s = 1) {
   sh.add(x + .4, z + .4, 3.6 * s, 3.6 * s);
 }
 
-function wheel(b, x, y, z, r, ry = 0) {
-  b.cyl('#2b3346', x, y, z, r, r, .5, 12, 0, ry, Math.PI / 2);
-  b.cyl('#e8eef7', x, y, z, r * .45, r * .45, .56, 8, 0, ry, Math.PI / 2);
-}
-function vehicles(b, sh) {
-  // bus sekolah
-  let x = -13, z = -27.6;
-  b.box('#ffc928', x, 1.75, z, 6.8, 2.3, 2.6, .35, 0, .15); b.box('#fff3c4', x, 3.02, z, 6.2, .3, 2.3, .12);
-  b.box('#e8364f', x, 1.2, z, 6.9, .22, 2.68, 0);
-  for (let i = 0; i < 4; i++) b.box('#9fdcff', x - 2.3 + i * 1.3, 2.3, z, 1.02, .85, 2.68, .08);
-  b.box('#9fdcff', x + 3.38, 2.25, z, .12, .95, 2.1, .04);
-  for (const dx of [-2.2, 2.2]) for (const dz of [-1.2, 1.2]) wheel(b, x + dx, .62, z + dz, .62, Math.PI / 2);
-  for (const dz of [-.8, .8]) b.ball('#fff6c0', x + 3.42, 1.2, z + dz, .2, 0);
-  solid(x, z, 7, 3, 3.2); sh.add(x + .5, z + .5, 9, 4.8);
-  // pemadam
-  x = 13.2;
-  b.box('#e5333f', x - .8, 1.55, z, 4.6, 1.7, 2.6, .25, 0, .18); b.box('#e5333f', x + 2.45, 1.8, z, 1.8, 2.3, 2.6, .4, 0, .15);
-  b.box('#9fdcff', x + 3.3, 2.35, z, .2, .8, 2.1, .06); b.box('#9fdcff', x + 2.45, 2.35, z, 1.2, .8, 2.68, .08);
-  b.box('#fff', x - .8, 1.2, z, 4.7, .24, 2.68, 0); b.box('#35b4ff', x + 2.4, 3.12, z, .6, .3, 1.4, .1);
-  for (const dz of [-.55, .55]) b.box('#dfe6f2', x - .9, 2.95, z + dz, 4.8, .14, .14, 0);
-  for (let i = 0; i < 9; i++) b.box('#dfe6f2', x - 3 + i * .52, 2.95, z, .12, .1, 1.1, 0);
-  for (const dx of [-2.2, 2.2]) for (const dz of [-1.2, 1.2]) wheel(b, x + dx, .62, z + dz, .62, Math.PI / 2);
-  solid(x, z, 6.9, 3, 3.3); sh.add(x + .5, z + .5, 9, 4.8);
-  // ekskavator
-  x = -26.5; z = 26.5;
-  for (const dz of [-1.1, 1.1]) { b.box('#39415a', x, .5, z + dz, 4, .9, .75, .4); for (const dx of [-1.3, 0, 1.3]) b.cyl('#aab4c8', x + dx, .5, z + dz, .25, .25, .82, 8, Math.PI / 2); }
-  b.box('#ffb400', x - .4, 1.35, z, 3.1, .85, 2.2, .25, 0, .15); b.box('#ffb400', x - .9, 2.45, z + .45, 1.6, 1.4, 1.2, .2); b.box('#9fdcff', x - .85, 2.6, z + .45, 1.68, .75, 1.0, .08);
-  b.rbox('#ffc928', x + 1.45, 2.55, z - .55, .45, 2.9, .45, .12, 0, 0, -.75); b.rbox('#ffc928', x + 2.85, 2.45, z - .55, .38, 2.4, .38, .1, 0, 0, .45);
-  b.box('#7a8399', x + 3.45, 1.2, z - .55, 1.2, .7, 1.1, .25);
-  solid(x + .2, z, 5.2, 3.2, 3.4); sh.add(x + .5, z + .5, 7.4, 5.4);
+// Tempat parkir bus, pemadam, dan ekskavator: hanya kotak padat. Modelnya kendaraan terpisah (kendaraan3d.js).
+function parkiran(b, sh) {
+  const kotak = {};
+  solid(-13, -27.6, 7, 3, 3.2); kotak.bus = solids[solids.length - 1];
+  solid(13.2, -27.6, 6.9, 3, 3.3); kotak.pemadam = solids[solids.length - 1];
+  const x = -26.5, z = 26.5;
+  solid(x + .2, z, 5.2, 3.2, 3.4); kotak.ekskavator = solids[solids.length - 1];
   b.cone('#c98d52', x + 1.2, .7, z - 3, 1.5, 1.4, 9); solid(x + 1.2, z - 3, 2.2, 2.2, 1.3);
+  return kotak;
 }
 
 function playground(b, sh) {
@@ -282,8 +249,8 @@ function launchPad(b, sh, signs) {
   sh.add(x + 1, z + .5, 8, 8, .29);
 }
 
-export function buildWorld() {
-  solids.length = eaves.length = faders.length = 0;
+export function bangun(soft, lambert) {
+  solids = []; eaves = []; faders = [];
   const b = new Bld(), sh = shadowBatch(), signs = signBatch(), g = new Group();
   // pulau: pasir lalu rumput
   slab(b, '#ffe3a1', 33.8, 3, -1.6, -.05, '#e9b869');
@@ -298,7 +265,8 @@ export function buildWorld() {
   for (let k = -9; k <= 9; k += 3) for (const s of [-ROAD, ROAD]) { b.box('#ffe066', k, .048, s, 1.4, .012, .22, 0); b.box('#ffe066', s, .048, k, .22, .012, 1.4, 0); }
   for (let q = 0; q < 4; q++) for (let i = 1; i < 6; i += 2) { const a = (q + i / 6) * Math.PI / 2, c = ROAD - ROAD_R, cx = [c, -c, -c, c][q], cz = [c, c, -c, -c][q]; b.box('#ffe066', cx + Math.cos(a) * ROAD_R, .048, cz + Math.sin(a) * ROAD_R, .22, .012, 1.2, 0, -a); }
   // zebra cross
-  for (let i = -2; i <= 2; i++) { b.box('#fff', i * 1, .05, 17, .55, .014, 5, 0); }
+  // garis sejajar arah laju (sumbu x), berjajar melintasi jalan
+  for (let i = -2; i <= 2; i++) b.box('#fff', 0, .05, 17 + i * 1.12, 3.4, .014, .55, 0);
   // jalan setapak taman
   b.box('#f3d9a4', 0, .02, 0, 2.6, .016, 28, 0); b.box('#f3d9a4', 0, .025, 1, 28, .016, 2.6, 0); b.cyl('#f3d9a4', 0, .03, 1, 3.2, 3.2, .016, 20);
   // ke landasan
@@ -313,7 +281,7 @@ export function buildWorld() {
     [-15.5, 27, 2, '#ff9d8a', '#c9405a', 3.6, 0], [-5, 27, 2, '#a9dcff', '#4466cc', 4.4, null], [5.5, 27, 2, '#ffe08a', '#e8364f', 3.5, 1], [15.5, 27, 2, '#d5f0a0', '#c46b2e', 4.5, null]];
   houses.forEach(h => house(b, sh, signs, ...h));
   const tex = signAtlas();
-  vehicles(b, sh); playground(b, sh); fountain(b, sh); carWash(tex); garage(b, sh, signs); launchPad(b, sh, signs);
+  const parkir = parkiran(b, sh); playground(b, sh); fountain(b, sh); carWash(tex); garage(b, sh, signs); launchPad(b, sh, signs);
 
   [[-11.3, -12, 0], [11.6, -3.4, 1], [-11.5, 11.5, 2], [11.5, 11.5, 0], [-11.5, 2, 1], [11.5, -13, 2]].forEach(([x, z, k]) => tree(sh, x, z, k));
   [[-27.5, -27.5, 0], [27.5, -27.5, 0], [22.5, -27.5, 1], [-22, -28, 1], [-31, 0.5, 1], [31, .5, 2], [28.5, -22.5, 1], [-28.5, -22, 2], [-31, 11.2, 0], [0, 31, 2], [-10.3, 31, 1], [10.5, 31, 0]].forEach(([x, z, k]) => tree(sh, x, z, k, .95));
@@ -338,8 +306,6 @@ export function buildWorld() {
   for (const [x, z, s] of [[-52, -34, 1], [50, -46, 1.4], [56, 26, .9]]) { b.cyl('#ffe3a1', x, -.6, z, 6 * s, 7 * s, 1.2, 10); b.cone('#5cc75c', x, 2 * s, z, 3.4 * s, 4.4 * s, 8); b.cone('#46b64f', x + 3 * s, 1.3 * s, z + s, 2 * s, 2.8 * s, 7); }
   for (const [x, z, c] of [[-20, -46, '#e8364f'], [44, 2, '#2f80ed'], [-46, 18, '#ff8c2b']]) { b.box(c, x, -.3, z, 4, 1, 1.7, .45); b.box('#fff', x, .5, z, 1.6, .7, 1.2, .2); b.cyl('#8a5a32', x + .6, 1.6, z, .08, .08, 2.4, 5); b.tri('#fff', [x + .65, 2.8, z], [x + .65, 1.1, z], [x + 2, 1.2, z]); b.tri('#fff', [x + .65, 1.1, z], [x + .65, 2.8, z], [x + 2, 1.2, z]); }
 
-  const soft = softTexture();
-  const lambert = new MeshLambertMaterial({vertexColors: true});
   const city = new Mesh(b.geometry(), lambert);
   g.add(city, sh.mesh(soft), signs.mesh(tex));
   for (const f of faders) g.add(...f.parts);
@@ -385,5 +351,7 @@ export function buildWorld() {
   const sky = new Mesh(skyG, new MeshBasicMaterial({vertexColors: true, side: BackSide, fog: false, transparent: true, depthWrite: false}));
   sky.renderOrder = -1; sky.frustumCulled = false;
 
-  return {group: g, sky, tick, soft, lambert};
+  // landasan: roket itu sendiri adalah mesh inti, kotaknya milik zona
+  solid(PAD.x, PAD.z, 3.4, 3.4, 9);
+  return {group: g, sky, tick, solids, eaves, faders, parkir};
 }

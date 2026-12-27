@@ -1,6 +1,8 @@
-import {BufferGeometry,Float32BufferAttribute,Matrix4,Matrix3,Vector3,Euler,Quaternion,Color,CylinderGeometry,ConeGeometry,IcosahedronGeometry,SphereGeometry,TorusGeometry,BoxGeometry} from 'three';
+import {BufferGeometry,Float32BufferAttribute,Int8BufferAttribute,Uint16BufferAttribute,Matrix4,Matrix3,Vector3,Euler,Quaternion,Color,CylinderGeometry,ConeGeometry,IcosahedronGeometry,SphereGeometry,TorusGeometry,BoxGeometry} from 'three';
 
 const cache = new Map();
+// bentuk sumber hanya perlu selama membangun
+export const kosongkanCache = () => cache.clear();
 const cached = (k, make) => { let g = cache.get(k); if (!g) { g = make(); if (g.index) g = g.toNonIndexed(); cache.set(k, g); } return g; };
 
 // Balok bersudut tumpul (44 segitiga): tepinya menangkap cahaya sehingga tidak terlihat seperti kotak polos
@@ -72,11 +74,19 @@ export class Bld {
     return this;
   }
   quad(color, a, b, c, d) { return this.tri(color, a, b, c).tri(color, a, c, d); }
-  geometry() {
+  // bawaan: normal 4 bita dan warna 6 bita per titik; penuh = Float32 untuk geometri yang diubah sesudahnya
+  geometry(penuh) {
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(this.p, 3));
-    g.setAttribute('normal', new Float32BufferAttribute(this.n, 3));
-    g.setAttribute('color', new Float32BufferAttribute(this.c, 3));
+    if (penuh) {
+      g.setAttribute('normal', new Float32BufferAttribute(this.n, 3));
+      g.setAttribute('color', new Float32BufferAttribute(this.c, 3));
+    } else {
+      const v = this.p.length / 3, n = new Int8Array(v * 4), c = new Uint16Array(v * 3);
+      for (let i = 0; i < v; i++) for (let k = 0; k < 3; k++) { n[i * 4 + k] = Math.round(this.n[i * 3 + k] * 127); c[i * 3 + k] = Math.round(Math.min(1, this.c[i * 3 + k]) * 65535); }
+      g.setAttribute('normal', new Int8BufferAttribute(n, 4, true));
+      g.setAttribute('color', new Uint16BufferAttribute(c, 3, true));
+    }
     g.computeBoundingSphere();
     return g;
   }

@@ -1,7 +1,7 @@
 import {Group,Mesh,MeshLambertMaterial,MeshBasicMaterial,InstancedMesh,Object3D,PlaneGeometry,IcosahedronGeometry,Color,DynamicDrawUsage,TorusGeometry} from 'three';
 import {Bld,starGeometry} from './geo.js';
 
-const mesh = (b, mat) => new Mesh(b.geometry(), mat);
+const mesh = (b, mat, penuh) => new Mesh(b.geometry(penuh), mat);
 
 // Anak astronot: depan = +z
 export function makeKid(mat) {
@@ -71,7 +71,7 @@ export function makeRocket(mat) {
   g.add(mesh(b, mat));
   const f = new Bld();
   f.cone('#ff8c1f', 0, -1.15, 0, 1.05, 3.2, 10); f.cone('#ffe34d', 0, -.6, .02, .72, 2.1, 10);
-  const flame = mesh(f, new MeshBasicMaterial({vertexColors: true, fog: false}));
+  const flame = mesh(f, new MeshBasicMaterial({vertexColors: true, fog: false}), true);
   // kerucut dibalik: ujung ke bawah
   flame.geometry.scale(1, -1, 1); flame.geometry.translate(0, -1.2, 0);
   const idx = flame.geometry.attributes.position, col = flame.geometry.attributes.color;
@@ -96,20 +96,23 @@ export function makeStars(n) {
 
 // Partikel bersama: debu, busa, air, asap, kilau
 export function makeParticles(n = 170) {
+  let aktif = n;
   const m = new InstancedMesh(new IcosahedronGeometry(1, 0), new MeshLambertMaterial({emissive: '#777'}), n), o = new Object3D(), white = new Color('#fff');
   m.instanceMatrix.setUsage(DynamicDrawUsage); m.frustumCulled = false;
   const list = [];
   o.scale.setScalar(0); o.updateMatrix();
   for (let i = 0; i < n; i++) { list.push({life: 0, max: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, s: 1, grav: 0}); m.setMatrixAt(i, o.matrix); m.setColorAt(i, white); }
   let next = 0;
-  const col = new Color();
+  // warna diurai sekali saja, bukan tiap partikel
+  const palet = new Map();
+  const warna = c => { let w = palet.get(c); if (!w) { w = new Color(c); palet.set(c, w); } return w; };
   return {
     mesh: m,
     emit(color, x, y, z, vx, vy, vz, size, life, grav = 0) {
-      const i = next; next = (next + 1) % n;
+      const i = next; next = (next + 1) % aktif;
       const p = list[i];
       p.x = x; p.y = y; p.z = z; p.vx = vx; p.vy = vy; p.vz = vz; p.s = size; p.life = p.max = life; p.grav = grav;
-      m.setColorAt(i, col.set(color)); m.instanceColor.needsUpdate = true;
+      m.setColorAt(i, warna(color)); m.instanceColor.needsUpdate = true;
     },
     step(dt) {
       for (let i = 0; i < n; i++) {
@@ -121,6 +124,8 @@ export function makeParticles(n = 170) {
         m.instanceMatrix.needsUpdate = true;
       }
     },
+    // kualitas rendah: partikel lebih sedikit
+    batas(k) { aktif = Math.min(n, k); next %= aktif; m.count = aktif; },
     clear() { o.scale.setScalar(0); o.updateMatrix(); for (let i = 0; i < n; i++) { list[i].life = 0; m.setMatrixAt(i, o.matrix); } m.instanceMatrix.needsUpdate = true; }
   };
 }
@@ -138,7 +143,7 @@ export function makeArrows() {
   chev(-.3, '#ffffff'); chev(.45, '#ffd21f');
   const b = new Bld();
   b.box('#ffd21f', 0, .65, 0, .55, .9, .35, .08); b.cone('#ffd21f', 0, -.15, 0, .7, .8, 4, Math.PI / 4);
-  const down = new Mesh(b.geometry(), new MeshBasicMaterial({vertexColors: true, fog: false}));
+  const down = new Mesh(b.geometry(true), new MeshBasicMaterial({vertexColors: true, fog: false}));
   const g = down.geometry.attributes.position;
   // balik kerucut agar menunjuk ke bawah
   for (let i = 0; i < g.count; i++) if (g.getY(i) < .26) g.setY(i, -.3 - g.getY(i));

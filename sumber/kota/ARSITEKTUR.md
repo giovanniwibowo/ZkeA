@@ -1,0 +1,53 @@
+# Kota Roket: peta kode
+
+Aturan arah: zona dan misi boleh memakai inti; inti tidak mengimpor zona. Hanya `main.js` yang mendaftarkan kota.
+
+## Peta modul
+| Berkas | Isi |
+|---|---|
+| `main.js` | titik masuk kota.js, `window.KOTA` (start/stop/pause/tick/state, daftar/muat/pindah, T, inti, dev) |
+| `inti/putaran.js` | mulai/berhenti/jeda, langkah 1/60, gambar, renderer, aset inti, konteks hilang |
+| `inti/keadaan.js` | `R` (acuan), `S, P, C, cam, input` (objek tetap) |
+| `inti/gerak.js` | jalan kaki, `stepKendaraan` (semua kendaraan), bantuan jalan/lajur, tombol besar |
+| `inti/kendaraan.js` | angka rasa berkendara per kendaraan (baris `mobil` jangan diubah) |
+| `inti/tabrak.js`, `inti/kamera.js` | grid sel 4 unit, dorong keluar; kamera otomatis dan pemudaran |
+| `inti/dunia.js` | pose, sapaan, panah, penanda misi |
+| `inti/zona.js`, `inti/sumber.js` | daftar/muat/pasang/lepas/pindah zona; pencatat sumber daya GPU |
+| `inti/misi.js` | mesin misi + `alat` |
+| `inti/roket.js` | hitung mundur, terbang, angkasa (dibuat saat meluncur, dilepas saat mendarat) |
+| `inti/hud.js`, `masukan.js`, `suara.js` | DOM; sentuh/papan ketik; nada dan antrean ucapan |
+| `inti/mutu.js`, `simpan.js`, `kolam.js` | kualitas adaptif; `zkea_kota` v1; kolam InstancedMesh |
+| `inti/api.js`, `bersama.js` | yang boleh diimpor bundel zona lain (`'kota-inti'`, `'three'`) |
+| `kota/zona.js`, `bangun.js`, `kendaraan3d.js` | zona kota: bintang, cuci, mobil; dunia; bus, pemadam, ekskavator |
+| `misi/*.js` | satu berkas per misi; `daftar.js` |
+| `geo.js, actors.js, space.js, icons.js` | pembuat geometri, aktor, angkasa, ikon |
+
+## Menambah misi
+1. Isi `misi/<id>.js` (antarmuka di `/home/claude/work/kota/MISI_SIAP.txt`, contoh `misi/bus.js`).
+2. Misi baru di luar empat yang ada: tambah satu baris di `misi/daftar.js`. Ikon tombol/stiker ada di `icons.js`.
+3. Jenis langkah: pergi, hitung, pilih, tahan, antar, patuh, tunggu. Jenis baru hanya bila dipakai >= 2 misi.
+4. Selalu bisa selesai: `tolong()` di `inti/misi.js` mengantar pemain ke tujuan langkah (pergi, antar, patuh, tahan bertempat) bila
+   kendaraan tersangkut (didorong tanpa berpindah, jendela 4 dtk) atau langkah lewat 90 dtk.
+5. Benda yang hanya milik satu misi dibuat di mesh sendiri lewat `alat.tambah`, `visible=false` di luar misi (contoh `misi/lampu.js`).
+
+## Menambah zona
+1. `src/<id>/masuk.js`: `window.KOTA.daftar({id, versi: VERSI, buat(alat) {...}})`, impor hanya dari `'three'` dan `'kota-inti'`.
+   Nama yang belum diekspor ditambah di `bersama.js` / `inti/api.js`.
+2. Daftarkan nama berkas di `BERKAS` (`inti/zona.js`) dan di `dev/build.sh`.
+3. `buat(alat)` mengembalikan: `id, grup, padat, lis, pudar, fisika{gravitasi,lompat,laju,batas,tepi,pagar,lowong,amanBatas,aman}, tanah(x,z),
+   langit{bg,senja,malam,dekat,jauh,kubah}, mulai, landasan{x,z,turun,parkir}, jalan|null, kendaraan[], misi[], sapaan[], tercebur,
+   halo(), langkah(dt), gambar(dt), tampil(b), sudahNyetir(), meluncur(), pulang(), petunjuk(), tujuan(), lepas()`;
+   opsional `sesi(), masuk(dari), keluar(), misiMulai(def), misiUsai(def)`. Contoh terkecil: `dev/zona-uji.src.js`.
+4. Kepemilikan: semua yang ada di `grup` dilepas otomatis. Tekstur/material yang tidak menempel di `grup` catat lewat `alat.sumber.pakai(x)`.
+   Aset inti (`alat.lambert`, `alat.lembut`) bertanda `userData.inti`, jangan dilepas.
+5. Pindah: `KOTA.pindah(id)` (muat skrip, lepas zona lama, pasang yang baru). Skrip versi lain ditolak.
+
+Belum ada (Tahap 2): pilihan tujuan setelah peluncuran di `inti/roket.js`, dan membangun kota bertahap saat pulang (sekarang `pasang` sinkron).
+
+## Anggaran (`dev/anggaran.py`)
+kota <= 60 draw call / 60.000 segitiga; bulan <= 50 / 50.000; kota.js <= 200.000 B gzip; bulan.js <= 40.000 B;
+heap naik < 3 MB per 10 menit; langkah simulasi <= 0,3 ms; memori GPU sama setelah 10x pindah zona.
+
+## Uji (dari `dev/`)
+`build.sh` (juga menulis `KOTA_V` ke `kotaui.js`; kota.js, bulan.js, kotaui.js dirilis bersama) · `jejak.py` (gerak bit demi bit terhadap v14) ·
+`lama.sh` (alur lama) · `empat_uji.py` (empat misi lewat sentuhan, berurutan, acak, keluar tiap langkah) · `misi_uji.py <id>` · `mesin_uji.py` · `tahan_uji.py` · `anggaran.py` · `fondasi.sh <uji>` (tanpa misi yang belum jadi).

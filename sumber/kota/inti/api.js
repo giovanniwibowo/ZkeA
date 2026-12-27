@@ -1,0 +1,9 @@
+// Bagian inti yang boleh dipakai zona lain: import {...} from 'kota-inti'
+export {Bld,starGeometry} from '../geo.js';
+export {R,S,P,C,cam,input,pulangkan} from './keadaan.js';
+export {PI,TAU,WORDS,clamp,wrap,ease,smooth} from './util.js';
+export {PAR,buatSt} from './kendaraan.js';
+export {say,tone} from './suara.js';
+export {keyboardOnly,bintang,flash,big} from './hud.js';
+export {simpanan,tulisSimpanan} from './simpan.js';
+export {makeKolam} from './kolam.js';
