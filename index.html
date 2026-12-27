@@ -1013,7 +1013,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 @media(prefers-reduced-motion:reduce){.lab-tara,.lab-tara *,.lab-grab .lab-halo,.lab-wave,.lab-bob,.lab-bubl,.lab-pop,.lab-spin,.lab-stir{animation:none!important;}}
 
 /* ══════════════ v14: UBIN LEBAR KOTA ROKET ══════════════ */
-.tile.t-kota{grid-column:1/-1;flex-direction:row;align-items:center;--t:#3fae5a;--d:#26793a;overflow:hidden;}
+.tile.t-kota{grid-column:1/-1;flex-direction:row;align-items:center;--t:#1f7a3c;--d:#145428;overflow:hidden;}
 .tiles.n9 .t-kota .tile-art,.t-kota .tile-art{flex:none;width:56%;padding:0;}
 .tiles .tile.t-kota .tile-label{flex:1;background:none;color:#fff;text-align:left;font-size:clamp(20px,6vw,30px);padding:6px 10px;text-shadow:0 2px 0 rgba(0,60,20,.55);}
 .tiles .t-kota .tile-art svg{height:clamp(58px,10.5vh,120px)!important;width:100%;}
@@ -1026,6 +1026,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 @media(max-height:600px) and (max-width:699px) and (orientation:portrait){.tiles.n9 .tile:not(.t-kota) .tile-art svg{height:54px;}.tiles .t-kota .tile-art svg{height:50px!important;}}
 @media(max-height:480px) and (orientation:landscape){.tiles.n9 .tile .tile-label{font-size:12.8px!important;letter-spacing:-.1px;}}
 @media(min-width:1000px) and (min-height:481px) and (orientation:landscape){.tiles.n9 .tile .tile-label{font-size:18px!important;white-space:nowrap;padding:8px 2px 10px!important;}}
+@media(max-height:480px) and (orientation:landscape){.tiles.n9 .tile .tile-label{font-size:clamp(11.5px,1.85vw,14.5px)!important;letter-spacing:-.2px;}}
 /* ── KOTA ROKET ── */
 #kotaGame{background:#cdefff;}
 #kotaGame .hdr-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
@@ -1049,7 +1050,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 #kotaHorn{right:max(28px,env(safe-area-inset-right,0px));bottom:138px;width:72px;height:72px;background:#fff;box-shadow:0 5px 0 #b9a0e0,0 8px 14px rgba(0,30,60,.25);}
 #kotaHorn svg{width:46px;height:46px;pointer-events:none;}
 #kotaHorn:active{transform:translateY(3px);}
-#kotaHorn[hidden],#kotaJoy[hidden],#kotaPanel[hidden]{display:none;}
+#kotaHorn[hidden],#kotaJoy[hidden],#kotaPanel[hidden],#kotaSkip[hidden]{display:none;}
+#kotaSkip{position:absolute;z-index:3;right:10px;top:70px;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;}
+#kotaSkip svg{width:30px;height:30px;pointer-events:none;}
+/* sebelum siap atau di balik panel, tombol dan balon tidak tampil */
+#kotaStage:not(.ready)>#kotaSay,#kotaStage:not(.ready)>#kotaAct,#kotaStage:not(.ready)>#kotaStars,#kotaStage:not(.ready)>#kotaFinger,#kotaStage.blocked>#kotaSay,#kotaStage.blocked>#kotaAct,#kotaStage.blocked>#kotaStars,#kotaStage.blocked>#kotaFinger,#kotaStage.blocked>#kotaHorn,#kotaStage.blocked>#kotaSkip{visibility:hidden;}
 #kotaJoy{position:absolute;z-index:2;left:0;top:0;width:0;height:0;pointer-events:none;}
 #kotaJoy::before,#kotaJoy i{content:'';position:absolute;border-radius:50%;}
 #kotaJoy::before{left:-66px;top:-66px;width:126px;height:126px;border:3px solid rgba(255,255,255,.95);background:rgba(20,60,110,.18);}
@@ -1071,7 +1076,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 #kotaFade.go{animation:kotaFade .7s ease-out;}
 @keyframes kotaFade{0%{opacity:.95;}100%{opacity:0;}}
 #kotaStage.flying #kotaStars,#kotaStage.flying #kotaSay{top:8px;}
-#kotaStage.flying #kotaStars{display:none;}
+#kotaStage.flying #kotaStars,#kotaStage.flying #kotaAct,#kotaStage.flying #kotaJoy{display:none;}
 #kotaPanel{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(20,50,90,.5);overflow:auto;}
 .kota-card{background:#fff;border-radius:24px;padding:16px 20px;width:min(100%,340px);text-align:center;margin:auto;}
 .kota-card h2{font-size:22px;color:#1d3557;margin:6px 0;}
@@ -1090,10 +1095,25 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
   #kotaSay{left:auto;right:8px;top:8px;transform:none;max-width:56%;}
   @keyframes kotaPop{50%{transform:scale(1.06);}}
   #kotaBig{font-size:96px;top:22%;}
+  #kotaSkip{right:auto;left:10px;top:8px;}
   #kotaAct{width:92px;height:92px;bottom:12px;}
   #kotaHorn{right:max(122px,env(safe-area-inset-right,0px));bottom:14px;width:68px;height:68px;}
 }
-@media(prefers-reduced-motion:reduce){#kotaSay.pop,#kotaPanel.wait .kota-ship,#kotaFinger span,#kotaBig.go{animation:none;}#kotaBig.go{opacity:1;}#kotaFade.go{animation-duration:.3s;}}
+/* tablet: balon, bintang, dan peragaan jari lebih besar */
+@media(min-width:700px) and (min-height:600px){
+  #kotaSay{font-size:25px;min-height:74px;max-width:560px;top:64px;border-radius:40px;padding:6px 22px 6px 10px;}
+  #kotaSay svg{width:64px;height:52px;}
+  #kotaSay i{font-size:20px;}
+  #kotaStars{font-size:32px;}
+  #kotaFinger[data-k=joy]{left:24%;bottom:170px;scale:1.6;}
+  #kotaFinger[data-k=tap]{scale:1.5;}
+}
+@media(prefers-reduced-motion:reduce){
+  #kotaSay.pop,#kotaPanel.wait .kota-ship,#kotaFinger[data-k] span{animation:none;}
+  #kotaBig.go{animation:kotaBigStill 1s linear;}
+  #kotaFade.go{animation-duration:.3s;}
+}
+@keyframes kotaBigStill{0%,80%{opacity:1;}100%{opacity:0;}}
 </style>
 <!-- ══════════════ HTML SCREENS ══════════════ -->
 <body>
@@ -1442,6 +1462,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
     <button id="kotaHorn" aria-label="Klakson" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 25h12l20-14v42L20 39H8Z" fill="#7a3fc0"/><path d="M47 22q8 10 0 20M53 14q15 18 0 36" stroke="#7a3fc0" stroke-width="5" fill="none" stroke-linecap="round"/></svg></button>
     <button id="kotaAct" aria-label="Lompat"></button>
     <div id="kotaFade" aria-hidden="true"></div>
+    <button id="kotaSkip" aria-label="Lewati penerbangan" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14l22 18-22 18ZM30 14l22 18-22 18Z" fill="#2457c5"/><rect x="52" y="14" width="6" height="36" rx="3" fill="#2457c5"/></svg></button>
     <div id="kotaPanel" hidden>
       <div class="kota-card">
         <div id="kotaArt" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#bfeaff"/><path d="M10 92q50-22 100 0v8q-50 28-100 0Z" fill="#8ed65c"/><g class="kota-ship"><path d="M60 14c15 13 18 30 15 52H45c-3-22 0-39 15-52Z" fill="#fff" stroke="#3b4a7a" stroke-width="3"/><circle cx="60" cy="40" r="8" fill="#35b4ff"/><path d="M46 52L32 76l16-7ZM74 52l14 24-16-7Z" fill="#e8303f"/><path d="M50 69h20l-10 20Z" fill="#ff9a1f"/></g></svg></div>
@@ -6287,18 +6308,25 @@ function labColorHint() {
 }
 
 // ── KOTA ROKET: memuat mesin 3D hanya saat dibuka ──
-let kotaLoad = null, kotaRun = 0;
+let kotaLoad = null, kotaRun = 0, kotaTalk = 0;
 const kotaEl = id => document.getElementById(id);
+// Panel diucapkan setelah jeda singkat agar nama permainan dari ubin tidak terpotong
+function kotaTell(text) {
+  clearTimeout(kotaTalk);
+  kotaTalk = setTimeout(() => { if (!document.hidden && activeScreen() === 'kotaGame') speakFact(text); }, 1200);
+}
 function kotaPanel(title, text, go, fn, wait) {
   kotaEl('kotaTitle').textContent = title;
   kotaEl('kotaText').textContent = text;
   const b = kotaEl('kotaGo'), p = kotaEl('kotaPanel');
   b.hidden = !go; b.textContent = go || ''; b.onclick = fn || null;
   p.classList.toggle('wait', !!wait); p.hidden = false;
+  kotaEl('kotaStage').classList.add('blocked');
+  clearTimeout(kotaTalk);
   kotaEl('kotaPauseBtn').disabled = true;
   if (go) b.focus({preventScroll: true});
 }
-function kotaHide() { kotaEl('kotaPanel').hidden = true; kotaEl('kotaPauseBtn').disabled = false; }
+function kotaHide() { clearTimeout(kotaTalk); kotaEl('kotaStage').classList.remove('blocked'); kotaEl('kotaPanel').hidden = true; kotaEl('kotaPauseBtn').disabled = false; }
 function kotaWebgl() {
   try {
     const gl = document.createElement('canvas').getContext('webgl2');
@@ -6326,7 +6354,7 @@ function kotaBoot() {
   const run = ++kotaRun;
   if (!window.KOTA_GL && !(window.KOTA_GL = kotaWebgl())) {
     kotaPanel('Maaf, belum bisa di sini', 'HP atau browser ini belum bisa menampilkan game 3D. Coba di perangkat lain, ya. Permainan lain tetap bisa dimainkan.');
-    speakFact('Maaf, game tiga dimensi belum bisa di perangkat ini.');
+    kotaTell('Maaf, game tiga dimensi belum bisa di perangkat ini. Permainan lain tetap bisa dimainkan.');
     return;
   }
   kotaPanel('Membangun kota…', 'Tunggu sebentar, ya.', '', null, true);
@@ -6338,10 +6366,11 @@ function kotaBoot() {
     if (run !== kotaRun) return;
     console.warn(e);
     kotaPanel('Kotanya belum terbuka', 'Periksa internetmu, lalu coba lagi.', '🔁 Coba lagi', kotaBoot);
+    kotaTell('Kotanya belum terbuka. Tekan tombol coba lagi, ya.');
   });
 }
 const kotaHooks = {
-  say: (text, tapped) => speakFact(text, tapped),
+  say: (text, tapped, done) => speakFact(text, tapped, done),
   muted: () => muted,
   sound: type => playSound(type),
   audio: () => muted ? null : getAudioCtx(),
@@ -6349,8 +6378,8 @@ const kotaHooks = {
   get reduced() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); },
   togglePause: () => kotaPause(kotaEl('kotaPanel').hidden),
   hidden: () => kotaPause(true),
-  rest: () => { kotaPause(true, 'Istirahat dulu, yuk!', 'Sudah 10 menit. Lihat yang jauh dan minum dulu.'); speakFact('Istirahat dulu, yuk!'); },
-  lost: () => kotaPanel('Gambarnya terhenti', 'Tidak apa-apa. Ayo buka lagi kotanya.', '🔁 Coba lagi', kotaBoot)
+  rest: () => kotaPause(true, 'Istirahat dulu, yuk!', 'Sudah 10 menit. Lihat yang jauh dan minum dulu.'),
+  lost: () => { kotaPanel('Gambarnya terhenti', 'Tidak apa-apa. Ayo buka lagi kotanya.', '🔁 Coba lagi', kotaBoot); kotaTell('Gambarnya terhenti. Tekan tombol coba lagi, ya.'); }
 };
 function kotaPause(b, title, text) {
   if (!window.KOTA || !KOTA.state.ready) return;
@@ -6358,10 +6387,11 @@ function kotaPause(b, title, text) {
     if (KOTA.state.paused) return;
     KOTA.pause(true); stopTTS();
     kotaPanel(title || 'Jeda dulu', text || '', '▶ Lanjut', () => kotaPause(false));
+    kotaTell(title ? title + ' ' + text : 'Jeda dulu. Tekan tombol lanjut kalau sudah siap.');
   } else if (KOTA.state.paused) { kotaHide(); KOTA.pause(false); }
 }
 function kotaStop() {
-  kotaRun++;
+  kotaRun++; clearTimeout(kotaTalk);
   if (window.KOTA) KOTA.stop();
 }
 

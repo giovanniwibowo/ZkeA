@@ -7,8 +7,14 @@ export const WASH = {x: ROAD, z: 2, half: 3.2};
 
 // Benda padat: kotak sejajar sumbu {x0,x1,z0,z1,y0,y1}
 export const solids = [];
-// Penghalang pandangan saja (tajuk pohon): kamera menghindarinya, pemain tidak menabraknya
-export const blockers = [];
+// Lis atap: hanya dihindari kamera, pemain tidak menabraknya
+export const eaves = [];
+// Benda yang dipudarkan bila menutupi pemain (pohon, kanopi toko, tempat cuci)
+export const faders = [];
+const faderMat = opt => new MeshLambertMaterial({transparent: true, vertexColors: true, ...opt});
+function fader(parts, x, z, w, d, y0, y1) {
+  faders.push({x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y0, y1, o: 1, parts});
+}
 const solid = (x, z, w, d, y1, y0 = 0, cam = true) => { solids.push({x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y0, y1, cam}); };
 
 // Kendaraan hiasan: disebut namanya saat didekati
@@ -118,6 +124,8 @@ function house(b, sh, signs, x, z, face, wall, roof, h, sign) {
   const at = (lx, lz) => [x + lx * c + lz * s, z - lx * s + lz * c];
   const part = (col, lx, y, lz, w, hh, d, ch = .08, ao = 0) => { const [px, pz] = at(lx, lz); b.box(col, px, y, pz, w, hh, d, ch, ry, ao); };
   solid(x, z, 6, 6, h + 1.6);
+  const flat = sign != null && sign !== 7;
+  eaves.push({x0: x - 3.4, x1: x + 3.4, z0: z - 3.4, z1: z + 3.4, y0: h, y1: h + (flat ? 1.7 : 2.3), cam: true});
   sh.add(x + .7, z + .7, 9.4, 9.4);
   part('#c9b9a6', 0, .2, 0, 6.2, .4, 6.2, .1);
   part(wall, 0, h / 2 + .2, 0, 5.8, h, 5.8, .28, .22);
@@ -137,7 +145,10 @@ function house(b, sh, signs, x, z, face, wall, roof, h, sign) {
     part('#fff', 0, h + .8, 0, 4.6, .4, 4.6, .15);
     part(roof, -1, h + 1.25, -1, 1.5, .6, 1.5, .15);
     // kanopi bergaris
-    for (let i = 0; i < 6; i++) { const [px, pz] = at(-2.25 + i * .9, 3.3); b.rbox(i % 2 ? '#fff' : roof, px, 2.45, pz, .9, .14, 1.3, 0, .34, ry, 0); }
+    const awn = new Bld();
+    for (let i = 0; i < 6; i++) { const [px, pz] = at(-2.25 + i * .9, 3.3); awn.rbox(i % 2 ? '#fff' : roof, px, 2.45, pz, .9, .14, 1.3, 0, .34, ry, 0); }
+    const [ax, az] = at(0, 3.3);
+    fader([new Mesh(awn.geometry(), faderMat())], ax, az, face % 2 ? 1.4 : 5.4, face % 2 ? 5.4 : 1.4, 2.1, 2.8);
     const [sx, sz] = at(0, 3.08); signs.add(sign, sx, h - .25, sz, 1.7, ry);
   }
   // pintu
@@ -157,12 +168,13 @@ function house(b, sh, signs, x, z, face, wall, roof, h, sign) {
   for (const lx of [-2.45, 2.45]) { const [px, pz] = at(lx, 3.3); b.box('#c9693f', px, .3, pz, .55, .5, .55, .1); b.ball('#3fb65a', px, .72, pz, .36, 0); b.ball(lx < 0 ? '#ff6b9d' : '#ffd21f', px, 1, pz, .16, 0); }
 }
 
-function tree(b, sh, x, z, kind, s = 1) {
+function tree(sh, x, z, kind, s = 1) {
+  const b = new Bld();
   b.cyl('#9a6236', x, .9 * s, z, .22 * s, .3 * s, 1.8 * s, 7);
   if (kind === 1) { b.cone('#2e9e57', x, 2.3 * s, z, 1.3 * s, 1.7 * s, 8); b.cone('#3fbb66', x, 3.15 * s, z, 1 * s, 1.5 * s, 8, .4); b.cone('#57cf74', x, 3.9 * s, z, .66 * s, 1.1 * s, 8); }
   else { const c = kind === 2 ? ['#ff8fb6', '#ffa9c8', '#ff77a4'] : ['#46b64f', '#62c95a', '#36a548']; b.ball(c[0], x, 2.4 * s, z, 1.15 * s, 1); b.ball(c[1], x + .5 * s, 3.05 * s, z + .2 * s, .75 * s, 0); b.ball(c[2], x - .6 * s, 2.75 * s, z - .3 * s, .68 * s, 0); }
   solid(x, z, .7, .7, 3.8 * s, 0, false);
-  blockers.push({x0: x - 1.05 * s, x1: x + 1.05 * s, z0: z - 1.05 * s, z1: z + 1.05 * s, y0: 1.5 * s, y1: 4.2 * s, cam: true});
+  fader([new Mesh(b.geometry(), faderMat())], x, z, 2.5 * s, 2.5 * s, 0, 4.4 * s);
   sh.add(x + .4, z + .4, 3.6 * s, 3.6 * s);
 }
 
@@ -215,22 +227,26 @@ function fountain(b, sh) {
   solid(x, z, 4.4, 4.4, .8, 0, false); sh.add(x, z, 6.4, 6.4);
 }
 
-function carWash(b, signs) {
-  const {x, z, half} = WASH;
+function carWash(tex) {
+  const {x, z, half} = WASH, b = new Bld(), side = {'-3.5': new Bld(), '3.5': new Bld()}, signs = signBatch();
   for (const dx of [-3.5, 3.5]) {
-    b.box('#2f9bff', x + dx, 1.9, z, .8, 3.8, half * 2, .2, 0, .2);
-    for (let i = -2; i <= 2; i += 2) b.box('#fff', x + dx, 2.2, z + i * 1.2, .9, 1.3, .6, .15);
-    solid(x + dx, z, .8, half * 2, 3.8);
+    const p = side[dx];
+    p.box('#2f9bff', x + dx, 1.9, z, .8, 3.8, half * 2, .2, 0, .2);
+    for (let i = -2; i <= 2; i += 2) p.box('#fff', x + dx, 2.2, z + i * 1.2, .9, 1.3, .6, .15);
+    solid(x + dx, z, .8, half * 2, 3.8, 0, false);
     // sikat putar (diam) berwarna
-    for (let i = 0; i < 4; i++) b.cyl(i % 2 ? '#ff6b9d' : '#ffd23f', x + dx * .84, .6 + i * .55, z, .32, .32, .5, 9);
+    for (let i = 0; i < 4; i++) p.cyl(i % 2 ? '#ff6b9d' : '#ffd23f', x + dx * .84, .6 + i * .55, z, .32, .32, .5, 9);
   }
-  solid(x, z, 8, half * 2 + .4, 5.2, 3.7);
   b.box('#fff', x, 4.15, z, 8, .7, half * 2 + .4, .28);
   b.box('#2f9bff', x, 4.55, z, 7, .25, half * 2 - .6, .1);
   for (let i = 0; i < 7; i++) b.ball(i % 2 ? '#fff' : '#cdeeff', x - 2.8 + i * .93, 4.95, z + (i % 3 - 1) * .7, .5 + (i % 3) * .16, 0);
   for (let i = 0; i < 9; i++) b.box(i % 2 ? '#35b4ff' : '#bfe9ff', x - 2.8 + i * .7, 3.45, z, .3, .7, .12, 0);
   for (let i = -2; i <= 2; i += 2) b.box('#fffbe0', x, 3.77, z + i * 1.1, 5.6, .08, .7, 0);
   signs.add(4, x, 5.2, z + half + .25, 2, 0); signs.add(4, x, 5.2, z - half - .25, 2, Math.PI);
+  const sign = signs.mesh(tex); sign.material.transparent = true;
+  // atap dan tiang dipudarkan sendiri-sendiri agar tiang tetap utuh saat mobil lewat
+  fader([new Mesh(b.geometry(), faderMat()), sign], x, z, 8, half * 2 + .6, 3.3, 6.2);
+  for (const dx of [-3.5, 3.5]) fader([new Mesh(side[dx].geometry(), faderMat())], x + dx, z, 1.3, half * 2, 0, 3.4);
 }
 
 function garage(b, sh, signs) {
@@ -250,23 +266,24 @@ function launchPad(b, sh, signs) {
   b.cyl('#c6cfe0', x, .1, z, 5.6, 5.9, .2, 24); b.cyl('#8b96ad', x, .21, z, 4.2, 4.2, .04, 24); b.cyl('#ffd23f', x, .235, z, 3.1, 3.1, .03, 24); b.cyl('#6c7791', x, .255, z, 2.5, 2.5, .02, 24);
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; b.ball(i % 2 ? '#ff5a4f' : '#fff6a8', x + Math.cos(a) * 4.9, .3, z + Math.sin(a) * 4.9, .22, 0); }
   // menara peluncur merah-putih di belakang-samping
-  const tx = x - 3.6, tz = z - 3;
+  const tx = x - 3.6, tz = z - 3, t = new Bld();
   for (let i = 0; i < 6; i++) {
     const col = i % 2 ? '#fff' : '#ff5a4f', y = .9 + i * 1.7;
-    for (const [dx, dz] of [[-.6, -.6], [.6, -.6], [-.6, .6], [.6, .6]]) b.box(col, tx + dx, y, tz + dz, .24, 1.7, .24, 0);
-    b.box(col, tx, y + .85, tz, 1.5, .16, 1.5, 0);
-    b.rbox(col, tx, y, tz + .62, .1, 2, .1, 0, 0, 0, i % 2 ? .65 : -.65);
+    for (const [dx, dz] of [[-.6, -.6], [.6, -.6], [-.6, .6], [.6, .6]]) t.box(col, tx + dx, y, tz + dz, .24, 1.7, .24, 0);
+    t.box(col, tx, y + .85, tz, 1.5, .16, 1.5, 0);
+    t.rbox(col, tx, y, tz + .62, .1, 2, .1, 0, 0, 0, i % 2 ? .65 : -.65);
   }
-  b.box('#ffd23f', tx, 11.3, tz, 1.9, .4, 1.9, .12); b.ball('#ff5a4f', tx, 11.9, tz, .38, 1);
-  b.rbox('#c6cfe0', tx + 1.6, 6, tz + 1.3, 3, .2, .5, 0, 0, -.7, 0);
-  solid(tx, tz, 1.8, 1.8, 11.5);
+  t.box('#ffd23f', tx, 11.3, tz, 1.9, .4, 1.9, .12); t.ball('#ff5a4f', tx, 11.9, tz, .38, 1);
+  t.rbox('#c6cfe0', tx + 1.6, 6, tz + 1.3, 3, .2, .5, 0, 0, -.7, 0);
+  solid(tx, tz, 1.8, 1.8, 11.5, 0, false);
+  fader([new Mesh(t.geometry(), faderMat())], tx + .4, tz + .3, 3, 2.6, 0, 12.3);
   // papan penanda roket di depan landasan
   for (const px of [6.6]) { b.cyl('#8a5a32', px, 1, z + 4.5, .15, .15, 2, 6); signs.add(6, px, 2.6, z + 4.5, 1.8, 0); solid(px, z + 4.5, .5, .5, 3, 0, false); }
   sh.add(x + 1, z + .5, 8, 8, .29);
 }
 
 export function buildWorld() {
-  solids.length = blockers.length = 0;
+  solids.length = eaves.length = faders.length = 0;
   const b = new Bld(), sh = shadowBatch(), signs = signBatch(), g = new Group();
   // pulau: pasir lalu rumput
   slab(b, '#ffe3a1', 33.8, 3, -1.6, -.05, '#e9b869');
@@ -295,10 +312,11 @@ export function buildWorld() {
     [26, -16, 3, '#c9b3ff', '#6c4fd1', 3.6, 1], [26, -5, 3, '#ffcf9e', '#e2673a', 4.6, null], [26, 6.5, 3, '#9ee8d0', '#12998a', 3.5, 3], [26, 16.4, 3, '#fff1a8', '#f08c2b', 4.4, null],
     [-15.5, 27, 2, '#ff9d8a', '#c9405a', 3.6, 0], [-5, 27, 2, '#a9dcff', '#4466cc', 4.4, null], [5.5, 27, 2, '#ffe08a', '#e8364f', 3.5, 1], [15.5, 27, 2, '#d5f0a0', '#c46b2e', 4.5, null]];
   houses.forEach(h => house(b, sh, signs, ...h));
-  vehicles(b, sh); playground(b, sh); fountain(b, sh); carWash(b, signs); garage(b, sh, signs); launchPad(b, sh, signs);
+  const tex = signAtlas();
+  vehicles(b, sh); playground(b, sh); fountain(b, sh); carWash(tex); garage(b, sh, signs); launchPad(b, sh, signs);
 
-  [[-11.3, -12, 0], [11.6, -3.4, 1], [-11.5, 11.5, 2], [11.5, 11.5, 0], [-11.5, 2, 1], [11.5, -13, 2]].forEach(([x, z, k]) => tree(b, sh, x, z, k));
-  [[-27.5, -27.5, 0], [27.5, -27.5, 0], [22.5, -27.5, 1], [-22, -28, 1], [-31, 0.5, 1], [31, .5, 2], [28.5, -22.5, 1], [-28.5, -22, 2], [-31, 11.2, 0], [0, 31, 2], [-10.3, 31, 1], [10.5, 31, 0]].forEach(([x, z, k]) => tree(b, sh, x, z, k, .95));
+  [[-11.3, -12, 0], [11.6, -3.4, 1], [-11.5, 11.5, 2], [11.5, 11.5, 0], [-11.5, 2, 1], [11.5, -13, 2]].forEach(([x, z, k]) => tree(sh, x, z, k));
+  [[-27.5, -27.5, 0], [27.5, -27.5, 0], [22.5, -27.5, 1], [-22, -28, 1], [-31, 0.5, 1], [31, .5, 2], [28.5, -22.5, 1], [-28.5, -22, 2], [-31, 11.2, 0], [0, 31, 2], [-10.3, 31, 1], [10.5, 31, 0]].forEach(([x, z, k]) => tree(sh, x, z, k, .95));
   // semak, bunga, bangku, lampu jalan (hiasan, bisa dilewati)
   for (let i = 0; i < 90; i++) {
     const a = i * 2.39996, r = 4.5 + (i * 7.31 % 9);
@@ -320,10 +338,11 @@ export function buildWorld() {
   for (const [x, z, s] of [[-52, -34, 1], [50, -46, 1.4], [56, 26, .9]]) { b.cyl('#ffe3a1', x, -.6, z, 6 * s, 7 * s, 1.2, 10); b.cone('#5cc75c', x, 2 * s, z, 3.4 * s, 4.4 * s, 8); b.cone('#46b64f', x + 3 * s, 1.3 * s, z + s, 2 * s, 2.8 * s, 7); }
   for (const [x, z, c] of [[-20, -46, '#e8364f'], [44, 2, '#2f80ed'], [-46, 18, '#ff8c2b']]) { b.box(c, x, -.3, z, 4, 1, 1.7, .45); b.box('#fff', x, .5, z, 1.6, .7, 1.2, .2); b.cyl('#8a5a32', x + .6, 1.6, z, .08, .08, 2.4, 5); b.tri('#fff', [x + .65, 2.8, z], [x + .65, 1.1, z], [x + 2, 1.2, z]); b.tri('#fff', [x + .65, 1.1, z], [x + .65, 2.8, z], [x + 2, 1.2, z]); }
 
-  const soft = softTexture(), tex = signAtlas();
+  const soft = softTexture();
   const lambert = new MeshLambertMaterial({vertexColors: true});
   const city = new Mesh(b.geometry(), lambert);
   g.add(city, sh.mesh(soft), signs.mesh(tex));
+  for (const f of faders) g.add(...f.parts);
 
   // laut + buih
   const sea = new Mesh(new PlaneGeometry(600, 600), new MeshLambertMaterial({color: '#38bdea'}));

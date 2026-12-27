@@ -6,6 +6,5 @@ export const ICONS = {
   enter: svg(car + '<path d="M32 16L23 6h6V0h6v6h6Z" fill="#2457c5"/>'),
   exit: svg('<g transform="translate(-6 8) scale(.8)">' + car + '</g><circle cx="49" cy="10" r="8" fill="#ff8c1f"/><path d="M49 20v16M49 36l-7 12M49 36l8 12M40 28h18" stroke="#2457c5" stroke-width="5" fill="none" stroke-linecap="round"/>'),
   launch: svg(rocket),
-  rocket: svg(rocket),
-  skip: svg('<path d="M10 12l22 20-22 20ZM32 12l22 20-22 20Z" fill="#2457c5"/><rect x="52" y="12" width="6" height="40" rx="3" fill="#2457c5"/>')
+  rocket: svg(rocket)
 };

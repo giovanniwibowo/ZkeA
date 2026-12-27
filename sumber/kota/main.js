@@ -1,5 +1,5 @@
 import {WebGLRenderer,Scene,PerspectiveCamera,HemisphereLight,DirectionalLight,Fog,Color,Object3D} from 'three';
-import {buildWorld,solids,blockers,sights,STAR_SPOTS,PAD,WASH,ROAD,ROAD_R,LIMIT,FENCE} from './world.js';
+import {buildWorld,solids,eaves,faders,sights,STAR_SPOTS,PAD,WASH,ROAD,ROAD_R,LIMIT,FENCE} from './world.js';
 import {makeKid,makeCar,makeRocket,makeBlobs,makeStars,makeParticles,makeArrows,makeGhost} from './actors.js';
 import {makeSpace} from './space.js';
 import {ICONS} from './icons.js';
@@ -13,6 +13,8 @@ const R_KID = .45, R_CAR = 1.3;
 const WORDS = ['Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh'];
 
 let renderer = null, lost = false, scene, camera, world, kid, car, rocket, blobs, stars, parts, arrows, ghost, space, built = false;
+const occ = [];
+let sayId = 0;
 let hooks, el, ui = {}, offs = [], raf = 0, lastT = 0, running = false, paused = false, ro = null;
 const dummy = new Object3D(), dayBg = new Color('#cdefff'), duskBg = new Color('#6a4fb8'), nightBg = new Color('#0b1035');
 
@@ -20,17 +22,17 @@ const dummy = new Object3D(), dayBg = new Color('#cdefff'), duskBg = new Color('
 let S;
 const P = {x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, grounded: true};
 const C = {x: 0, z: 0, heading: 0, speed: 0, spin: 0, roll: 0, pitch: 0, steer: 0};
-const cam = {look: .45, yaw: PI, pitch: .42, dist: 9, tx: 0, ty: 1.3, tz: 12};
+const cam = {rate: 0, yaw: PI, pitch: .42, dist: 9, tx: 0, ty: 1.3, tz: 12};
 const input = {x: 0, y: 0, jx: 0, jy: 0, keys: new Set(), joyId: null, ax: 0, ay: 0};
 
 function reset() {
   S = {mode: 'walk', t: 0, got: 0, stars: STAR_SPOTS.map(([x, z, h]) => ({x, y: h + 1.1, z, got: false, pop: 0})), drove: false, launched: false,
     action: 'jump', actLock: 0, coyote: 0, jumpBuf: 0, idle: 0, play: 0, nextBreak: 600, walk: 0, wave: 2.2, squash: 0, step: 0,
-    safeX: 0, safeZ: 12, sayLock: 0, hint: '', hintSay: '', goal: 'stars', drivenFrom: 0, inWash: false, sparkle: 0, saw: sights.map(() => false),
-    splashT: 0, moved: false, tapped: false, demo: 0, tapUntil: 0, rk: null, emit: 0, bumpAt: 0, honkAt: 0, savedStars: 0, nearCarTold: false, nearPadTold: ''};
+    safeX: 0, safeZ: 12, sayT: 0, sayPri: 0, queue: null, hello: null, hint: '', hintSay: '', goal: 'stars', drivenFrom: 0, inWash: false, sparkle: 0, saw: sights.map(() => false),
+    splashT: 0, left: null, moved: false, tapped: false, demo: 0, tapUntil: 0, rk: null, emit: 0, bumpAt: 0, honkAt: 0, savedStars: 0, nearCarTold: false, nearPadTold: ''};
   Object.assign(P, {x: 0, y: 0, z: 11, vx: 0, vy: 0, vz: 0, yaw: PI, grounded: true});
   Object.assign(C, {x: 4.2, z: 5.6, heading: PI, speed: 0, spin: 0, roll: 0, pitch: 0, steer: 0});
-  Object.assign(cam, {yaw: PI, pitch: .42, dist: 9, tx: P.x, ty: 1.3, tz: P.z});
+  Object.assign(cam, {rate: 0, yaw: PI, pitch: .42, dist: 9, tx: P.x, ty: 1.3, tz: P.z});
 }
 
 // ── suara ──
@@ -57,12 +59,22 @@ function engineSet(level, speed) {
 }
 function engineOff() { if (engine) { try { engine.g.gain.value = 0; engine.o.stop(); engine.o.disconnect(); engine.g.disconnect(); } catch (e) {} engine = null; } }
 
-function say(text, short, keep = 2.6) {
-  S.sayLock = keep;
-  if (short) { S.hint = short; S.hintSay = text; ui.sayText.textContent = short; ui.say.classList.remove('pop'); void ui.say.offsetWidth; ui.say.classList.add('pop'); }
-  hooks.say(text);
+// Satu suara pada satu waktu. pri: 1 = celetukan/hitungan, 2 = petunjuk, 3 = peristiwa (roket, Byur).
+// Ucapan yang lebih penting memotong; petunjuk setara atau kurang penting antre (hanya satu).
+function say(text, short, pri = 2, done) {
+  if (S.sayT > 0 && (pri < S.sayPri || (pri === S.sayPri && pri === 2))) {
+    if (!S.queue || pri >= S.queue.pri) S.queue = {text, short, pri, done};
+    return;
+  }
+  utter(text, short, pri, done);
 }
-const chatter = (text, short) => { if (S.sayLock <= 0) say(text, short); };
+function utter(text, short, pri, done) {
+  const id = ++sayId;
+  S.sayT = hooks.muted() ? 1 : Math.min(7, .7 + text.length * .07); S.sayPri = pri;
+  if (short) { S.hint = short; S.hintSay = text; ui.sayText.textContent = short; ui.say.classList.remove('pop'); void ui.say.offsetWidth; ui.say.classList.add('pop'); }
+  hooks.say(text, false, () => { if (id !== sayId) return; S.sayT = Math.min(S.sayT, .25); if (done) done(); });
+}
+const chatter = (text, short) => { if (S.sayT <= 0) say(text, short, 1); };
 
 const keyboardOnly = () => window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
 function goalHint() {
@@ -121,22 +133,28 @@ function currentAction() {
   if (S.splashT > 0) return 'jump';
   if (S.mode === 'car') return 'exit';
   if (S.mode === 'rocket') return 'launch';
-  if (Math.hypot(P.x - PAD.x, P.z - PAD.z) < 4.6) return 'launch';
-  if (Math.hypot(P.x - C.x, P.z - C.z) < 3.1 && P.y < 1.5) return 'enter';
-  return 'jump';
+  const toPad = Math.hypot(P.x - PAD.x, P.z - PAD.z), toCar = Math.hypot(P.x - C.x, P.z - C.z);
+  const pad = toPad < 4.6, near = toCar < 3.1 && P.y < 1.5;
+  // baru saja turun di dekat roket: tombol tetap "masuk roket" sampai anak melangkah
+  if (S.left && pad && Math.hypot(P.x - S.left.x, P.z - S.left.z) < 1) return 'launch';
+  S.left = null;
+  // bila keduanya dekat, yang paling menempel yang dipilih
+  if (near && (!pad || toCar - 1.65 < toPad - 2.2)) return 'enter';
+  return pad ? 'launch' : 'jump';
 }
 function setIcon() {
-  const k = S.mode === 'rocket' ? (S.rk.canSkip ? 'skip' : 'rocket') : S.action;
+  const skip = !(S.mode === 'rocket' && S.rk.canSkip);
+  if (ui.skip.hidden !== skip) ui.skip.hidden = skip;
+  const k = S.mode === 'rocket' ? 'rocket' : S.action;
   if (ui.act.dataset.k === k) return;
   ui.act.dataset.k = k;
   ui.act.innerHTML = ICONS[k];
-  ui.act.setAttribute('aria-label', {jump: 'Lompat', enter: 'Naik mobil', exit: 'Turun dari mobil', launch: 'Masuk roket', rocket: 'Roket terbang', skip: 'Lewati'}[k]);
+  ui.act.setAttribute('aria-label', {jump: 'Lompat', enter: 'Naik mobil', exit: 'Turun dari mobil', launch: 'Masuk roket', rocket: 'Roket terbang'}[k]);
 }
 function act() {
   if (!running || paused) return;
   S.idle = 0; S.tapped = true;
-  if (S.mode === 'rocket') { if (S.rk.canSkip) skipRocket(); return; }
-  if (S.actLock > 0) return;
+  if (S.mode === 'rocket' || S.actLock > 0) return;
   S.action = currentAction();
   if (S.action === 'jump') S.jumpBuf = .18;
   else if (S.action === 'enter') enterCar();
@@ -147,18 +165,28 @@ function enterCar() {
   S.mode = 'car'; S.actLock = .6; C.speed = 0; P.vx = P.vy = P.vz = 0;
   S.drivenFrom = 0;
   tone(300, .16, 'triangle', .18, 600);
-  say(S.drove ? 'Brum brum!' : 'Brum brum! Tunjuk arahnya, mobilnya jalan.', '🚗 Brum brum!');
+  say(S.drove ? 'Brum brum!' : 'Brum brum! Tunjuk arahnya, mobilnya jalan.', '🚗 Brum brum!', S.drove ? 1 : 2);
   ui.horn.hidden = false;
 }
 function exitCar() {
   let found = false;
+  // dekat roket: turun di sisi yang paling dekat dengan roket
+  if (Math.hypot(C.x - PAD.x, C.z - PAD.z) < 7.5) {
+    let best = 1e9;
+    for (let i = 0; i < 24; i++) for (let r = 1.9; r < 2.9; r += .4) {
+      const a = i * TAU / 24, x = C.x + Math.sin(a) * r, z = C.z + Math.cos(a) * r, d = Math.hypot(x - PAD.x, z - PAD.z);
+      if (d < best && freeSpot(x, z)) { best = d; P.x = x; P.z = z; P.yaw = Math.atan2(PAD.x - x, PAD.z - z); found = true; }
+    }
+  }
   for (let r = 2.3; r < 9 && !found; r += .7) for (const a of [PI / 2, -PI / 2, PI, PI * .75, -PI * .75, 0, PI / 4, -PI / 4]) {
     const x = C.x + Math.sin(C.heading + a) * r, z = C.z + Math.cos(C.heading + a) * r;
     if (freeSpot(x, z)) { P.x = x; P.z = z; P.yaw = C.heading; found = true; break; }
   }
   if (!found) { P.x = C.x; P.z = C.z; }
   S.mode = 'walk'; S.actLock = .6; C.speed = 0; P.vx = P.vz = 0; P.vy = 3.5; P.y = groundAt(P.x, P.z, .5) + .02; P.grounded = false;
+  S.left = Math.hypot(P.x - PAD.x, P.z - PAD.z) < 4.6 ? {x: P.x, z: P.z} : null;
   tone(600, .16, 'triangle', .18, 300);
+  if (S.left) { S.nearPadTold = 'walk'; S.sayT = 0; S.queue = null; say('Tekan tombol besar untuk masuk roket!', '🚀 Masuk!'); }
   engineOff();
   ui.horn.hidden = true;
 }
@@ -171,13 +199,16 @@ function honk() {
 
 // ── roket ──
 function startRocket() {
-  S.mode = 'rocket'; S.actLock = 1; releaseJoy(); ghost.visible = false;
-  S.rk = {phase: 'count', t: 0, air: 0, n: 4, canSkip: false, line: 0, noise: 0, reduce: hooks.reduced};
+  // joystick yang sedang ditahan tidak dilepas: setelah mendarat langsung aktif lagi
+  S.mode = 'rocket'; S.actLock = 1; ghost.visible = false;
+  S.rk = {phase: 'wait', said: false, t: 0, air: 0, n: 4, canSkip: false, line: 0, noise: 0, reduce: hooks.reduced};
   P.vx = P.vy = P.vz = 0; kid.g.visible = false; ui.horn.hidden = true;
   ui.stage.classList.add('flying');
   // mobil yang diparkir di landasan dipinggirkan dulu
   if (Math.hypot(C.x - PAD.x, C.z - PAD.z) < 8) { flash(); Object.assign(C, {x: 9.4, z: -21.8, heading: -PI / 2, speed: 0}); }
-  say('Masuk roket! Siap-siap.', '🚀 Siap!', 1);
+  const k = S.rk;
+  S.sayT = 0; S.queue = null; S.hello = null;
+  say('Masuk roket! Siap-siap.', '🚀 Siap!', 3, () => { k.said = true; });
 }
 function skipRocket() { const k = S.rk; if (k.phase === 'up' || k.phase === 'space') { k.phase = 'down'; k.t = 0; k.canSkip = false; flash(); enterCity(); } }
 function flash() { ui.fade.classList.remove('go'); void ui.fade.offsetWidth; ui.fade.classList.add('go'); }
@@ -201,13 +232,18 @@ function stepRocket(dt) {
   k.t += dt;
   const g = rocket.g;
   let cx, cy, cz, lx, ly, lz;
-  if (k.phase === 'count') {
+  // hitung mundur menunggu ucapan "Siap-siap" selesai
+  if (k.phase === 'wait' && ((k.said && k.t > 1) || k.t > (hooks.muted() ? 1 : 2.4))) { k.phase = 'count'; k.t = 0; }
+  if (k.phase === 'wait') {
+    g.position.set(PAD.x, 0, PAD.z);
+    cx = PAD.x + 7; cy = 4.5; cz = PAD.z + 17; lx = PAD.x; ly = 4.8; lz = PAD.z;
+  } else if (k.phase === 'count') {
     const n = 3 - Math.floor(k.t - .5);
-    if (k.t >= .5 && n < k.n && n >= 1) { k.n = n; big(String(n)); hooks.say(WORDS[n - 1]); tone(520, .25, 'square', .1); }
+    if (k.t >= .5 && n < k.n && n >= 1) { k.n = n; big(String(n)); utter(WORDS[n - 1], '', 3); tone(520, .25, 'square', .1); }
     g.position.set(PAD.x + (short || k.t < 1.5 ? 0 : Math.sin(k.t * 55) * .04), 0, PAD.z);
     if (k.t > 2.2) smoke(dt, .5, 4);
     cx = PAD.x + 7; cy = 4.5; cz = PAD.z + 17; lx = PAD.x; ly = 4.8; lz = PAD.z;
-    if (k.t >= 3.5) { k.phase = 'up'; k.t = 0; S.launched = true; say('Meluncur!', '🚀 Meluncur!'); tone(90, 1.6, 'sawtooth', .12, 260); hooks.sound('launch'); updateGoal(false); saveStars(); }
+    if (k.t >= 3.5) { k.phase = 'up'; k.t = 0; S.launched = true; utter('Meluncur!', '🚀 Meluncur!', 3); tone(90, 1.6, 'sawtooth', .12, 260); hooks.sound('launch'); updateGoal(false); saveStars(); }
     rocket.flame.visible = k.t > 2.6 || k.phase === 'up';
   } else if (k.phase === 'up') {
     const D = short ? 2.2 : 3.6, u = k.t / D, y = u * u * 62;
@@ -230,9 +266,9 @@ function stepRocket(dt) {
     const q = (u - .45) / .6;
     space.ringed.position.set((-12 + q * 2) * narrow, 34 - q * 32, -24); space.ringed.rotation.y = k.t * .25;
     cx = Math.sin(u * 1.1 - .5) * (short ? 2 : 6); cy = 4; cz = 23; lx = 0; ly = 4.2; lz = 0;
-    if (k.line === 0 && u > .06) { k.line = 1; say('Wah, kita di luar angkasa! Itu Bumi, rumah kita.', '🌍 Bumi!'); }
-    if (k.line === 1 && u > .42) { k.line = 2; say('Itu Bulan! Besar sekali.', '🌕 Bulan!'); }
-    if (k.line === 2 && u > .72) { k.line = 3; say('Planet bercincin! Indah, ya.', '🪐 Planet cincin!'); }
+    if (k.line === 0 && u > .06) { k.line = 1; say('Wah, kita di luar angkasa! Itu Bumi, rumah kita.', '🌍 Bumi!', 3); }
+    if (k.line === 1 && u > .42) { k.line = 2; say('Itu Bulan! Besar sekali.', '🌕 Bulan!', 3); }
+    if (k.line === 2 && u > .72) { k.line = 3; say('Planet bercincin! Indah, ya.', '🪐 Planet cincin!', 3); }
     if (k.t >= D) { k.phase = 'down'; k.t = 0; flash(); enterCity(); }
   } else {
     const D = short ? 3 : 4.6, u = clamp(k.t / D, 0, 1), y = 42 * (1 - u) * (1 - u);
@@ -240,10 +276,10 @@ function stepRocket(dt) {
     if (u < .96) smoke(dt * .7, y - .3, y < 4 ? 5 : 1.5);
     skyMix(1 - smooth(u * 1.5));
     cx = PAD.x + 6; cy = 7 + y * .75; cz = PAD.z + 20; lx = PAD.x; ly = y * .9 + 3.5; lz = PAD.z;
-    if (k.line < 4) { k.line = 4; say('Sekarang kita pulang. Pelan-pelan, ya.', '🏠 Pulang!'); }
+    if (k.line < 4) { k.line = 4; say('Sekarang kita pulang. Pelan-pelan, ya.', '🏠 Pulang!', 3); }
     if (u >= 1) return endRocket();
   }
-  if (k.phase === 'up' || k.phase === 'space') { k.air += dt; k.canSkip = k.air > 3; }
+  if (k.phase === 'up' || k.phase === 'space') { k.air += dt; k.canSkip = k.air > 6; }
   else k.canSkip = false;
   k.noise -= dt;
   if (rocket.flame.visible && k.noise <= 0) { k.noise = 1; hooks.sound('launch'); }
@@ -256,11 +292,11 @@ function endRocket() {
   S.mode = 'walk'; S.rk = null; S.actLock = 1.2;
   rocket.g.position.set(PAD.x, 0, PAD.z); rocket.flame.visible = false; skyMix(0); enterCity();
   Object.assign(P, {x: PAD.x, y: .22, z: PAD.z + 6.4, yaw: 0, vx: 0, vy: 0, vz: 0, grounded: true});
-  Object.assign(cam, {yaw: PI, pitch: .42, dist: 9, tx: P.x, ty: P.y + 1.3, tz: P.z});
+  cam.yaw = PI; stepCamera(0, 0, 0, true);
   kid.g.visible = true; S.wave = 2.5;
   ui.stage.classList.remove('flying');
   hooks.sound('win');
-  say('Selamat datang kembali! Kamu astronot hebat!', '🎉 Hebat!', 3.5);
+  say('Selamat datang kembali! Kamu astronot hebat!', '🎉 Hebat!', 3);
   for (let i = 0; i < 40; i++) parts.emit(['#ffd21f', '#ff6b9d', '#35b4ff', '#7ed957'][i % 4], P.x, 3, P.z, (Math.random() - .5) * 8, 3 + Math.random() * 6, (Math.random() - .5) * 8, .18, 1.6, 9);
   updateGoal(false); saveStars();
 }
@@ -279,7 +315,7 @@ function stepWalk(dt, mag, rel) {
     // sebentar mengapung di air supaya cipratannya terlihat, lalu kembali
     S.splashT -= dt;
     P.y += (-.8 + Math.sin(S.t * 9) * .08 - P.y) * ease(10, dt);
-    if (S.splashT <= 0) { P.x = S.safeX; P.z = S.safeZ; P.y = 2.5; P.vy = 0; P.grounded = false; }
+    if (S.splashT <= 0) { P.x = S.safeX; P.z = S.safeZ; P.y = 2.5; P.vy = 0; P.grounded = false; S.cut = true; flash(); }
     return;
   }
   const want = cam.yaw - rel, speed = 6.4 * mag;
@@ -322,7 +358,7 @@ function stepWalk(dt, mag, rel) {
 function splash() {
   for (let i = 0; i < 36; i++) parts.emit(i % 3 ? '#8fdcff' : '#fff', P.x, .2, P.z, (Math.random() - .5) * 7, 3 + Math.random() * 6, (Math.random() - .5) * 7, .28, 1, 14);
   tone(700, .45, 'triangle', .14, 90); hooks.sound('boom');
-  say('Byur! Ayo kembali ke kota.', '💦 Byur!');
+  say('Byur! Ayo kembali ke kota.', '💦 Byur!', 3);
   S.splashT = 1; P.vx = P.vz = P.vy = 0; P.grounded = false;
 }
 
@@ -378,70 +414,100 @@ function stepCar(dt, mag, rel) {
 }
 
 // ── kamera ──
+// Jarak tidak pernah diperpendek: kamera naik melewati bangunan, sedangkan pohon, kanopi, dan tempat cuci dipudarkan.
 function clearFrac(ax, ay, az, bx, by, bz) {
   // bagian garis pemain→kamera yang tidak terhalang (0..1)
   let best = 1;
-  const dx = bx - ax, dy = by - ay, dz = bz - az;
-  for (let i = 0; i < solids.length + blockers.length; i++) {
-    const s = i < solids.length ? solids[i] : blockers[i - solids.length];
-    if (!s.cam) continue;
-    let t0 = 0, t1 = best;
-    const m = .35;
-    if (Math.abs(dx) < 1e-6) { if (ax < s.x0 - m || ax > s.x1 + m) continue; }
-    else { let a = (s.x0 - m - ax) / dx, b = (s.x1 + m - ax) / dx; if (a > b) { const c = a; a = b; b = c; } if (a > t0) t0 = a; if (b < t1) t1 = b; }
-    if (Math.abs(dy) < 1e-6) { if (ay < s.y0 - m || ay > s.y1 + m) continue; }
-    else { let a = (s.y0 - m - ay) / dy, b = (s.y1 + m - ay) / dy; if (a > b) { const c = a; a = b; b = c; } if (a > t0) t0 = a; if (b < t1) t1 = b; }
-    if (Math.abs(dz) < 1e-6) { if (az < s.z0 - m || az > s.z1 + m) continue; }
-    else { let a = (s.z0 - m - az) / dz, b = (s.z1 + m - az) / dz; if (a > b) { const c = a; a = b; b = c; } if (a > t0) t0 = a; if (b < t1) t1 = b; }
-    if (t0 <= t1 && t0 < best && t0 > 0) best = t0;
-  }
+  for (let i = 0; i < occ.length; i++) { const t = entry(occ[i], ax, ay, az, bx - ax, by - ay, bz - az, .1, best); if (t > 0) best = t; }
   return best;
 }
-// sedikit lebih rendah dulu (mis. di bawah atap tempat cuci), baru naik
-const PITCH = [0, -.22, .2, .42, .66, .9, 1.06];
-const TURNS = [.45, -.45, .9, -.9, 1.4, -1.4, 2, -2, 2.6, -2.6, PI];
-const sight = (yaw, pitch, dist) => { const h = Math.cos(pitch) * dist; return clearFrac(cam.tx, cam.ty, cam.tz, cam.tx - Math.sin(yaw) * h, cam.ty + Math.sin(pitch) * dist, cam.tz - Math.cos(yaw) * h); };
-function stepCamera(dt, mag, rel, snap) {
-  const driving = S.mode === 'car', slow = hooks.reduced ? .6 : 1;
-  if (mag) {
-    let rate = -Math.sin(rel) * mag * (driving ? 1.25 * Math.min(1, Math.abs(C.speed) / 4) : .95);
-    if (driving) rate += clamp(wrap(C.heading - cam.yaw) * 2, -1.3, 1.3) * Math.max(0, Math.cos(rel)) * Math.min(1, Math.abs(C.speed) / 5);
-    cam.yaw = wrap(cam.yaw + clamp(rate, -1.7, 1.7) * slow * dt);
+// titik masuk garis ke kotak (0 = tidak kena)
+function entry(s, ax, ay, az, dx, dy, dz, m, max) {
+  let t0 = 0, t1 = max;
+  if (Math.abs(dx) < 1e-6) { if (ax < s.x0 - m || ax > s.x1 + m) return 0; }
+  else { let a = (s.x0 - m - ax) / dx, b = (s.x1 + m - ax) / dx; if (a > b) { const c = a; a = b; b = c; } if (a > t0) t0 = a; if (b < t1) t1 = b; }
+  if (Math.abs(dy) < 1e-6) { if (ay < s.y0 - m || ay > s.y1 + m) return 0; }
+  else { let a = (s.y0 - m - ay) / dy, b = (s.y1 + m - ay) / dy; if (a > b) { const c = a; a = b; b = c; } if (a > t0) t0 = a; if (b < t1) t1 = b; }
+  if (Math.abs(dz) < 1e-6) { if (az < s.z0 - m || az > s.z1 + m) return 0; }
+  else { let a = (s.z0 - m - az) / dz, b = (s.z1 + m - az) / dz; if (a > b) { const c = a; a = b; b = c; } if (a > t0) t0 = a; if (b < t1) t1 = b; }
+  return t0 <= t1 ? t0 : 0;
+}
+const PMAX = 1.42, TURNS = [.45, -.45, .9, -.9, 1.4, -1.4, 2, -2, 2.6, -2.6, PI];
+// Sudut tunduk terkecil agar pemain terlihat: lewat di atas benda, atau kamera berhenti sebelum benda itu
+function needPitch(yaw, base, dist) {
+  const dx = -Math.sin(yaw), dz = -Math.cos(yaw), reach = dist * Math.cos(base) + .4;
+  let need = base;
+  for (let side = -1; side <= 1; side++) {
+    const ox = cam.tx - dz * side * .25, oz = cam.tz + dx * side * .25;
+    for (let i = 0; i < occ.length; i++) {
+      const s = occ[i];
+      if (s.y1 <= cam.ty) continue;
+      let t0 = 0, t1 = reach;
+      if (Math.abs(dx) < 1e-6) { if (ox < s.x0 - .2 || ox > s.x1 + .2) continue; }
+      else { let a = (s.x0 - .2 - ox) / dx, b = (s.x1 + .2 - ox) / dx; if (a > b) { const c = a; a = b; b = c; } if (a > t0) t0 = a; if (b < t1) t1 = b; }
+      if (Math.abs(dz) < 1e-6) { if (oz < s.z0 - .2 || oz > s.z1 + .2) continue; }
+      else { let a = (s.z0 - .2 - oz) / dz, b = (s.z1 + .2 - oz) / dz; if (a > b) { const c = a; a = b; b = c; } if (a > t0) t0 = a; if (b < t1) t1 = b; }
+      if (t0 > t1) continue;
+      // lis atap di atas kepala: garis pandang yang lewat di bawahnya tidak terhalang
+      if (s.y0 > cam.ty && Math.atan((s.y0 - cam.ty) / Math.max(t1, .1)) >= base) continue;
+      const over = Math.atan((s.y1 + .35 - cam.ty) / Math.max(t0, .35)), short = Math.acos(clamp((t0 - .3) / dist, 0, 1));
+      const p = Math.min(PMAX, over, short);
+      if (p > need) need = p;
+    }
   }
+  return need;
+}
+function stepCamera(dt, mag, rel, snap) {
+  const driving = S.mode === 'car', max = hooks.reduced ? 1 : 1.7;
   cam.tx += (P.x - cam.tx) * (snap ? 1 : ease(12, dt));
   cam.tz += (P.z - cam.tz) * (snap ? 1 : ease(12, dt));
-  cam.ty += (P.y + 1.3 - cam.ty) * (snap ? 1 : ease(5, dt));
+  cam.ty += (Math.max(0, P.y) + 1.3 - cam.ty) * (snap ? 1 : ease(5, dt));
   const port = camera.aspect < .8;
-  const dist = (driving ? 11.5 : 8.4) * (port ? 1.12 : 1), base = driving ? .44 : .4;
-  // di dalam dan dekat terowongan cuci, kamera turun agar lewat di bawah atap
-  const under = Math.abs(P.x - WASH.x) < 5.2 && Math.abs(P.z - WASH.z) < WASH.half + 1.4;
-  if (under) cam.yaw = wrap(cam.yaw + clamp(wrap((Math.cos(cam.yaw) < 0 ? PI : 0) - cam.yaw), -1, 1) * 2 * dt);
-  const tunnel = under || (Math.abs(P.x - WASH.x) < 3.6 && Math.abs(P.z - WASH.z) < WASH.half + 10 && Math.abs(Math.sin(cam.yaw)) < .5);
-  // naikkan kamera bila ada yang menghalangi
-  let pitch = tunnel ? .15 : base, frac = 1;
-  for (let i = 0; !tunnel && i < PITCH.length; i++) {
-    pitch = Math.min(1.45, base + PITCH[i]);
-    frac = sight(cam.yaw, pitch, dist);
-    if (frac > .97) break;
+  const D = (driving ? 11.5 : 8.4) * (port ? 1.12 : 1), base = driving ? .44 : .4;
+  cam.dist += (D - cam.dist) * (snap ? 1 : ease(3, dt));
+  let want = 0;
+  if (mag) {
+    want = -Math.sin(rel) * mag * (driving ? 1.25 * Math.min(1, Math.abs(C.speed) / 4) : .95);
+    if (driving) want += clamp(wrap(C.heading - cam.yaw) * 2, -1.3, 1.3) * Math.max(0, Math.cos(rel)) * Math.min(1, Math.abs(C.speed) / 5);
   }
-  // hampir tegak lurus pun terhalang, atau harus terlalu curam: putar pelan ke sisi yang lapang
-  if (!tunnel && (frac <= .97 || pitch > base + .7)) for (let i = 0; i < TURNS.length; i++) {
-    if (sight(cam.yaw + TURNS[i], base + .42, dist) > .97) { cam.yaw = wrap(cam.yaw + clamp(TURNS[i], -1, 1) * 1.5 * slow * dt); break; }
+  // terlalu curam: putar pelan ke sisi yang lapang
+  if (needPitch(cam.yaw, base, cam.dist) > base + .5) for (let i = 0; i < TURNS.length; i++)
+    if (needPitch(cam.yaw + TURNS[i], base, cam.dist) < base + .3) { want += clamp(TURNS[i] * 1.5, -1.2, 1.2); break; }
+  // semua putaran lewat satu jalur: laju dibatasi dan berubah halus
+  want = clamp(want, -max, max);
+  cam.rate = snap ? 0 : cam.rate + clamp(want - cam.rate, -6 * dt, 6 * dt);
+  cam.yaw = wrap(cam.yaw + cam.rate * dt);
+  const need = Math.max(needPitch(cam.yaw, base, cam.dist), needPitch(cam.yaw + cam.rate * .3, base, cam.dist));
+  cam.pitch = snap ? need : cam.pitch + clamp((need - cam.pitch) * ease(need > cam.pitch ? 9 : 1.8, dt), -1.2 * dt, 2.4 * dt);
+  const h = Math.cos(cam.pitch) * cam.dist;
+  let x = cam.tx - Math.sin(cam.yaw) * h, y = cam.ty + Math.sin(cam.pitch) * cam.dist, z = cam.tz - Math.cos(cam.yaw) * h;
+  if (!snap) {
+    // batas perpindahan per frame
+    const p = camera.position, mx = x - p.x, my = y - p.y, mz = z - p.z, d = Math.hypot(mx, my, mz), lim = 33 * dt;
+    if (d > lim) { const k = lim / d; x = p.x + mx * k; y = p.y + my * k; z = p.z + mz * k; }
   }
-  cam.pitch += (pitch - cam.pitch) * (snap ? 1 : ease(pitch > cam.pitch || tunnel ? 6 : 1.6, dt));
-  const h = Math.cos(cam.pitch), ux = -Math.sin(cam.yaw) * h, uy = Math.sin(cam.pitch), uz = -Math.cos(cam.yaw) * h;
-  const now = clearFrac(cam.tx, cam.ty, cam.tz, cam.tx + ux * dist, cam.ty + uy * dist, cam.tz + uz * dist);
-  const d = Math.max(2.2, dist * (now < 1 ? now * .96 : 1));
-  cam.dist += (d - cam.dist) * (snap ? 1 : ease(d < cam.dist ? 18 : 2, dt));
-  if (now < 1 && cam.dist > dist * now) cam.dist = Math.max(2.2, dist * now * .96);
-  let x = cam.tx + ux * cam.dist, y = cam.ty + uy * cam.dist, z = cam.tz + uz * cam.dist;
-  for (const s of solids) if (x > s.x0 - .3 && x < s.x1 + .3 && z > s.z0 - .3 && z < s.z1 + .3 && y > s.y0 - .3 && y < s.y1 + .5) y = s.y1 + .5;
+  // tidak pernah terlalu dekat dengan pemain
+  const vx = x - P.x, vy = y - P.y - 1.1, vz = z - P.z, near = Math.hypot(vx, vy, vz);
+  if (near < 4.5 && near > .01 && P.y > -.1) { const k = 4.5 / near; x = P.x + vx * k; y = P.y + 1.1 + vy * k; z = P.z + vz * k; }
   camera.position.set(x, y, z);
-  // di bawah atap, pandangan sedikit ditundukkan agar langit-langit tidak mendominasi
-  cam.look += ((tunnel ? -.5 : .45) - cam.look) * (snap ? 1 : ease(4, dt));
-  camera.lookAt(cam.tx, cam.ty + cam.look, cam.tz);
+  camera.lookAt(cam.tx, cam.ty + .45, cam.tz);
   ghost.visible = clearFrac(cam.tx, cam.ty, cam.tz, x, y, z) < .9;
   if (ghost.visible) { ghost.position.set(P.x, P.y + 1.1, P.z); ghost.quaternion.copy(camera.quaternion); }
+  fade(dt, snap);
+}
+function fade(dt, snap) {
+  const c = camera.position, px = P.x, py = P.y + 1, pz = P.z;
+  for (let i = 0; i < faders.length; i++) {
+    const f = faders[i];
+    let o = 1;
+    if (c.x > f.x0 - 1.2 && c.x < f.x1 + 1.2 && c.z > f.z0 - 1.2 && c.z < f.z1 + 1.2 && c.y > f.y0 - 1 && c.y < f.y1 + 1.2) o = 0;
+    else {
+      const inside = px > f.x0 && px < f.x1 && pz > f.z0 && pz < f.z1;
+      if (inside || entry(f, px, py, pz, c.x - px, c.y - py, c.z - pz, .5, 1) > 0) o = .22;
+    }
+    f.o = snap ? o : f.o + (o - f.o) * ease(o < f.o ? 12 : 4, dt);
+    for (let j = 0; j < f.parts.length; j++) { const m = f.parts[j]; m.visible = f.o > .04; m.material.opacity = f.o; m.material.depthWrite = f.o > .6; }
+  }
 }
 
 // ── dunia bereaksi ──
@@ -457,9 +523,9 @@ function stepWorld(dt) {
         for (let k = 0; k < 14; k++) parts.emit(k % 2 ? '#ffd21f' : '#fff', s.x, s.y, s.z, Math.cos(k * .9) * 3.5, 1 + Math.random() * 4, Math.sin(k * .9) * 3.5, .2, .7, 7);
         hud();
         const w = WORDS[S.got - 1] + '!';
-        if (S.got === 5) { updateGoal(false); const [t, short] = goalHint(); say(`${w} Hebat! ${t}`, short, 3); }
-        else if (S.got === 10) { say(`${w} Semua bintang sudah terkumpul! Luar biasa!`, '🌟 Semua!', 3); hooks.sound('win'); updateGoal(false); }
-        else { say(w, '⭐ ' + S.got, 1.2); S.hintSay = goalHint()[0]; }
+        if (S.got === 5) { updateGoal(false); const [t, short] = goalHint(); say(`${w} Hebat! ${t}`, short); }
+        else if (S.got === 10) { say(`${w} Semua bintang sudah terkumpul! Luar biasa!`, '🌟 Semua!'); hooks.sound('win'); updateGoal(false); }
+        else { say(w, '⭐ ' + S.got, 1); S.hintSay = goalHint()[0]; }
         saveStars();
       }
     }
@@ -474,7 +540,7 @@ function stepWorld(dt) {
   // tempat cuci
   const inWash = Math.abs(P.x - WASH.x) < 3.1 && Math.abs(P.z - WASH.z) < WASH.half && S.mode !== 'rocket';
   if (inWash) {
-    if (!S.inWash) { say(S.mode === 'car' ? 'Byur byur! Mobilnya dicuci!' : 'Hihi, basah! Ini tempat cuci mobil.', '🫧 Cuci cuci!'); tone(900, .5, 'sine', .06, 1500); }
+    if (!S.inWash) { say(S.mode === 'car' ? 'Byur byur! Mobilnya dicuci!' : 'Hihi, basah! Ini tempat cuci mobil.', '🫧 Cuci cuci!', 1); tone(900, .5, 'sine', .06, 1500); }
     for (let k = 0; k < 2; k++) {
       parts.emit(k ? '#fff' : '#bfeaff', P.x + (Math.random() - .5) * 4, 3.4, P.z + (Math.random() - .5) * 3, 0, -3, 0, .14 + Math.random() * .2, .8, 3);
     }
@@ -486,14 +552,14 @@ function stepWorld(dt) {
   }
   for (let i = 0; i < sights.length; i++) {
     const s = sights[i], d = Math.hypot(P.x - s.x, P.z - s.z);
-    if (d < s.r && !S.saw[i] && S.sayLock <= 0) { S.saw[i] = true; chatter(s.say, s.text); }
+    if (d < s.r && !S.saw[i] && S.sayT <= 0) { S.saw[i] = true; chatter(s.say, s.text); }
     else if (d > s.r + 3) S.saw[i] = false;
   }
   if (S.mode === 'walk') {
     const a = S.action;
-    if (a === 'enter' && !S.nearCarTold && S.sayLock <= 0) { S.nearCarTold = true; say('Tekan tombol besar untuk naik mobil.', '🚗 Naik!'); }
-    if (a === 'launch' && S.nearPadTold !== 'walk' && S.sayLock <= 0) { S.nearPadTold = 'walk'; say('Tekan tombol besar untuk masuk roket!', '🚀 Masuk!'); }
-  } else if (S.mode === 'car' && Math.hypot(C.x - PAD.x, C.z - PAD.z) < 7 && S.nearPadTold !== 'car' && S.sayLock <= 0 && !S.launched) {
+    if (a === 'enter' && !S.nearCarTold && S.sayT <= 0) { S.nearCarTold = true; say('Tekan tombol besar untuk naik mobil.', '🚗 Naik!'); }
+    if (a === 'launch' && S.nearPadTold !== 'walk' && S.sayT <= 0) { S.nearPadTold = 'walk'; say('Tekan tombol besar untuk masuk roket!', '🚀 Masuk!'); }
+  } else if (S.mode === 'car' && Math.hypot(C.x - PAD.x, C.z - PAD.z) < 7 && S.nearPadTold !== 'car' && S.sayT <= 0 && !S.launched) {
     S.nearPadTold = 'car'; say('Sudah sampai roket. Turun dulu, yuk!', '🚀 Turun dulu!');
   }
 }
@@ -563,7 +629,9 @@ function guide(dt) {
 }
 
 function step(dt) {
-  S.t += dt; S.actLock -= dt; S.sayLock -= dt; S.play += dt;
+  S.t += dt; S.actLock -= dt; S.sayT -= dt; S.play += dt;
+  if (S.hello && S.t > 1.2) { if (!S.got && S.mode === 'walk') say(S.hello, '⭐ Cari bintang!', 1); S.hello = null; }
+  if (S.queue && S.sayT <= 0) { const q = S.queue; S.queue = null; utter(q.text, q.short, q.pri, q.done); }
   readInput();
   let mag = Math.min(1, Math.hypot(input.x, input.y));
   const rel = mag ? Math.atan2(input.x, -input.y) : 0;
@@ -572,7 +640,7 @@ function step(dt) {
   else {
     if (S.mode === 'car') stepCar(dt, mag, rel); else stepWalk(dt, mag, rel);
     S.action = currentAction();
-    stepCamera(dt, mag, rel);
+    stepCamera(dt, mag, rel, S.cut); S.cut = false;
   }
   setIcon();
   stepWorld(dt);
@@ -636,7 +704,7 @@ function down(e) {
   if (e.target.closest('button')) return;
   e.preventDefault();
   hooks.audio();
-  if (input.joyId !== null || S.mode === 'rocket') return;
+  if (input.joyId !== null) return;
   const box = el.getBoundingClientRect();
   input.joyId = e.pointerId; input.ax = e.clientX - box.left; input.ay = e.clientY - box.top; input.ox = box.left; input.oy = box.top;
   ui.joy.hidden = false; S.idle = 0;
@@ -668,6 +736,7 @@ function build() {
   kid = makeKid(world.lambert); car = makeCar(world.lambert); rocket = makeRocket(world.lambert);
   rocket.g.position.set(PAD.x, 0, PAD.z);
   solids.push({x0: PAD.x - 1.7, x1: PAD.x + 1.7, z0: PAD.z - 1.7, z1: PAD.z + 1.7, y0: 0, y1: 9, cam: true});
+  occ.length = 0; occ.push(...solids.filter(s => s.cam && s.y1 > 1.6), ...eaves);
   blobs = makeBlobs(world.soft, 2 + STAR_SPOTS.length); stars = makeStars(STAR_SPOTS.length); parts = makeParticles(); arrows = makeArrows(); ghost = makeGhost(); space = makeSpace();
   scene.add(world.sky, world.group, kid.g, car.g, rocket.g, blobs.mesh, stars, parts.mesh, arrows.ground, arrows.down, ghost, space.g);
   built = true;
@@ -678,7 +747,7 @@ function start(stage, h) {
   hooks = h; el = stage;
   const q = id => stage.querySelector(id);
   ui = {stage, view: q('#kotaView'), stars: q('#kotaStars'), say: q('#kotaSay'), sayText: q('#kotaSayText'), joy: q('#kotaJoy'), knob: q('#kotaJoy i'),
-    finger: q('#kotaFinger'), act: q('#kotaAct'), horn: q('#kotaHorn'), fade: q('#kotaFade'), big: q('#kotaBig')};
+    finger: q('#kotaFinger'), act: q('#kotaAct'), skip: q('#kotaSkip'), horn: q('#kotaHorn'), fade: q('#kotaFade'), big: q('#kotaBig')};
   if (lost && renderer) { renderer.domElement.remove(); try { renderer.dispose(); } catch (e) {} renderer = null; lost = false; }
   if (!renderer) {
     renderer = new WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
@@ -689,7 +758,7 @@ function start(stage, h) {
   reset();
   kid.g.visible = true; rocket.g.position.set(PAD.x, 0, PAD.z); rocket.flame.visible = false; enterCity(); skyMix(0); parts.clear(); ghost.visible = false;
   ui.view.appendChild(renderer.domElement);
-  ui.act.dataset.k = ''; ui.finger.dataset.k = ''; ui.horn.hidden = true; ui.joy.hidden = true;
+  ui.act.dataset.k = ''; ui.finger.dataset.k = ''; ui.horn.hidden = true; ui.joy.hidden = true; ui.skip.hidden = true;
   stage.classList.remove('flying'); ui.big.textContent = ''; ui.big.classList.remove('go'); ui.fade.classList.remove('go');
   perf.dpr = Math.min(window.devicePixelRatio || 1, 1.75); perf.sum = perf.n = 0;
   running = true; paused = false;
@@ -698,6 +767,7 @@ function start(stage, h) {
   on(el, 'contextmenu', e => e.preventDefault());
   // tombol bereaksi saat disentuh; klik tanpa penunjuk = keyboard
   on(ui.act, 'pointerdown', e => { e.preventDefault(); hooks.audio(); act(); }); on(ui.act, 'click', e => { if (!e.detail) act(); });
+  on(ui.skip, 'click', () => { if (running && !paused && S.mode === 'rocket' && S.rk.canSkip) skipRocket(); });
   on(ui.horn, 'pointerdown', e => { e.preventDefault(); honk(); }); on(ui.horn, 'click', e => { if (!e.detail) honk(); });
   on(ui.say, 'click', () => { S.idle = 0; if (S.hintSay) hooks.say(S.hintSay, true); });
   on(document, 'keydown', keydown); on(document, 'keyup', keyup);
@@ -709,7 +779,9 @@ function start(stage, h) {
   hud(); setIcon();
   stepCamera(0, 0, 0, true); pose(0); stepWorld(0); guide(0); world.sky.position.copy(camera.position);
   const hello = keyboardOnly() ? 'Halo! Ayo cari bintang! Tekan tombol panah. Spasi untuk lompat.' : 'Halo! Ayo cari bintang! Geser jarimu untuk jalan.';
-  say(hello, '⭐ Cari bintang!', 4);
+  // sapaan ditunda agar nama permainan dari ubin beranda tidak terpotong
+  S.hello = hello; S.hintSay = hello; ui.sayText.textContent = '⭐ Cari bintang!';
+  stage.classList.add('ready');
   render();
   lastT = performance.now();
   raf = requestAnimationFrame(frame);
@@ -719,6 +791,7 @@ function stop() {
   for (const off of offs) off();
   offs = [];
   if (ro) { ro.disconnect(); ro = null; }
+  if (el) el.classList.remove('ready');
   if (ui.joy) releaseAll();
   engineOff();
 }
