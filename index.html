@@ -1257,15 +1257,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 @media(max-height:480px) and (orientation:landscape){
   .result-card,.ut-result-card{position:relative;}
   .kar-hasil{position:absolute;right:100%;top:56px;margin:0 12px 0 0;}
-  .kar-hasil .kar{height:150px;}
-  #utResult .kar-hasil .kar{height:150px;}
+  .kar-hasil .kar{width:min(155px,calc(50vw - 211px));height:auto;max-height:150px;}
+  #utResult .kar-hasil .kar{height:auto;max-height:150px;}
 }
 .win-scene .kar-loncat{animation:karSenang 1.8s ease-in-out infinite;}
 .result-card>.kar-hasil.tetap{position:static;margin:0 0 6px;}
 .result-card>.kar-hasil.tetap .kar{height:clamp(90px,18vh,160px);}
 /* catatan di dalam permainan: wajah teman yang sedang bicara */
-#rktNote,#solNote{background-image:var(--kw-arci);background-repeat:no-repeat;background-position:6px center;background-size:36px 36px;padding-left:46px;}
-#bldNote{background-image:var(--kw-badu);background-repeat:no-repeat;background-position:6px center;background-size:36px 36px;padding-left:46px;}
+#rktNote,#solNote{background-image:var(--kw-arci);background-repeat:no-repeat;background-position:6px center;background-size:36px min(36px,calc(100% - 4px));padding-left:46px;}
+#bldNote{background-image:var(--kw-badu);background-repeat:no-repeat;background-position:6px center;background-size:36px min(36px,calc(100% - 4px));padding-left:46px;}
 #flyClueBox{background-image:var(--kw-arci);background-repeat:no-repeat;background-position:6px center;background-size:32px 32px;padding-left:44px;}
 .who-kar::before{content:'';display:inline-block;width:32px;height:30px;margin:-8px 6px -6px 0;vertical-align:middle;background:var(--kw-moko) center/contain no-repeat;}
 .story-cover .kar{display:inline-block;width:auto;height:104px;vertical-align:bottom;margin-right:8px;}
@@ -6586,15 +6586,17 @@ function kotaStop() {
   document.documentElement.style.setProperty('--kw-' + n, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${isi}</svg>`)}")`);
 });
 // Sapaan di layar menu hanya tampil bila muat: besar, lalu kecil, lalu disembunyikan
-function karPas() {
+function karPas(ciut) {
   document.querySelectorAll('.screen.active .kar-sapa').forEach(el => {
     const box = el.closest('.scroll-body,.ut-setup-body');
-    el.classList.remove('kecil', 'hilang');
+    if (ciut !== true) el.classList.remove('kecil', 'hilang');
     if (el.hasAttribute('data-gulir')) { el.classList.add('kecil'); return; }   // layar yang memang digulir
     for (const c of ['kecil', 'hilang']) if (box.scrollHeight > box.clientHeight + 1) el.classList.add(c);
   });
 }
 window.addEventListener('resize', karPas);
+// Pilihan di menu bisa memanjangkan isi (mis. jumlah pemain): teman mengalah, tidak membesar lagi supaya tombol tidak meloncat
+document.addEventListener('click', () => karPas(true));
 if (document.fonts) document.fonts.ready.then(karPas);
 const karUlang = (el, c) => { el.classList.remove(c); void el.getBoundingClientRect(); el.classList.add(c); };
 // Siapa yang merayakan di kartu hasil: teman dari permainan yang baru selesai
