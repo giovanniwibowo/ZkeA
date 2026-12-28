@@ -6591,7 +6591,14 @@ function karPas(ciut) {
     const box = el.closest('.scroll-body,.ut-setup-body');
     if (ciut !== true) el.classList.remove('kecil', 'hilang');
     if (el.hasAttribute('data-gulir')) { el.classList.add('kecil'); return; }   // layar yang memang digulir
-    for (const c of ['kecil', 'hilang']) if (box.scrollHeight > box.clientHeight + 1) el.classList.add(c);
+    // ruang cadangan untuk isi yang bisa memanjang, supaya tombol tidak bergeser saat dipilih
+    const layar = el.closest('.screen').id, cadang = ciut === true ? 0 : layar === 'utSetup' ? 84 * (4 - utState.playerCount) : 0;
+    // Siapa Aku?: ukur dengan aturan terpanjang, jadi hasilnya sama untuk 1-4 pemain
+    const aturan = document.getElementById('whoRule'), asli = aturan.textContent;
+    if (layar === 'whoSetup') aturan.textContent = whoAturan(4);
+    const isi = () => box.lastElementChild.getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop + parseFloat(getComputedStyle(box).paddingBottom);
+    for (const c of ['kecil', 'hilang']) if (box.scrollHeight > box.clientHeight + 1 || (cadang && isi() + cadang > box.clientHeight)) el.classList.add(c);
+    if (layar === 'whoSetup') aturan.textContent = asli;
   });
 }
 window.addEventListener('resize', karPas);
@@ -6945,10 +6952,13 @@ const WHO_ROUNDS = 6;
 let who = {n:1};
 function showWhoSetup() {
   segButtons('whoPlayers', [[1,'1','sendiri'],[2,'2'],[3,'3'],[4,'4']], who.n, 'setWhoN');
-  document.getElementById('whoRule').textContent = who.n === 1
-    ? 'Dengarkan petunjuknya, lalu sentuh gambar yang cocok. Makin sedikit petunjuk, makin tinggi nilainya!'
-    : `Satu orang memegang HP dan membacakan petunjuk. ${who.n} penebak lain berebut menjawab. Pembaca boleh bergantian. Tebak dari 1 petunjuk dapat 3 poin, 2 petunjuk 2 poin, 3 petunjuk 1 poin.`;
+  document.getElementById('whoRule').textContent = whoAturan(who.n);
   showScreen('whoSetup');
+}
+function whoAturan(n) {
+  return n === 1
+    ? 'Dengarkan petunjuknya, lalu sentuh gambar yang cocok. Makin sedikit petunjuk, makin tinggi nilainya!'
+    : `Satu orang memegang HP dan membacakan petunjuk. ${n} penebak lain berebut menjawab. Pembaca boleh bergantian. Tebak dari 1 petunjuk dapat 3 poin, 2 petunjuk 2 poin, 3 petunjuk 1 poin.`;
 }
 function setWhoN(n) { who.n = n; showWhoSetup(); }
 function startWho() {
