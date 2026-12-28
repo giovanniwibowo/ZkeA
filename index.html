@@ -2733,13 +2733,14 @@ function speakFact(text, tapped, done) {
   if (!window.speechSynthesis) return;
   if (muted) { if (tapped) showToast('🔇 Suara sedang dimatikan'); return; }
   stopTTS();
-  const utt = new SpeechSynthesisUtterance(text);
-  utt.rate = 0.88;
-  utt.pitch = 1.05;
-  suaraPasang(utt);
-  if (done) utt.onend = utt.onerror = done;
-  ttsUtterance = utt;
-  window.speechSynthesis.speak(utt);
+  try {
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.rate = 0.88;
+    utt.pitch = 1.05;
+    suaraPasang(utt);
+    ttsUtterance = utt;
+    suaraUcap(utt, done);
+  } catch (e) { if (done) setTimeout(done, 0); }
 }
 
 function closeFactCard(cellNum, starsEarned, snakeDest, ladderDest, isFinish) {
@@ -3931,16 +3932,15 @@ function readStoryPart(k, run) {
   const u = new SpeechSynthesisUtterance(parts[k]);
   u.rate = 0.85;
   suaraPasang(u);
-  u.onend = () => readStoryPart(k + 1, run);
-  u.onerror = () => { if (run === storyRun) { stopStory(); showToast('Suara tidak bisa diputar di perangkat ini'); } };
   ttsUtterance = u;
-  speechSynthesis.speak(u);
+  suaraUcap(u, () => readStoryPart(k + 1, run),
+    () => { if (run === storyRun) { stopStory(); showToast('Suara tidak bisa diputar di perangkat ini'); } });
 }
 function stopStory() {
   storyRun++;
   if (!storyPlaying) return;
   storyPlaying = false;
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  suaraHenti();
   document.querySelectorAll('.story-p.on').forEach(e => e.classList.remove('on'));
   const b = document.getElementById('storyBtn');
   if (b) b.textContent = '🔊 Bacakan untukku';
@@ -6629,8 +6629,9 @@ function kotaStop() {
 // Kode bahasa: id, id-ID, id_ID, ind, serta kode lama Android in, in-ID, in_ID. Suara Inggris tidak pernah dipilih.
 const suaraKode = v => String((v && v.lang) || '').toLowerCase().split(/[-_]/)[0];
 function suaraCari() {
-  const semua = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-  const pilih = kode => { const c = [...semua].filter(v => kode.includes(suaraKode(v))); return c.find(v => v.localService) || c[0] || null; };
+  let semua = [];
+  try { semua = [...((window.speechSynthesis && speechSynthesis.getVoices()) || [])]; } catch (e) {}
+  const pilih = kode => { const c = semua.filter(v => kode.includes(suaraKode(v))); return c.find(v => v.localService) || c[0] || null; };
   const id = pilih(['id', 'in', 'ind']), ms = id ? null : pilih(['ms', 'msa', 'zsm', 'may']);
   return {voice: id || ms, status: id ? 'siap' : ms ? 'melayu' : semua.length ? 'tanpa' : 'kosong'};
 }
@@ -6639,9 +6640,38 @@ function suaraPasang(utt) {
   const v = suaraCari().voice;
   if (v) utt.voice = v;
 }
+// Ucapkan dengan jaminan: selesai() dipanggil tepat sekali, juga bila speak() melempar galat
+// atau browser tidak pernah mengirim onend (batas waktu menurut panjang teks).
+var suaraKini = null, suaraBatas = 0;
+function suaraUcap(utt, selesai, gagal = selesai) {
+  let sudah = false, lagi = 0;
+  const akhiri = fn => { if (sudah) return; sudah = true; if (suaraKini === utt) { suaraKini = null; clearTimeout(suaraBatas); } if (fn) fn(); };
+  const habis = () => {
+    if (suaraKini === utt && window.speechSynthesis.speaking && lagi++ < 3) suaraBatas = setTimeout(habis, 3000);
+    else akhiri(selesai);
+  };
+  utt.onend = () => akhiri(selesai);
+  utt.onerror = () => akhiri(gagal);
+  clearTimeout(suaraBatas);
+  suaraKini = utt;
+  suaraBatas = setTimeout(habis, 2500 + String(utt.text).length * 140);
+  try { speechSynthesis.speak(utt); } catch (e) { setTimeout(() => akhiri(gagal), 0); }
+}
+function suaraHenti() {
+  clearTimeout(suaraBatas);
+  suaraKini = null;
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+}
 // Nama huruf dalam ejaan Indonesia: satu-satunya tabel, ubah di sini bila perlu
 const EJA = 'a be ce de e ef ge ha i je ka el em en o pe ki er es te u ve we eks ye zet'.split(' ');
 const eja = L => EJA[L.charCodeAt(0) - 65];
+// Kuis Belajar: huruf kapital yang berdiri sendiri diucapkan dengan ejaan (teks di layar tidak berubah)
+const ejaTeks = t => String(t).replace(/(?<![\p{L}\p{N}'-])[A-Z](?![\p{L}\p{N}'-])/gu, eja);
+const HURUF_SAJA = /^[A-Z](, [A-Z])*$/;
+const ejaPilihan = v => HURUF_SAJA.test(v) ? ejaTeks(v) : v;
+function ejaSoal(q, teks) {
+  return /huruf|alfabet/i.test(q.q + ' ' + (q.desc || '')) || q.choices.some(c => HURUF_SAJA.test(c)) ? ejaTeks(teks) : teks;
+}
 
 // ── CEK SUARA (halaman Orang tua) ──
 let cekRun = 0, cekTimer = null;
@@ -6692,12 +6722,12 @@ function cekBuka() {
   cekTulis();
   setTimeout(cekTulis, 1200);
 }
-if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => cekBuka());
+try { speechSynthesis.addEventListener('voiceschanged', () => cekBuka()); } catch (e) {}
 
 // ── JEJAK HURUF: isi permainan ada di huruf.js, dimuat saat dibuka ──
 let hrfLoad = null, hrfRun = 0;
 // diisi skrip rilis dari isi huruf.js
-const HRF_V = 'cc063d79ee';
+const HRF_V = '1990281c17';
 function hrfFetch() {
   if (window.HURUF && HURUF.V === HRF_V) return Promise.resolve();
   return hrfLoad || (hrfLoad = new Promise((ok, no) => {
@@ -7209,7 +7239,7 @@ function readChoices(mine, i) {
   if (mine !== quizRead || i >= btns.length || state.answered || !document.getElementById('play').classList.contains('active')) return;
   if (btns[i].disabled) { readChoices(mine, i + 1); return; }
   btns[i].classList.add('say');
-  speakFact(i === btns.length - 1 ? 'atau ' + btns[i].dataset.v : btns[i].dataset.v, false, () => { if (mine === quizRead) readChoices(mine, i + 1); });
+  speakFact((i === btns.length - 1 ? 'atau ' : '') + ejaPilihan(btns[i].dataset.v), false, () => { if (mine === quizRead) readChoices(mine, i + 1); });
 }
 function speakQuestion(tapped) {
   if (!window.speechSynthesis) return;
@@ -7222,6 +7252,7 @@ function speakQuestion(tapped) {
   // Build readable text
   let text = q.q;
   if (q.desc) text += '. ' + q.desc;
+  text = ejaSoal(q, text);
   const mine = ++quizRead;
 
   ttsUtterance = new SpeechSynthesisUtterance(text);
@@ -7233,16 +7264,13 @@ function speakQuestion(tapped) {
   suaraPasang(ttsUtterance);
 
   ttsUtterance.onstart = () => { if(btn) btn.classList.add('speaking'); };
-  ttsUtterance.onend = () => { if(btn) btn.classList.remove('speaking'); ttsUtterance = null; if (mine === quizRead && state.age === 'kid' && !state.answered) readChoices(mine, 0); };
-  ttsUtterance.onerror = () => { if(btn) btn.classList.remove('speaking'); ttsUtterance = null; };
-
-  window.speechSynthesis.speak(ttsUtterance);
+  suaraUcap(ttsUtterance,
+    () => { if(btn) btn.classList.remove('speaking'); ttsUtterance = null; if (mine === quizRead && state.age === 'kid' && !state.answered) readChoices(mine, 0); },
+    () => { if(btn) btn.classList.remove('speaking'); ttsUtterance = null; });
 }
 
 function stopTTS() {
-  if (window.speechSynthesis) {
-    window.speechSynthesis.cancel();
-  }
+  suaraHenti();
   const btn = document.getElementById('ttsBtn');
   if (btn) btn.classList.remove('speaking');
   ttsUtterance = null;
@@ -7352,10 +7380,7 @@ window.addEventListener('load', () => {
   updateAllStarBadges();
 
   // Preload TTS voices
-  if (window.speechSynthesis) {
-    window.speechSynthesis.getVoices();
-    window.speechSynthesis.onvoiceschanged = () => {};
-  }
+  try { window.speechSynthesis.getVoices(); } catch (e) {}
 
   // Auto-dismiss splash after 3s if untapped
   setTimeout(() => {

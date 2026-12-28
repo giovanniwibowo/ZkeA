@@ -17,7 +17,7 @@ function simpan() { try { localStorage.setItem(KUNCI, JSON.stringify({a: [...sel
 const bintangDari = n => n >= 26 ? 3 : n >= 13 ? 2 : n >= 5 ? 1 : 0;
 
 // ── keadaan layar ──
-let view = '', tingkat = 1, huruf = 'Z', sesi = 0, dirayakan = 0, sudahInfo = false;
+let view = '', tingkat = 1, huruf = 'Z', sesi = 0, dirayakan = 0;
 let timers = [], raf = 0, tl = null, sk = null, tumpukan = [];
 const nanti = (fn, ms) => timers.push(setTimeout(fn, ms));
 function bersih() {
@@ -25,27 +25,27 @@ function bersih() {
   cancelAnimationFrame(raf); raf = 0;
   tl = null; sk = null;
 }
-function ucap(teks, tapped) {
-  if (suaraCari().status === 'tanpa') { info(); return; }
-  speakFact(teks, tapped);
+// huruf tidak dibacakan: tidak ada suara Indonesia/Melayu, atau browser tanpa suara
+const bisu = () => !window.speechSynthesis || suaraCari().status === 'tanpa';
+// mengembalikan false bila tidak ada yang diucapkan (selesai() tidak akan dipanggil)
+function ucap(teks, tapped, selesaiUcap) {
+  if (bisu() || (muted && !tapped)) return false;
+  speakFact(teks, tapped, selesaiUcap);
+  return !muted;
 }
-function info() {
-  const root = document.querySelector('#hrfBody .hrf');
-  if (sudahInfo || !root) return;
-  sudahInfo = true;
-  const d = document.createElement('div');
-  d.className = 'hrf-info'; d.setAttribute('role', 'status');
-  d.innerHTML = '<span>Untuk orang tua: suara Indonesia belum ada di perangkat ini. Permainan tetap bisa lewat gambar. Cara memasang: Orang tua → Cek suara.</span><button class="hrf-btn" aria-label="Tutup">✕</button>';
-  d.lastElementChild.onclick = () => d.remove();
-  root.appendChild(d);
-  setTimeout(() => d.remove(), 9000);
+function tandaBisu() {
+  const b = bisu();
+  $('hrfBody').classList.toggle('bisu', b);
+  const n = document.querySelector('#hrfBody .hrf-catatan');
+  if (n) n.hidden = !b;
 }
-function tampil(nama, judul, html, kelas = '') {
-  bersih(); stopTTS();
+function tampil(nama, judul, html, kelas = '', biarBicara) {
+  bersih(); if (!biarBicara) stopTTS();
   view = nama;
   $('hrfTitle').textContent = judul;
   $('hrfBody').innerHTML = `<div class="hrf ${kelas}">${html}</div>`;
   $('hrfBody').scrollTop = 0;
+  tandaBisu();
   // tap dobel tidak boleh menekan tombol di tampilan berikutnya
   const s = $('hrfGame'); s.classList.add('hold');
   setTimeout(() => s.classList.remove('hold'), 350);
@@ -58,7 +58,7 @@ const jalur = P => 'M' + P.map(v => v[0].toFixed(1) + ' ' + v[1].toFixed(1)).joi
 const bentukSvg = (L, warna = '#1d3557', tebal = 16) => `<svg viewBox="-12 -12 124 164" aria-hidden="true">${BENTUK[L].map(s => `<path class="hrf-garis" d="${jalur(titik(s))}" stroke="${warna}" stroke-width="${tebal}"/>`).join('')}</svg>`;
 
 // ── MENU ──
-function menu() {
+function menu(dariUbin) {
   const kartu = (a, nama, ket, t, d, ikon, key) => `<button class="hrf-kartu" data-a="${a}" style="--t:${t};--d:${d}">${ikon}<span><b>${nama}</b><small>${ket}</small><small>${bintangTeks(key)}</small></span></button>`;
   const el = tampil('menu', 'Jejak Huruf', `
     <div class="hrf-sapa"><svg viewBox="0 0 372 310" aria-hidden="true"><use href="#k-zavi" x="0" y="0" width="180" height="304"/><use href="#k-arci" x="145" y="48" width="224" height="262"/></svg><p>Mau main yang mana?</p></div>
@@ -66,12 +66,15 @@ function menu() {
       ${kartu(1, 'Ikuti Jalan', 'sekitar 3 tahun', '#7fd8f5', '#2f9cc2', '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="hrf-garis" d="M22 20H78L22 80H78" stroke="#33415c" stroke-width="20"/><path class="hrf-garis" d="M22 20H78L48 52" stroke="#ffc928" stroke-width="12"/><circle cx="48" cy="52" r="17" fill="#fff"/><use href="#kw-arci" x="33" y="36" width="30" height="31"/></svg>', 'hrf_0')}
       ${kartu(2, 'Tulis Huruf', '4–6 tahun', '#ffb3d3', '#dd6a9e', '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="hrf-garis" d="M50 14L20 86M50 14L80 86M32 60H68" stroke="#fff" stroke-width="13"/><circle cx="50" cy="14" r="12" fill="#1d3557"/><text x="50" y="20" font-size="17" text-anchor="middle" fill="#fff">1</text></svg>', 'hrf_1')}
       ${kartu(3, 'Susun Kata', '6–7 tahun', '#ffe26a', '#d6ac0c', '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#fff"><rect x="4" y="30" width="28" height="36" rx="6"/><rect x="36" y="30" width="28" height="36" rx="6"/><rect x="68" y="30" width="28" height="36" rx="6"/></g><g font-size="26" font-weight="700" text-anchor="middle" fill="#1d3557"><text x="18" y="57">T</text><text x="50" y="57">A</text><text x="82" y="57">S</text></g></svg>', 'hrf_2')}
-    </div>`);
+    </div>
+    <p class="hrf-catatan" hidden>Untuk orang tua: suara Indonesia belum ada. Cara memasang: halaman Orang tua → Cek suara.</p>`, '', dariUbin);
   klik(el, a => {
     if (a === '3') { kataMulai(); return; }
     tingkat = +a; peta();
   });
-  nanti(() => ucap('Mau main yang mana?'), 900);
+  let n = 0;
+  const tunggu = () => { if (suaraKini && n++ < 40) nanti(tunggu, 150); else ucap('Mau main yang mana?'); };
+  nanti(tunggu, 700);
 }
 
 // ── PETA Z → A ──
@@ -94,6 +97,29 @@ function petaIsi(box) {
 }
 
 // ── TELUSUR ──
+// Letak nomor tiap goresan: dekat titik awalnya, tidak menutupi titik awal mana pun atau nomor lain,
+// dan sebisanya di luar garis huruf. Dihitung sekali per huruf supaya nomor tidak pindah.
+function letakNomor(garis) {
+  const jadi = [];
+  const semua = garis.flat();
+  garis.forEach(Q => {
+    const [x0, y0] = Q[0], b = Q[Math.min(6, Q.length - 1)], belakang = Math.atan2(y0 - b[1], x0 - b[0]);
+    let terbaik = null, nilai = Infinity;
+    for (const r of [13.5, 16, 19]) for (let k = 0; k < 24; k++) {
+      const s = belakang + k * Math.PI / 12, x = x0 + r * Math.cos(s), y = y0 + r * Math.sin(s);
+      let v = (r - 13.5) * 1.5 + Math.min(k, 24 - k);
+      for (const [u, w] of jadi) v += Math.max(0, 15 - Math.hypot(x - u, y - w)) * 100;
+      for (const R of garis) v += Math.max(0, 14 - Math.hypot(x - R[0][0], y - R[0][1])) * 100;
+      let dekat = Infinity;
+      for (const [u, w] of semua) dekat = Math.min(dekat, Math.hypot(x - u, y - w));
+      v += Math.max(0, 11 - dekat) * 6;
+      if (x < -13 || x > 113 || y < -15 || y > 155) v += 1000;
+      if (v < nilai) { nilai = v; terbaik = [x, y]; }
+    }
+    jadi.push(terbaik);
+  });
+  return jadi;
+}
 function telusur(L) {
   huruf = L;
   const el = tampil('telusur', 'Huruf ' + L, `
@@ -112,6 +138,7 @@ function telusur(L) {
     `<g id="hrfKend"><circle id="hrfCincin" r="12" fill="none" stroke="#1d63c4" stroke-width="2" stroke-dasharray="3 3"/><path id="hrfTali" d="M0 -4V-20" stroke="#1d63c4" stroke-width="2"/><circle id="hrfTitik" r="3.5" fill="#1d63c4"/><g id="hrfBadan">${tingkat === 1
       ? '<circle cx="-7" cy="9" r="4.5" fill="#33344a"/><circle cx="7" cy="9" r="4.5" fill="#33344a"/><circle r="12" fill="#fff" stroke="#e8364f" stroke-width="3"/><use href="#kw-arci" x="-10.5" y="-11" width="21" height="21.3"/>'
       : '<circle r="7" fill="#ff7a2b" stroke="#fff" stroke-width="2.5"/>'}</g></g>` +
+    '<g id="hrfArah" style="pointer-events:none"></g>' +
     '<g id="hrfTangan" style="display:none;pointer-events:none"><path d="M-3.5 0a3.5 3.5 0 0 1 7 0V14Q14 13 15 18L13 31Q12 36 7 36H-1Q-5 36-8 31L-13 22Q-13 16-7 19L-3.5 23Z" fill="#ffd9b3" stroke="#8a5a36" stroke-width="1.8" stroke-linejoin="round"/></g>';
   svg.addEventListener('pointerdown', turun);
   svg.addEventListener('pointermove', gerak);
@@ -139,13 +166,9 @@ function goresanBaru() {
   }
   $('hrfPanah').innerHTML = panah;
   if (tingkat === 2) {
-    // nomor diletakkan sedikit di belakang titik awal supaya tidak saling menutupi
-    $('hrfNomor').innerHTML = tl.garis.map((Q, n) => {
-      if (n < tl.k) return '';
-      const b = Q[Math.min(6, Q.length - 1)], dx = b[0] - Q[0][0], dy = b[1] - Q[0][1], l = Math.hypot(dx, dy) || 1;
-      const x = Q[0][0] - dx / l * 13.5, y = Q[0][1] - dy / l * 13.5;
-      return `<g transform="translate(${x} ${y})" opacity="${n === tl.k ? 1 : .6}"><circle r="6.5" fill="${n === tl.k ? '#1d3557' : '#7f93b0'}" stroke="#fff" stroke-width="1.5"/><text y="3.4" font-size="9.5" font-weight="700" text-anchor="middle" fill="#fff">${n + 1}</text></g>`;
-    }).join('');
+    const letak = letakNomor(tl.garis);
+    $('hrfNomor').innerHTML = letak.map(([x, y], n) => n < tl.k ? '' :
+      `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" opacity="${n === tl.k ? 1 : .6}"><circle r="6.5" fill="${n === tl.k ? '#1d3557' : '#7f93b0'}" stroke="#fff" stroke-width="1.5"/><text y="3.4" font-size="9.5" font-weight="700" text-anchor="middle" fill="#fff">${n + 1}</text></g>`).join('');
   }
   if (tl.id !== null && tl.pos) { tl.j.turun(...tl.pos); tl.j.sambung(); }
   gambarJejak();
@@ -173,6 +196,7 @@ function unit(e) {
 function hentiContoh() {
   cancelAnimationFrame(raf); raf = 0;
   const h = $('hrfTangan'); if (h) h.style.display = 'none';
+  const a = $('hrfArah'); if (a) a.innerHTML = '';
   if (tl) { clearTimeout(tl.diam); }
 }
 function tungguDiam() {
@@ -190,6 +214,12 @@ function contoh() {
   h.style.display = '';
   const taruh = i => h.setAttribute('transform', `translate(${P[i][0]} ${P[i][1]})`);
   taruh(awal);
+  if (pelan()) { // gerak dikurangi: tangan diam, arah ditunjukkan dengan garis berpanah
+    const sisa = P.slice(awal), z = P[P.length - 1], y = P[Math.max(0, P.length - 5)];
+    const s = Math.atan2(z[1] - y[1], z[0] - y[0]) * 180 / Math.PI;
+    $('hrfArah').innerHTML = `<path class="hrf-garis" d="${jalur(sisa)}" stroke="#1d3557" stroke-width="2.5"/><path transform="translate(${z[0]} ${z[1]}) rotate(${s})" d="M-7 -6L2 0L-7 6Z" fill="#1d3557" stroke="#fff" stroke-width="1"/>`;
+    return;
+  }
   const frame = t => {
     if (!tl) return;
     mulai = mulai || t;
@@ -269,9 +299,14 @@ function hurufSelesai() {
   h.hidden = false;
   const bar = tl.bar;
   bar.innerHTML = '';
-  nanti(() => ucap(`${eja(L)}. ${UCAP[nama] || nama}.`), 650);
+  const ini = tl, mulai = Date.now();
+  let terjadwal = false;
+  const keKuis = () => { if (terjadwal || tl !== ini) return; terjadwal = true; nanti(kuis, Math.max(500, 2600 - (Date.now() - mulai))); };
+  nanti(() => {
+    const bicara = ucap(`${eja(L)}. ${UCAP[nama] || nama}.`, false, t === 2 ? keKuis : undefined);
+    if (t === 2) { if (bicara) nanti(keKuis, 9000); else keKuis(); }
+  }, 650);
   if (t === 1) nanti(barSelesai, 500);
-  else nanti(kuis, 2600);
 }
 function barSelesai() {
   tl.bar.innerHTML = '<button class="hrf-btn" data-a="ulang" aria-label="Ulangi huruf ini">🔄</button><button class="hrf-btn" data-a="peta" aria-label="Kembali ke peta">🗺️</button><button class="hrf-btn utama" data-a="lanjut">Lanjut ➜</button>';
@@ -344,7 +379,7 @@ function kata(ronde) {
       <div class="hrf-bar"></div>
     </div></div>`);
   const ask = `Susun kata. ${UCAP[nama] || nama}.`;
-  sk = {ronde, nama, target, n: 0, salah: 0, drag: null, slot: [...el.querySelectorAll('.hrf-slot span')], bar: el.querySelector('.hrf-bar'), el};
+  sk = {ronde, nama, target, n: 0, salah: 0, drag: null, diam: 0, ingat: 0, ask, slot: [...el.querySelectorAll('.hrf-slot span')], bar: el.querySelector('.hrf-bar'), el};
   klik(el, () => ucap(ask, true));
   el.querySelectorAll('.hrf-ubin').forEach(b => {
     b.addEventListener('pointerdown', seretMulai);
@@ -353,12 +388,32 @@ function kata(ronde) {
     b.addEventListener('click', e => { if (e.detail === 0) taruh(b); }); // keyboard
   });
   nanti(() => ucap(ask), 500);
+  tungguKata();
 }
+// Anak diam: kata diulang dan huruf berikutnya disorot lembut (tidak mengurangi bintang); paling banyak 3 kali
+function tungguKata(ulang = 0) {
+  if (!sk) return;
+  clearTimeout(sk.diam);
+  sk.ingat = ulang;
+  if (ulang >= 3) return;
+  sk.diam = setTimeout(() => {
+    if (!sk || sk.n >= sk.target.length) return;
+    if (document.hidden || sk.drag) { tungguKata(ulang); return; }
+    padamIngat();
+    const x = sk.target[sk.n], b = sk.el.querySelector(`.hrf-ubin[data-h="${x}"]:not(.pakai)`);
+    if (b) b.classList.add('ingat');
+    ucap(sk.ask);
+    tungguKata(ulang + 1);
+  }, [9000, 14000, 20000][ulang]);
+  timers.push(sk.diam);
+}
+const padamIngat = () => sk.el.querySelectorAll('.ingat').forEach(q => q.classList.remove('ingat'));
 function seretMulai(e) {
   if (!sk || sk.drag || (e.pointerType === 'mouse' && e.button)) return;
   e.preventDefault();
   const b = e.currentTarget;
-  sk.drag = {b, id: e.pointerId, x: e.clientX, y: e.clientY, jauh: false};
+  sk.drag = {b, id: e.pointerId, x: e.clientX, y: e.clientY, jauh: false, asal: b.getBoundingClientRect()};
+  tungguKata();
   try { b.setPointerCapture(e.pointerId); } catch (x) {}
 }
 function seretGerak(e) {
@@ -379,20 +434,24 @@ function seretAkhir(e) {
   if (!d || e.pointerId !== d.id) return;
   seretBatal();
   if (e.type !== 'pointerup') return;
-  if (!d.jauh) { taruh(d.b); return; }
+  // ketukan jari anak sering bergeser sedikit
+  if (!d.jauh || Math.hypot(e.clientX - d.x, e.clientY - d.y) <= 28) { taruh(d.b); return; }
   // kotak terdekat dengan tempat dilepas
   let pilih = -1, jarak = 64;
   sk.slot.forEach((s, i) => {
     const r = s.getBoundingClientRect(), v = Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2);
     if (!s.classList.contains('isi') && v < jarak) { jarak = v; pilih = i; }
   });
-  if (pilih >= 0) taruh(d.b, pilih);
+  if (pilih >= 0) { taruh(d.b, pilih); return; }
+  const r = d.asal, m = 16; // dilepas masih di sekitar ubin asal
+  if (e.clientX >= r.left - m && e.clientX <= r.right + m && e.clientY >= r.top - m && e.clientY <= r.bottom + m) taruh(d.b);
 }
 function taruh(b, i) {
   if (!sk || b.classList.contains('pakai') || sk.n >= sk.target.length) return;
   const kosong = sk.slot.findIndex(s => !s.classList.contains('isi'));
   if (i === undefined) i = kosong;
   const x = b.dataset.h;
+  padamIngat(); tungguKata();
   if (sk.target[i] !== x) {
     sk.salah++; sk.ronde.salah++;
     playSound('wrong');
@@ -418,6 +477,7 @@ function bantu() {
 }
 function kataSelesai() {
   const {ronde, nama, target} = sk;
+  clearTimeout(sk.diam); padamIngat();
   playSound('correct'); confetti();
   sk.el.querySelectorAll('.hrf-ubin').forEach(b => { b.disabled = true; });
   ucap(`${[...target].map(eja).join(', ')}. ${UCAP[nama] || nama}.`);
@@ -431,6 +491,8 @@ function kataSelesai() {
   });
   sk.bar.firstElementChild.focus({preventScroll: true});
 }
+
+try { speechSynthesis.addEventListener('voiceschanged', () => { if (activeScreen() === 'hrfGame') tandaBisu(); }); } catch (e) {}
 
 // Putar layar: jari dilepas, kemajuan disimpan, peta disusun ulang
 window.addEventListener('resize', () => {
@@ -450,7 +512,7 @@ window.HURUF = {
   start(mode) {
     selesai = muat(); sesi = 0; dirayakan = 0;
     ['a', 'b'].forEach((_, i) => { if (selesai[i].size) setStars('hrf_' + i, bintangDari(selesai[i].size)); });
-    if (mode === 'kata') kataMulai(); else menu();
+    if (mode === 'kata') kataMulai(); else menu(true);
   },
   back() {
     if (view === 'menu') showHome();
@@ -459,5 +521,6 @@ window.HURUF = {
   },
   stop() { bersih(); },
   // untuk uji otomatis
+  letakNomor: L => ({garis: BENTUK[L].map(titik), nomor: letakNomor(BENTUK[L].map(titik))}),
   uji: () => ({view, tingkat, huruf, tl: tl && {k: tl.k, n: tl.garis.length, i: tl.j.i, selesai: tl.selesai, garis: tl.garis, id: tl.id}, sk: sk && {target: sk.target, n: sk.n}})
 };

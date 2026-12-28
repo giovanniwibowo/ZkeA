@@ -2,8 +2,9 @@
 // Kode bahasa: id, id-ID, id_ID, ind, serta kode lama Android in, in-ID, in_ID. Suara Inggris tidak pernah dipilih.
 const suaraKode = v => String((v && v.lang) || '').toLowerCase().split(/[-_]/)[0];
 function suaraCari() {
-  const semua = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-  const pilih = kode => { const c = [...semua].filter(v => kode.includes(suaraKode(v))); return c.find(v => v.localService) || c[0] || null; };
+  let semua = [];
+  try { semua = [...((window.speechSynthesis && speechSynthesis.getVoices()) || [])]; } catch (e) {}
+  const pilih = kode => { const c = semua.filter(v => kode.includes(suaraKode(v))); return c.find(v => v.localService) || c[0] || null; };
   const id = pilih(['id', 'in', 'ind']), ms = id ? null : pilih(['ms', 'msa', 'zsm', 'may']);
   return {voice: id || ms, status: id ? 'siap' : ms ? 'melayu' : semua.length ? 'tanpa' : 'kosong'};
 }
@@ -12,9 +13,38 @@ function suaraPasang(utt) {
   const v = suaraCari().voice;
   if (v) utt.voice = v;
 }
+// Ucapkan dengan jaminan: selesai() dipanggil tepat sekali, juga bila speak() melempar galat
+// atau browser tidak pernah mengirim onend (batas waktu menurut panjang teks).
+var suaraKini = null, suaraBatas = 0;
+function suaraUcap(utt, selesai, gagal = selesai) {
+  let sudah = false, lagi = 0;
+  const akhiri = fn => { if (sudah) return; sudah = true; if (suaraKini === utt) { suaraKini = null; clearTimeout(suaraBatas); } if (fn) fn(); };
+  const habis = () => {
+    if (suaraKini === utt && window.speechSynthesis.speaking && lagi++ < 3) suaraBatas = setTimeout(habis, 3000);
+    else akhiri(selesai);
+  };
+  utt.onend = () => akhiri(selesai);
+  utt.onerror = () => akhiri(gagal);
+  clearTimeout(suaraBatas);
+  suaraKini = utt;
+  suaraBatas = setTimeout(habis, 2500 + String(utt.text).length * 140);
+  try { speechSynthesis.speak(utt); } catch (e) { setTimeout(() => akhiri(gagal), 0); }
+}
+function suaraHenti() {
+  clearTimeout(suaraBatas);
+  suaraKini = null;
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+}
 // Nama huruf dalam ejaan Indonesia: satu-satunya tabel, ubah di sini bila perlu
 const EJA = 'a be ce de e ef ge ha i je ka el em en o pe ki er es te u ve we eks ye zet'.split(' ');
 const eja = L => EJA[L.charCodeAt(0) - 65];
+// Kuis Belajar: huruf kapital yang berdiri sendiri diucapkan dengan ejaan (teks di layar tidak berubah)
+const ejaTeks = t => String(t).replace(/(?<![\p{L}\p{N}'-])[A-Z](?![\p{L}\p{N}'-])/gu, eja);
+const HURUF_SAJA = /^[A-Z](, [A-Z])*$/;
+const ejaPilihan = v => HURUF_SAJA.test(v) ? ejaTeks(v) : v;
+function ejaSoal(q, teks) {
+  return /huruf|alfabet/i.test(q.q + ' ' + (q.desc || '')) || q.choices.some(c => HURUF_SAJA.test(c)) ? ejaTeks(teks) : teks;
+}
 
 // ── CEK SUARA (halaman Orang tua) ──
 let cekRun = 0, cekTimer = null;
@@ -65,4 +95,4 @@ function cekBuka() {
   cekTulis();
   setTimeout(cekTulis, 1200);
 }
-if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => cekBuka());
+try { speechSynthesis.addEventListener('voiceschanged', () => cekBuka()); } catch (e) {}

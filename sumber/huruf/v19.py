@@ -20,16 +20,37 @@ ver = hashlib.sha256(isi.encode()).hexdigest()[:10]
 huruf = f"// Jejak Huruf (ZkeA). Dibuat oleh v19.py dari sumber/huruf/.\n(() => {{\nconst VERSI = '{ver}';\n{isi}}})();\n"
 
 # ── suara Indonesia untuk semua permainan
-r("""  utt.lang = 'id-ID';
-  utt.rate = 0.88;
-  utt.pitch = 1.05;
-  const voices = window.speechSynthesis.getVoices();
-  const idVoice = voices.find(v=>v.lang.startsWith('id'))||voices.find(v=>v.lang.startsWith('ms'))||null;
-  if (idVoice) utt.voice = idVoice;
-""", """  utt.rate = 0.88;
-  utt.pitch = 1.05;
-  suaraPasang(utt);
+def fungsi(nama, baru):
+    global s
+    i = s.index('\nfunction ' + nama + '(') + 1
+    if s.count('\nfunction ' + nama + '(') != 1: sys.exit('fungsi ' + nama)
+    j = s.index('\n}\n', i) + 3
+    s = s[:i] + baru + s[j:]
+fungsi('speakFact', """function speakFact(text, tapped, done) {
+  if (!window.speechSynthesis) return;
+  if (muted) { if (tapped) showToast('🔇 Suara sedang dimatikan'); return; }
+  stopTTS();
+  try {
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.rate = 0.88;
+    utt.pitch = 1.05;
+    suaraPasang(utt);
+    ttsUtterance = utt;
+    suaraUcap(utt, done);
+  } catch (e) { if (done) setTimeout(done, 0); }
+}
 """)
+fungsi('stopTTS', """function stopTTS() {
+  suaraHenti();
+  const btn = document.getElementById('ttsBtn');
+  if (btn) btn.classList.remove('speaking');
+  ttsUtterance = null;
+}
+""")
+r("""  let text = q.q;
+  if (q.desc) text += '. ' + q.desc;""", """  let text = q.q;
+  if (q.desc) text += '. ' + q.desc;
+  text = ejaSoal(q, text);""")
 r("""  ttsUtterance.lang = 'id-ID';
   ttsUtterance.rate = 0.85;""", """  ttsUtterance.rate = 0.85;""")
 r("""  // Try to use Indonesian voice
@@ -40,12 +61,32 @@ r("""  // Try to use Indonesian voice
   if (idVoice) ttsUtterance.voice = idVoice;
 """, """  suaraPasang(ttsUtterance);
 """)
+r("""  ttsUtterance.onend = () => { if(btn) btn.classList.remove('speaking'); ttsUtterance = null; if (mine === quizRead && state.age === 'kid' && !state.answered) readChoices(mine, 0); };
+  ttsUtterance.onerror = () => { if(btn) btn.classList.remove('speaking'); ttsUtterance = null; };
+
+  window.speechSynthesis.speak(ttsUtterance);""", """  suaraUcap(ttsUtterance,
+    () => { if(btn) btn.classList.remove('speaking'); ttsUtterance = null; if (mine === quizRead && state.age === 'kid' && !state.answered) readChoices(mine, 0); },
+    () => { if(btn) btn.classList.remove('speaking'); ttsUtterance = null; });""")
+r("speakFact(i === btns.length - 1 ? 'atau ' + btns[i].dataset.v : btns[i].dataset.v, false,",
+  "speakFact((i === btns.length - 1 ? 'atau ' : '') + ejaPilihan(btns[i].dataset.v), false,")
 r("""  u.lang = 'id-ID'; u.rate = 0.85;
   const v = speechSynthesis.getVoices().find(x => x.lang.startsWith('id'));
   if (v) u.voice = v;
-""", """  u.rate = 0.85;
+  u.onend = () => readStoryPart(k + 1, run);
+  u.onerror = () => { if (run === storyRun) { stopStory(); showToast('Suara tidak bisa diputar di perangkat ini'); } };
+  ttsUtterance = u;
+  speechSynthesis.speak(u);""", """  u.rate = 0.85;
   suaraPasang(u);
-""")
+  ttsUtterance = u;
+  suaraUcap(u, () => readStoryPart(k + 1, run),
+    () => { if (run === storyRun) { stopStory(); showToast('Suara tidak bisa diputar di perangkat ini'); } });""")
+r("""  storyPlaying = false;
+  if (window.speechSynthesis) speechSynthesis.cancel();""", """  storyPlaying = false;
+  suaraHenti();""")
+r("""  if (window.speechSynthesis) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => {};
+  }""", """  try { window.speechSynthesis.getVoices(); } catch (e) {}""")
 
 # ── beranda
 for a in ['Kota Roket', 'Warung Cilik', 'Lab Cilik']:
