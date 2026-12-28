@@ -234,7 +234,7 @@ function turun(e) {
   if (!tl || tl.selesai || tl.id !== null || (e.pointerType === 'mouse' && e.button)) return;
   e.preventDefault();
   hentiContoh();
-  tl.id = e.pointerId;
+  tl.id = e.pointerId; tl.layar = innerWidth + 'x' + innerHeight;
   try { tl.svg.setPointerCapture(e.pointerId); } catch (x) {}
   tl.pos = unit(e);
   tl.j.turun(...tl.pos);
@@ -251,13 +251,15 @@ function maju(p) {
 function gerak(e) {
   if (!tl || e.pointerId !== tl.id) return;
   e.preventDefault();
+  // layar baru saja diputar: titik lama tidak cocok dengan letak baru
+  if (tl.layar !== innerWidth + 'x' + innerHeight) { lepas(); return; }
   const semua = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
   for (const q of semua.length ? semua : [e]) { if (!tl || tl.selesai) return; maju(unit(q)); }
   if (tl && !tl.selesai) gambarJejak();
 }
 function naik(e) {
   if (!tl || e.pointerId !== tl.id) return;
-  if (e.type === 'pointerup') maju(unit(e));
+  if (e.type === 'pointerup' && tl.layar === innerWidth + 'x' + innerHeight) maju(unit(e));
   if (!tl || tl.selesai) return;
   lepas();
   if (tl.perluContoh) { tl.perluContoh = false; contoh(); } else tungguDiam();
@@ -326,12 +328,12 @@ function lanjut() {
 function kuis() {
   const L = huruf, nama = BENDA[L];
   const opsi = shuffle([L, ...shuffle([...URUT].filter(x => x !== L)).slice(0, 2)]);
-  const bisu = suaraCari().status === 'tanpa';
+  const tuli = bisu();
   tl.stage.children[1].hidden = true;
   const box = tl.stage.children[2];
   box.hidden = false;
-  box.innerHTML = (bisu || muted ? gambar(nama) : '') +
-    `<p class="hrf-tanya">${bisu || muted ? 'Huruf awalnya?' : 'Mana hurufnya?'}<button class="hrf-btn" data-a="dengar" aria-label="Dengarkan lagi">🔊</button></p>
+  box.innerHTML = (tuli || muted ? gambar(nama) : '') +
+    `<p class="hrf-tanya">${tuli || muted ? 'Huruf awalnya?' : 'Mana hurufnya?'}<button class="hrf-btn" data-a="dengar" aria-label="Dengarkan lagi">🔊</button></p>
     <div class="hrf-opsi">${opsi.map((x, i) => `<button class="hrf-huruf" data-a="${x}" aria-label="Pilihan ${i + 1}: huruf ${x}">${bentukSvg(x)}</button>`).join('')}</div>`;
   const tanya = `Mana huruf ${eja(L)}?`;
   let salah = 0, beres = false;
@@ -412,7 +414,7 @@ function seretMulai(e) {
   if (!sk || sk.drag || (e.pointerType === 'mouse' && e.button)) return;
   e.preventDefault();
   const b = e.currentTarget;
-  sk.drag = {b, id: e.pointerId, x: e.clientX, y: e.clientY, jauh: false, asal: b.getBoundingClientRect()};
+  sk.drag = {b, id: e.pointerId, x: e.clientX, y: e.clientY, jauh: false, maks: 0, asal: b.getBoundingClientRect()};
   tungguKata();
   try { b.setPointerCapture(e.pointerId); } catch (x) {}
 }
@@ -420,7 +422,8 @@ function seretGerak(e) {
   const d = sk && sk.drag;
   if (!d || e.pointerId !== d.id) return;
   const dx = e.clientX - d.x, dy = e.clientY - d.y;
-  if (Math.hypot(dx, dy) > 12) d.jauh = true;
+  d.maks = Math.max(d.maks, Math.hypot(dx, dy));
+  if (d.maks > 12) d.jauh = true;
   if (d.jauh) { d.b.classList.add('seret'); d.b.style.transform = `translate(${dx}px,${dy}px)`; }
 }
 function seretBatal() {
@@ -435,14 +438,19 @@ function seretAkhir(e) {
   seretBatal();
   if (e.type !== 'pointerup') return;
   // ketukan jari anak sering bergeser sedikit
-  if (!d.jauh || Math.hypot(e.clientX - d.x, e.clientY - d.y) <= 28) { taruh(d.b); return; }
+  const geser = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+  if (!d.jauh || (geser <= 28 && d.maks <= 48)) { taruh(d.b); return; }
   // kotak terdekat dengan tempat dilepas
   let pilih = -1, jarak = 64;
   sk.slot.forEach((s, i) => {
     const r = s.getBoundingClientRect(), v = Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2);
     if (!s.classList.contains('isi') && v < jarak) { jarak = v; pilih = i; }
   });
+  // geseran pendek ke kotak yang salah, padahal hurufnya cocok untuk kotak berikutnya: anggap ketukan
+  const h = d.b.dataset.h, awal = sk.slot.findIndex(s => !s.classList.contains('isi'));
+  if (pilih >= 0 && d.maks <= 48 && sk.target[pilih] !== h && sk.target[awal] === h) pilih = awal;
   if (pilih >= 0) { taruh(d.b, pilih); return; }
+  if (d.maks > 48) return; // diseret jauh lalu dikembalikan: batal
   const r = d.asal, m = 16; // dilepas masih di sekitar ubin asal
   if (e.clientX >= r.left - m && e.clientX <= r.right + m && e.clientY >= r.top - m && e.clientY <= r.bottom + m) taruh(d.b);
 }

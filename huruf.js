@@ -1,6 +1,6 @@
 // Jejak Huruf (ZkeA). Dibuat oleh v19.py dari sumber/huruf/.
 (() => {
-const VERSI = '1990281c17';
+const VERSI = '7816022391';
 const CSS_HURUF = "#hrfBody{padding:0;min-height:0;display:flex;flex-direction:column;}\n#hrfGame .hrf{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px 10px max(10px,var(--safe-bottom));width:100%;max-width:860px;margin:0 auto;font-family:'Fredoka','Nunito',sans-serif;color:var(--c-text);position:relative;}\n.hrf button{font-family:inherit;color:var(--c-text);cursor:pointer;-webkit-tap-highlight-color:transparent;}\n.hrf button:focus-visible,.hrf svg:focus-visible{outline:4px solid #1d63c4;outline-offset:2px;}\n.hrf-btn{min-height:56px;min-width:56px;border:none;border-radius:28px;background:#fff;font-size:18px;font-weight:700;padding:6px 16px;box-shadow:0 4px 0 #b5d5e8;}\n.hrf-btn.utama{background:#ffc928;color:#4a2c00;box-shadow:0 5px 0 #d99a00;font-size:21px;flex:1;max-width:320px;}\n.hrf-btn:active{transform:translateY(3px);}\n.hrf-bar{display:flex;gap:10px;justify-content:center;align-items:center;min-height:62px;flex-shrink:0;}\n.hrf-stage{flex:1;min-height:0;position:relative;background:#fff;border-radius:24px;box-shadow:0 5px 0 #b5d5e8;overflow:hidden;}\n.hrf-svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;}\n.hrf-svg.jadi{animation:hrfPergi .6s ease-in forwards;pointer-events:none;}\n@keyframes hrfPergi{to{transform:scale(.15) rotate(12deg);opacity:0;}}\n.hrf-hasil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;gap:4px;}\n.hrf-hasil[hidden]{display:none;}\n.hrf-hasil .hrf-gbr{flex:1;min-height:0;width:100%;animation:hrfMuncul .6s .3s cubic-bezier(.34,1.56,.64,1) both;}\n@keyframes hrfMuncul{from{transform:scale(.2);opacity:0;}}\n.hrf-kata{font-size:clamp(26px,6vh,44px);font-weight:700;line-height:1.1;}\n.hrf-kata b{color:#d3293f;}\n.hrf-garis{fill:none;stroke-linecap:round;stroke-linejoin:round;}\n/* menu */\n.hrf-sapa{display:flex;align-items:center;justify-content:center;gap:10px;flex-shrink:0;}\n.hrf-sapa svg{height:clamp(56px,14vh,130px);width:auto;pointer-events:none;}\n.hrf-sapa p{background:#fff;border-radius:18px;padding:10px 16px;margin:0;font-size:18px;font-weight:600;box-shadow:0 3px 0 rgba(29,53,87,.14);}\n.hrf-pilih{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;justify-content:center;}\n.hrf .hrf-kartu{flex:1;min-height:0;max-height:150px;display:flex;align-items:center;gap:14px;border:none;border-radius:24px;background:var(--t);box-shadow:0 6px 0 var(--d);padding:8px 14px;text-align:left;}\n.hrf-kartu svg{height:80%;max-height:100px;aspect-ratio:1;flex-shrink:0;}\n.hrf-kartu span{display:flex;flex-direction:column;background:#fff;border-radius:18px;padding:8px 14px;flex:1;min-width:0;}\n.hrf-kartu b{font-size:clamp(20px,6vw,28px);line-height:1.1;}\n.hrf-kartu small{font-size:15px;color:var(--c-muted);}\n/* peta */\n.hrf-peta{flex:1;min-height:0;position:relative;}\n.hrf-peta>svg{position:absolute;left:0;top:0;pointer-events:none;}\n.hrf .hrf-pos{position:absolute;border:none;border-radius:50%;background:#fff;box-shadow:0 4px 0 #b5d5e8;padding:0;display:flex;align-items:center;justify-content:center;}\n.hrf-pos>svg{height:66%;width:66%;}\n.hrf-pos.selesai{background:#fff3c4;box-shadow:0 4px 0 #e0b400;}\n.hrf-pos .hrf-kecil{position:absolute;right:-5px;bottom:-5px;width:52%;height:52%;background:#fff;border-radius:50%;box-shadow:0 0 0 2px #e0b400;padding:2px;pointer-events:none;}\n.hrf-pos .hrf-bintang{position:absolute;left:-4px;top:-6px;font-size:15px;pointer-events:none;}\n.hrf .hrf-pos.lanjut{background:#ffc928;box-shadow:0 0 0 4px #fff,0 0 0 8px #ff7a2b;animation:hrfDenyut 1.2s ease-in-out infinite;}\n@keyframes hrfDenyut{50%{transform:scale(1.09);}}\n/* kuis dan perayaan */\n.hrf-tengah{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px;text-align:center;}\n.hrf-tengah[hidden]{display:none;}\n.hrf-tengah>.hrf-gbr{flex:1;min-height:0;max-height:180px;width:100%;}\n.hrf-tanya{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;margin:0;}\n.hrf-opsi{display:flex;gap:12px;justify-content:center;width:100%;}\n.hrf .hrf-huruf{flex:1;max-width:120px;aspect-ratio:3/4;min-width:64px;border:none;border-radius:20px;background:#dcebff;box-shadow:0 5px 0 #9bbbe0;padding:8px;}\n.hrf-huruf svg{width:100%;height:100%;}\n.hrf .hrf-huruf.betul{background:#b5ecb0;box-shadow:0 5px 0 #4aa84c;}\n.hrf .goyang{animation:hrfGoyang .45s;}\n@keyframes hrfGoyang{25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}\n.hrf .tunjuk{outline:5px solid #ff7a2b;outline-offset:2px;animation:hrfDenyut 1s ease-in-out infinite;}\n.hrf-pesta svg.kar{height:min(40vh,240px);width:auto;animation:hrfLoncat .9s ease-in-out 3;pointer-events:none;}\n@keyframes hrfLoncat{40%{transform:translateY(-22px);}}\n.hrf-pesta h2{margin:0;font-size:30px;}\n/* susun kata */\n.hrf-susun{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;}\n.hrf-soal{flex:1;min-height:80px;position:relative;background:#fff;border-radius:24px;box-shadow:0 5px 0 #b5d5e8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;}\n.hrf-soal .hrf-gbr{flex:1;min-height:0;width:100%;}\n.hrf-soal .hrf-btn{position:absolute;right:8px;top:8px;background:#dcebff;}\n.hrf-soal .hrf-nomor{position:absolute;left:14px;top:12px;font-weight:700;color:var(--c-muted);}\n.hrf-kerja{display:flex;flex-direction:column;gap:12px;flex-shrink:0;}\n.hrf-slot,.hrf-baki{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;--u:min(64px,calc((100vw - 56px)/5));}\n.hrf-baki{min-height:calc(var(--u)*2 + 14px);align-content:center;}\n.hrf-slot span{width:var(--u);height:var(--u);border-radius:14px;border:3px dashed #7fa8c9;background:#eef7ff;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*.6);font-weight:700;}\n.hrf-slot span.isi{border-style:solid;border-color:#4aa84c;background:#b5ecb0;}\n.hrf-slot span.bayang{color:#9ab4c8;border-color:#ff7a2b;}\n.hrf .hrf-ubin{width:var(--u);height:var(--u);border:none;border-radius:14px;background:#ffe26a;box-shadow:0 5px 0 #d6ac0c;font-size:calc(var(--u)*.6);font-weight:700;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;position:relative;}\n.hrf .hrf-ubin.seret{z-index:5;box-shadow:0 10px 14px rgba(0,0,0,.25);animation:none;outline:none;}\n.hrf .hrf-ubin.pakai{visibility:hidden;}\n.hrf-catatan{flex-shrink:0;margin:0;background:#fff3c4;border:2px solid #e0b400;border-radius:14px;padding:6px 12px;font:600 14px/1.3 'Nunito',sans-serif;text-align:center;}\n.hrf-catatan[hidden]{display:none;}\n#hrfBody.bisu [data-a=\"dengar\"]{display:none;}\n.hrf .ingat{box-shadow:0 0 0 4px #fff,0 0 0 8px #3d7be0;animation:hrfDenyut 1.4s ease-in-out infinite;}\n@media(min-width:700px) and (min-height:600px){.hrf-slot,.hrf-baki{--u:84px;}.hrf-pos .hrf-bintang{font-size:22px;}}\n@media(max-height:600px) and (orientation:portrait){.hrf-slot,.hrf-baki{--u:52px;}.hrf-kerja{gap:8px;}}\n@media(orientation:landscape) and (max-height:480px){\n  #hrfGame .hdr{padding-top:4px;padding-bottom:4px;}\n  #hrfGame .hrf{padding:6px 10px 8px;max-width:none;gap:6px;}\n  .hrf-telusur{flex-direction:row!important;}\n  .hrf-telusur .hrf-bar{flex-direction:column;width:168px;}\n  .hrf-telusur .hrf-bar .hrf-btn{width:100%;flex:none;}\n  .hrf-pilih{flex-direction:row;align-items:stretch;}\n  .hrf .hrf-kartu{flex-direction:column;justify-content:center;max-height:210px;align-self:center;height:100%;}\n  .hrf-kartu svg{height:44%;}.hrf-kartu span{flex:none;width:100%;text-align:center;}.hrf-kartu b{font-size:19px;}\n  .hrf-susun{flex-direction:row;}\n  .hrf-soal{flex:1;}\n  .hrf-kerja{width:54%;justify-content:center;}\n  .hrf-slot,.hrf-baki{--u:54px;}\n  .hrf-kerja .hrf-bar{min-height:58px;}\n  .hrf-tengah{gap:6px;}\n  .hrf-tengah>.hrf-gbr{max-height:110px;}\n  .hrf .hrf-huruf{max-width:96px;}\n  .hrf-pesta svg.kar{height:34vh;}\n}\n@media(prefers-reduced-motion:reduce){.hrf *,.hrf-svg{animation:none!important;}.hrf-svg.jadi{opacity:0;}}\n.hrf-baru{font-weight:700;color:var(--c-gold);font-size:18px;}\n";
 // Bentuk huruf besar cetak di kotak 100 x 140. Satu goresan = daftar potongan:
 // [x,y,x,y,...] garis lurus; {a:[cx,cy,rx,ry,dari,ke]} busur (derajat, 0 = kanan, 90 = bawah)
@@ -414,7 +414,7 @@ function turun(e) {
   if (!tl || tl.selesai || tl.id !== null || (e.pointerType === 'mouse' && e.button)) return;
   e.preventDefault();
   hentiContoh();
-  tl.id = e.pointerId;
+  tl.id = e.pointerId; tl.layar = innerWidth + 'x' + innerHeight;
   try { tl.svg.setPointerCapture(e.pointerId); } catch (x) {}
   tl.pos = unit(e);
   tl.j.turun(...tl.pos);
@@ -431,13 +431,15 @@ function maju(p) {
 function gerak(e) {
   if (!tl || e.pointerId !== tl.id) return;
   e.preventDefault();
+  // layar baru saja diputar: titik lama tidak cocok dengan letak baru
+  if (tl.layar !== innerWidth + 'x' + innerHeight) { lepas(); return; }
   const semua = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
   for (const q of semua.length ? semua : [e]) { if (!tl || tl.selesai) return; maju(unit(q)); }
   if (tl && !tl.selesai) gambarJejak();
 }
 function naik(e) {
   if (!tl || e.pointerId !== tl.id) return;
-  if (e.type === 'pointerup') maju(unit(e));
+  if (e.type === 'pointerup' && tl.layar === innerWidth + 'x' + innerHeight) maju(unit(e));
   if (!tl || tl.selesai) return;
   lepas();
   if (tl.perluContoh) { tl.perluContoh = false; contoh(); } else tungguDiam();
@@ -506,12 +508,12 @@ function lanjut() {
 function kuis() {
   const L = huruf, nama = BENDA[L];
   const opsi = shuffle([L, ...shuffle([...URUT].filter(x => x !== L)).slice(0, 2)]);
-  const bisu = suaraCari().status === 'tanpa';
+  const tuli = bisu();
   tl.stage.children[1].hidden = true;
   const box = tl.stage.children[2];
   box.hidden = false;
-  box.innerHTML = (bisu || muted ? gambar(nama) : '') +
-    `<p class="hrf-tanya">${bisu || muted ? 'Huruf awalnya?' : 'Mana hurufnya?'}<button class="hrf-btn" data-a="dengar" aria-label="Dengarkan lagi">🔊</button></p>
+  box.innerHTML = (tuli || muted ? gambar(nama) : '') +
+    `<p class="hrf-tanya">${tuli || muted ? 'Huruf awalnya?' : 'Mana hurufnya?'}<button class="hrf-btn" data-a="dengar" aria-label="Dengarkan lagi">🔊</button></p>
     <div class="hrf-opsi">${opsi.map((x, i) => `<button class="hrf-huruf" data-a="${x}" aria-label="Pilihan ${i + 1}: huruf ${x}">${bentukSvg(x)}</button>`).join('')}</div>`;
   const tanya = `Mana huruf ${eja(L)}?`;
   let salah = 0, beres = false;
@@ -592,7 +594,7 @@ function seretMulai(e) {
   if (!sk || sk.drag || (e.pointerType === 'mouse' && e.button)) return;
   e.preventDefault();
   const b = e.currentTarget;
-  sk.drag = {b, id: e.pointerId, x: e.clientX, y: e.clientY, jauh: false, asal: b.getBoundingClientRect()};
+  sk.drag = {b, id: e.pointerId, x: e.clientX, y: e.clientY, jauh: false, maks: 0, asal: b.getBoundingClientRect()};
   tungguKata();
   try { b.setPointerCapture(e.pointerId); } catch (x) {}
 }
@@ -600,7 +602,8 @@ function seretGerak(e) {
   const d = sk && sk.drag;
   if (!d || e.pointerId !== d.id) return;
   const dx = e.clientX - d.x, dy = e.clientY - d.y;
-  if (Math.hypot(dx, dy) > 12) d.jauh = true;
+  d.maks = Math.max(d.maks, Math.hypot(dx, dy));
+  if (d.maks > 12) d.jauh = true;
   if (d.jauh) { d.b.classList.add('seret'); d.b.style.transform = `translate(${dx}px,${dy}px)`; }
 }
 function seretBatal() {
@@ -615,14 +618,19 @@ function seretAkhir(e) {
   seretBatal();
   if (e.type !== 'pointerup') return;
   // ketukan jari anak sering bergeser sedikit
-  if (!d.jauh || Math.hypot(e.clientX - d.x, e.clientY - d.y) <= 28) { taruh(d.b); return; }
+  const geser = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+  if (!d.jauh || (geser <= 28 && d.maks <= 48)) { taruh(d.b); return; }
   // kotak terdekat dengan tempat dilepas
   let pilih = -1, jarak = 64;
   sk.slot.forEach((s, i) => {
     const r = s.getBoundingClientRect(), v = Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2);
     if (!s.classList.contains('isi') && v < jarak) { jarak = v; pilih = i; }
   });
+  // geseran pendek ke kotak yang salah, padahal hurufnya cocok untuk kotak berikutnya: anggap ketukan
+  const h = d.b.dataset.h, awal = sk.slot.findIndex(s => !s.classList.contains('isi'));
+  if (pilih >= 0 && d.maks <= 48 && sk.target[pilih] !== h && sk.target[awal] === h) pilih = awal;
   if (pilih >= 0) { taruh(d.b, pilih); return; }
+  if (d.maks > 48) return; // diseret jauh lalu dikembalikan: batal
   const r = d.asal, m = 16; // dilepas masih di sekitar ubin asal
   if (e.clientX >= r.left - m && e.clientX <= r.right + m && e.clientY >= r.top - m && e.clientY <= r.bottom + m) taruh(d.b);
 }
