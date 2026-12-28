@@ -1279,6 +1279,29 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 /* lab */
 .lab-kar .kar{width:100%;height:auto;}
 @media(prefers-reduced-motion:reduce){.kar-mata,.kar-tangan,.kar-loncat,.kar-loncat.ayo,.kar-muka.ayo,.kar-hasil .kar,.win-scene .kar-loncat{animation:none!important;}}
+/* ── JEJAK HURUF + CEK SUARA ── */
+#hrfGame{background:#c9ecff;}
+.hrf-muat{margin:auto;padding:24px;display:flex;flex-direction:column;gap:14px;text-align:center;color:var(--c-text);font-weight:700;max-width:360px;}
+.cek-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:10px 0;}
+.cek-grid button{height:44px;border:none;border-radius:10px;background:#dcebff;color:var(--c-text);font:800 18px 'Nunito',sans-serif;cursor:pointer;}
+.cek-grid button.on{background:#ffc928;color:#4a2c00;box-shadow:0 0 0 3px #d99a00;}
+#cekStatus{font-weight:800;margin-bottom:10px;}
+.t-hrf{--t:#3d7be0;--d:#2558ad;}
+/* beranda 11 ubin: Kota Roket selebar dua kolom */
+.tiles.n9.n11{grid-template-columns:repeat(3,1fr);}
+.tiles.n9.n11 .tile.t-kota{grid-column:span 2;flex-direction:column;align-items:stretch;}
+.tiles.n9.n11 .tile.t-kota .tile-art{width:100%;flex:1;padding:4px 4px 0;}
+.tiles.n9.n11 .tile.t-kota .tile-label{flex:none;background:#fff;color:var(--c-text);text-align:center;text-shadow:none;font-size:clamp(13.5px,4vw,18px);padding:7px 2px 9px;}
+.tiles.n9.n11 .tile .tile-art svg{height:clamp(46px,9.9vh,126px)!important;}
+.tiles.n9.n11 .t-hrf .tile-new{right:5px;top:5px;}
+@media(max-height:600px) and (max-width:699px) and (orientation:portrait){.tiles.n9.n11 .tile .tile-art svg{height:45px!important;}.tiles.n9.n11 .tile .tile-label,.tiles.n9.n11 .tile.t-kota .tile-label{padding:3px 2px 4px;}.tiles.n9.n11 .tile .tile-art{padding-top:5px;padding-bottom:3px;}}
+@media(min-width:700px) and (min-height:481px){.tiles.n9.n11 .tile .tile-art svg{height:clamp(60px,11vh,130px)!important;}.tiles.n9.n11 .tile .tile-label{font-size:21px;}}
+@media(min-width:1000px) and (min-height:481px) and (orientation:landscape){.tiles.n9.n11{grid-template-columns:repeat(6,1fr);}.tiles.n9.n11 .tile .tile-art svg{height:clamp(70px,16vh,160px)!important;}.tiles.n9.n11 .tile .tile-label{font-size:15px!important;padding:8px 1px 10px!important;}}
+@media(max-height:480px) and (orientation:landscape){
+  .tiles.n9.n11{grid-template-columns:repeat(6,1fr);gap:7px;}
+  .tiles.n9.n11 .tile .tile-art svg{height:23vh!important;}
+  .tiles.n9.n11 .tile .tile-label{font-size:12.5px!important;white-space:normal;line-height:1.1;min-height:2.6em;display:flex;align-items:center;justify-content:center;padding:2px 1px;}
+}
 </style>
 <!-- ══════════════ HTML SCREENS ══════════════ -->
 <body>
@@ -1321,11 +1344,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <span class="hello-kar"><svg class="kar" viewBox="0 0 372 310" aria-hidden="true"><ellipse cx="182" cy="300" rx="168" ry="9" fill="#1d3557" opacity=".12"/><g class="kar-loncat"><use href="#k-zavi" x="0" y="0" width="180" height="304"/></g><g class="kar-loncat"><use href="#k-arci" x="145" y="48" width="224" height="262"/></g></svg></span>
         <span class="bubble"><b>Halo! Aku Zavi.</b><span id="helloText">Mau main apa?</span><i class="ear" aria-hidden="true">🔊</i></span>
       </button>
-      <nav class="tiles n9" aria-label="Pilih permainan">
-        <button class="tile t-kota" data-say="Kota Roket" onclick="openTile(this, showKota)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 190 84" preserveAspectRatio="xMidYMax meet"><path d="M0 84V60L95 40 190 60V84Z" fill="#7fd46a"/><path d="M70 84L90 48H104L130 84Z" fill="#6d7686"/><path d="M97 52V58M98 64V72M99 77V84" stroke="#fff" stroke-width="3"/><g><path d="M14 40L34 32 54 40V66L34 74 14 66Z" fill="#ffb53d"/><path d="M34 48L54 40V66L34 74Z" fill="#e08a1a"/><path d="M14 40L34 32 54 40 34 48Z" fill="#ffe08a"/><path d="M19 50L26 53V61L19 58Z" fill="#8fdcff"/></g><g><path d="M136 34L154 27 172 34V60L154 68 136 60Z" fill="#ff7a8a"/><path d="M154 41L172 34V60L154 68Z" fill="#d84c60"/><path d="M136 34L154 27 172 34 154 41Z" fill="#ffc0c8"/></g><g transform="translate(118 30) scale(.62)"><path d="M-17 8L-32 32-15 27ZM17 8L32 32 15 27Z" fill="#e8364f"/><path d="M0-44Q21-20 17 28H-17Q-21-20 0-44Z" fill="#fff"/><path d="M0-44Q12-31 15-16H-15Q-12-31 0-44Z" fill="#e8364f"/><circle cy="-1" r="9" fill="#1d63c4"/></g><g transform="translate(82 62)"><path d="M-22 4L-6-6 22 0V12L4 20-22 12Z" fill="#e8364f"/><path d="M-10-4L-2-14 14-10 14 0-2 4Z" fill="#ff8a96"/><path d="M-1-11L11-8V-2L-1 1Z" fill="#bfe9ff"/><circle cx="-13" cy="14" r="5" fill="#2b2d33"/><circle cx="10" cy="17" r="5" fill="#2b2d33"/></g></svg></span><span class="tile-label">Kota Roket</span><span class="tile-new">BARU</span></button>
+      <nav class="tiles n9 n11" aria-label="Pilih permainan">
+        <button class="tile t-kota" data-say="Kota Roket" onclick="openTile(this, showKota)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 190 84" preserveAspectRatio="xMidYMax meet"><path d="M0 84V60L95 40 190 60V84Z" fill="#7fd46a"/><path d="M70 84L90 48H104L130 84Z" fill="#6d7686"/><path d="M97 52V58M98 64V72M99 77V84" stroke="#fff" stroke-width="3"/><g><path d="M14 40L34 32 54 40V66L34 74 14 66Z" fill="#ffb53d"/><path d="M34 48L54 40V66L34 74Z" fill="#e08a1a"/><path d="M14 40L34 32 54 40 34 48Z" fill="#ffe08a"/><path d="M19 50L26 53V61L19 58Z" fill="#8fdcff"/></g><g><path d="M136 34L154 27 172 34V60L154 68 136 60Z" fill="#ff7a8a"/><path d="M154 41L172 34V60L154 68Z" fill="#d84c60"/><path d="M136 34L154 27 172 34 154 41Z" fill="#ffc0c8"/></g><g transform="translate(118 30) scale(.62)"><path d="M-17 8L-32 32-15 27ZM17 8L32 32 15 27Z" fill="#e8364f"/><path d="M0-44Q21-20 17 28H-17Q-21-20 0-44Z" fill="#fff"/><path d="M0-44Q12-31 15-16H-15Q-12-31 0-44Z" fill="#e8364f"/><circle cy="-1" r="9" fill="#1d63c4"/></g><g transform="translate(82 62)"><path d="M-22 4L-6-6 22 0V12L4 20-22 12Z" fill="#e8364f"/><path d="M-10-4L-2-14 14-10 14 0-2 4Z" fill="#ff8a96"/><path d="M-1-11L11-8V-2L-1 1Z" fill="#bfe9ff"/><circle cx="-13" cy="14" r="5" fill="#2b2d33"/><circle cx="10" cy="17" r="5" fill="#2b2d33"/></g></svg></span><span class="tile-label">Kota Roket</span></button>
+        <button class="tile t-hrf" data-say="Jejak Huruf" onclick="openTile(this, showHrf)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M34 16H86L34 68H86" stroke="#fff" stroke-width="22"/><path d="M34 16H86L58 42" stroke="#ffc928" stroke-width="13"/><path d="M52 49L36 66H82" stroke="#9db4d6" stroke-width="3" stroke-dasharray="4 8"/></g><circle cx="58" cy="42" r="14" fill="#fff" stroke="#e8364f" stroke-width="4"/><use href="#kw-arci" x="46" y="29" width="24" height="24.3"/></svg></span><span class="tile-label">Jejak Huruf</span><span class="tile-new">BARU</span></button>
         <button class="tile t-rok" data-say="Misi Roket" onclick="openTile(this, showRktHub)"><span class="tile-art"><svg aria-hidden="true" viewBox="44 0 150 84"><g fill="#fff"><circle cx="16" cy="18" r="2"/><circle cx="62" cy="10" r="1.500"/><circle cx="96" cy="70" r="2"/><circle cx="176" cy="74" r="1.800"/><circle cx="34" cy="66" r="1.500"/></g><circle cx="152" cy="40" r="24" fill="#efd08c"/><path d="M130 32H175M129 46H175" stroke="#d1a24e" stroke-width="4"/><ellipse cx="152" cy="40" rx="37" ry="9" fill="none" stroke="#ffe6b0" stroke-width="5" transform="rotate(-14 152 40)" stroke-dasharray="88 40" stroke-dashoffset="-4"/><path d="M20 62Q46 76 62 54" stroke="#fff" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round" fill="none"/><g class="rk-fly"><g class="fly" transform="translate(84 42) rotate(72) scale(.72)"><g class="rk-flame"><path d="M-13 30Q0 70 13 30Z" fill="#ff7a1a"/><path d="M-7 30Q0 54 7 30Z" fill="#ffe14d"/></g><path d="M-17 8L-32 32-15 27ZM17 8L32 32 15 27Z" fill="#e8364f"/><path d="M0-44Q21-20 17 28H-17Q-21-20 0-44Z" fill="#fff"/><path d="M0-44Q12-31 15-16H-15Q-12-31 0-44Z" fill="#e8364f"/><circle cy="-1" r="10.500" fill="#1d63c4"/><circle cy="-1" r="7" fill="#aee3ff"/><circle cx="-2.500" cy="-3.500" r="2.200" fill="#fff"/><rect x="-11" y="25" width="22" height="6" rx="2" fill="#7b8aa8"/></g></g></svg></span><span class="tile-label">Misi Roket</span></button>
-        <button class="tile t-wrg" data-say="Warung Cilik" onclick="openTile(this, showWrg)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><rect x="20" y="34" width="80" height="44" rx="4" fill="#fff3d6"/><path d="M20 78V58H100V78Z" fill="#b8692e"/><path d="M20 58H100V64H20Z" fill="#8a4b12"/><path d="M12 14H108L114 34H6Z" fill="#e8364f"/><path d="M28 14H44L42 34H24ZM60 14H76L78 34H60ZM92 14H108L114 34H96Z" fill="#fff"/><path d="M6 34a9 9 0 0 0 18 0ZM42 34a9 9 0 0 0 18 0ZM78 34a9 9 0 0 0 18 0Z" fill="#e8364f"/><path d="M24 34a9 9 0 0 0 18 0ZM60 34a9 9 0 0 0 18 0ZM96 34a9 9 0 0 0 18 0Z" fill="#fff"/><circle cx="38" cy="52" r="7" fill="#e8364f"/><path d="M38 46q1-5 5-5" stroke="#54792b" stroke-width="2.500" fill="none"/><circle cx="54" cy="52" r="7" fill="#ff9a1f"/><path d="M66 46q3 12 18 9-3 7-12 5-8-3-6-14Z" fill="#ffd21f"/><circle cx="60" cy="71" r="6" fill="#ffd21f" stroke="#d99a00" stroke-width="2"/></svg></span><span class="tile-label">Warung Cilik</span><span class="tile-new">BARU</span></button>
-        <button class="tile t-lab" data-say="Lab Cilik" onclick="openTile(this, showLab)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><path d="M50 10H70V34L92 70Q95 78 86 78H34Q25 78 28 70L50 34Z" fill="#fff" stroke="#2b5f86" stroke-width="4" stroke-linejoin="round"/><path d="M42 52H78L89 70Q91 74.500 86 74.500H34Q29 74.500 31 70Z" fill="#a45cf0"/><path d="M46 10H74" stroke="#2b5f86" stroke-width="6" stroke-linecap="round"/><circle cx="52" cy="64" r="4" fill="#fff" opacity=".8"/><circle cx="66" cy="58" r="3" fill="#fff" opacity=".8"/><circle cx="72" cy="67" r="5" fill="#fff" opacity=".6"/><g fill="#ffd21f"><circle cx="86" cy="24" r="6"/><circle cx="98" cy="38" r="4"/></g><circle cx="26" cy="30" r="5" fill="#ff7aa8"/></svg></span><span class="tile-label">Lab Cilik</span><span class="tile-new">BARU</span></button>
+        <button class="tile t-wrg" data-say="Warung Cilik" onclick="openTile(this, showWrg)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><rect x="20" y="34" width="80" height="44" rx="4" fill="#fff3d6"/><path d="M20 78V58H100V78Z" fill="#b8692e"/><path d="M20 58H100V64H20Z" fill="#8a4b12"/><path d="M12 14H108L114 34H6Z" fill="#e8364f"/><path d="M28 14H44L42 34H24ZM60 14H76L78 34H60ZM92 14H108L114 34H96Z" fill="#fff"/><path d="M6 34a9 9 0 0 0 18 0ZM42 34a9 9 0 0 0 18 0ZM78 34a9 9 0 0 0 18 0Z" fill="#e8364f"/><path d="M24 34a9 9 0 0 0 18 0ZM60 34a9 9 0 0 0 18 0ZM96 34a9 9 0 0 0 18 0Z" fill="#fff"/><circle cx="38" cy="52" r="7" fill="#e8364f"/><path d="M38 46q1-5 5-5" stroke="#54792b" stroke-width="2.500" fill="none"/><circle cx="54" cy="52" r="7" fill="#ff9a1f"/><path d="M66 46q3 12 18 9-3 7-12 5-8-3-6-14Z" fill="#ffd21f"/><circle cx="60" cy="71" r="6" fill="#ffd21f" stroke="#d99a00" stroke-width="2"/></svg></span><span class="tile-label">Warung Cilik</span></button>
+        <button class="tile t-lab" data-say="Lab Cilik" onclick="openTile(this, showLab)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><path d="M50 10H70V34L92 70Q95 78 86 78H34Q25 78 28 70L50 34Z" fill="#fff" stroke="#2b5f86" stroke-width="4" stroke-linejoin="round"/><path d="M42 52H78L89 70Q91 74.500 86 74.500H34Q29 74.500 31 70Z" fill="#a45cf0"/><path d="M46 10H74" stroke="#2b5f86" stroke-width="6" stroke-linecap="round"/><circle cx="52" cy="64" r="4" fill="#fff" opacity=".8"/><circle cx="66" cy="58" r="3" fill="#fff" opacity=".8"/><circle cx="72" cy="67" r="5" fill="#fff" opacity=".6"/><g fill="#ffd21f"><circle cx="86" cy="24" r="6"/><circle cx="98" cy="38" r="4"/></g><circle cx="26" cy="30" r="5" fill="#ff7aa8"/></svg></span><span class="tile-label">Lab Cilik</span></button>
         <button class="tile t-ut" data-say="Ular Tangga" onclick="openTile(this, showUtSetup)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><g stroke="#8a4b12" stroke-width="5" stroke-linecap="round"><path d="M20 76L38 10M40 80L58 14"/><path d="M24 62l20 5M29 45l20 5M33 29l20 5" stroke-width="4"/></g><path d="M108 74C84 86 72 66 88 56s18-24 0-26-20-10-10-18" fill="none" stroke="#2e9e4f" stroke-width="12" stroke-linecap="round"/><path d="M108 74C84 86 72 66 88 56s18-24 0-26-20-10-10-18" fill="none" stroke="#8fe08a" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/><circle cx="79" cy="13" r="10" fill="#2e9e4f"/><circle cx="75" cy="10" r="3" fill="#fff"/><circle cx="83" cy="10" r="3" fill="#fff"/><circle cx="75" cy="10.500" r="1.500"/><circle cx="83" cy="10.500" r="1.500"/><path d="M79 22v7" stroke="#e53950" stroke-width="2.500"/></svg></span><span class="tile-label">Ular Tangga</span></button>
         <button class="tile t-bld" data-say="Tukang Bangun" onclick="openTile(this, showBld)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><path d="M60 4L98 36H22Z" fill="#ef4b5f"/><rect x="30" y="38" width="42" height="42" fill="#ffd23f"/><rect x="74" y="38" width="18" height="42" fill="#2f80ed"/><path d="M44 80V64a8 8 0 0 1 16 0v16Z" fill="#8a4b12"/><circle cx="83" cy="52" r="5" fill="#fff"/><circle cx="106" cy="68" r="12" fill="#ff8c2b"/><path d="M4 80l12-24 12 24Z" fill="#27ae60"/></svg></span><span class="tile-label">Tukang Bangun</span></button>
         <button class="tile t-mem" data-say="Memori" onclick="openTile(this, showMemSetup)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><g transform="rotate(-10 38 44)"><rect x="12" y="10" width="46" height="64" rx="9" fill="#fff" stroke="#0f8f83" stroke-width="4"/><path d="M35 24l5.500 11.500 12.500 1.500-9.200 8.600 2.400 12.400L35 52l-11.200 6 2.400-12.400L17 37l12.500-1.500Z" fill="#ffb400"/></g><g transform="rotate(10 84 44)"><rect x="62" y="10" width="46" height="64" rx="9" fill="#fff" stroke="#0f8f83" stroke-width="4"/><path d="M85 24l5.500 11.500 12.500 1.500-9.200 8.600 2.400 12.400L85 52l-11.200 6 2.400-12.400L67 37l12.500-1.500Z" fill="#ffb400"/></g></svg></span><span class="tile-label">Memori</span></button>
@@ -1657,6 +1681,16 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
   </div>
 </div>
 
+<!-- ── JEJAK HURUF ── -->
+<div id="hrfGame" class="screen">
+  <div class="hdr">
+    <button class="back-btn" aria-label="Kembali" onclick="hrfBack()">←</button>
+    <div class="hdr-title" id="hrfTitle">Jejak Huruf</div>
+    <button class="mute-btn" onclick="toggleMute()"></button>
+  </div>
+  <div class="scroll-body" id="hrfBody"></div>
+</div>
+
 <!-- ── TUKANG BANGUN ── -->
 <div id="bldMenu" class="screen">
   <div class="hdr">
@@ -1762,6 +1796,22 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
       <ul class="kenal"><li><span class="kar-muka" aria-hidden="true"><svg viewBox="0 0 136 126"><use href="#kw-zavi"/></svg></span><div><b>Zavi</b>Suka bertanya dan mengajak bermain.</div></li><li><span class="kar-muka" aria-hidden="true"><svg viewBox="0 0 160 162"><use href="#kw-arci"/></svg></span><div><b>Arci</b>Si pilot yang berani dan suka terbang.</div></li><li><span class="kar-muka" aria-hidden="true"><svg viewBox="0 0 172 172"><use href="#kw-badu"/></svg></span><div><b>Badu</b>Badak jawa yang sabar dan suka membangun.</div></li><li><span class="kar-muka" aria-hidden="true"><svg viewBox="0 0 156 146"><use href="#kw-moko"/></svg></span><div><b>Moko</b>Komodo yang teliti dan suka mencoba.</div></li></ul>
     </div>
     <div class="box">
+      <h3>✏️ Jejak Huruf</h3>
+      <p>Anak menelusuri huruf besar dari Z sampai A, lalu menyusun kata pendek. Ada tiga cara bermain. Temani dan sebutkan bendanya bersama.</p>
+    </div>
+    <div class="box">
+      <h3>🗣️ Cek suara</h3>
+      <p id="cekStatus" role="status"></p>
+      <button class="big-btn" onclick="cekSemua()">🔊 Dengarkan uji suara</button>
+      <div class="cek-grid" id="cekHuruf"></div>
+      <p class="hint">Ketuk satu huruf untuk mendengarnya. Bila terdengar asing, pasang suara Indonesia di HP Android (nama menu bisa sedikit berbeda):</p>
+      <ol class="hint" style="padding-left:20px;">
+        <li>Buka Setelan, lalu cari "Text-to-speech" (Ucapan teks).</li>
+        <li>Pilih mesin dari Google, lalu buka setelannya dan pilih "Instal data suara".</li>
+        <li>Pilih Indonesia, unduh, lalu tutup dan buka lagi browser.</li>
+      </ol>
+    </div>
+    <div class="box">
       <h3>💡 Cara memakai ZkeA</h3>
       <ul>
         <li><b>2–3 tahun:</b> pangku anak, dengarkan soalnya, lalu biarkan ia menyentuh gambarnya.</li>
@@ -1780,7 +1830,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <li>Situs ini disajikan oleh GitHub Pages, yang mencatat alamat IP pengunjung untuk keamanan.</li>
       </ul>
     </div>
-    <p class="hint" style="text-align:center;">Dari Z ke A · versi 18.0 (uji coba gratis)</p>
+    <p class="hint" style="text-align:center;">Dari Z ke A · versi 19.0 (uji coba gratis)</p>
   </div></div>
 </div>
 
@@ -2684,12 +2734,9 @@ function speakFact(text, tapped, done) {
   if (muted) { if (tapped) showToast('🔇 Suara sedang dimatikan'); return; }
   stopTTS();
   const utt = new SpeechSynthesisUtterance(text);
-  utt.lang = 'id-ID';
   utt.rate = 0.88;
   utt.pitch = 1.05;
-  const voices = window.speechSynthesis.getVoices();
-  const idVoice = voices.find(v=>v.lang.startsWith('id'))||voices.find(v=>v.lang.startsWith('ms'))||null;
-  if (idVoice) utt.voice = idVoice;
+  suaraPasang(utt);
   if (done) utt.onend = utt.onerror = done;
   ttsUtterance = utt;
   window.speechSynthesis.speak(utt);
@@ -3384,7 +3431,7 @@ function totalStarsForAge(age) {
 }
 function totalStarsAll() {
   return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid') + (Number(state.progress.ut_total_stars) || 0)
-    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'wrg_0', 'wrg_1', 'wrg_2', ...[0,1,2].flatMap(k => [0,1,2].map(l => `lab_${k}_${l}`)), 'kota_0', 'kota_1', 'kota_2', 'kota_3', 'kota_4', 'kota_5', 'kota_6', 'sol', 'fly_0', 'fly_1', 'fly_2', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
+    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'wrg_0', 'wrg_1', 'wrg_2', ...[0,1,2].flatMap(k => [0,1,2].map(l => `lab_${k}_${l}`)), 'kota_0', 'kota_1', 'kota_2', 'kota_3', 'kota_4', 'kota_5', 'kota_6', 'hrf_0', 'hrf_1', 'hrf_2', 'sol', 'fly_0', 'fly_1', 'fly_2', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
 }
 function updateAllStarBadges() {
   const el = (id) => document.getElementById(id);
@@ -3404,7 +3451,7 @@ let quizTimer = null, quizSpeakTimer = null;
 function showScreen(id) {
   const before = activeScreen();
   stopTour(); quizRead++;
-  clearTimeout(quizTimer); clearTimeout(quizSpeakTimer); clearTimeout(memTimer); clearTimeout(whoTimer); clearTimeout(bldTimer); bldDrag = null; stopRkt(); endFlyUi(); kotaStop(); labStop(); wrgStop();
+  clearTimeout(quizTimer); clearTimeout(quizSpeakTimer); clearTimeout(memTimer); clearTimeout(whoTimer); clearTimeout(bldTimer); bldDrag = null; stopRkt(); endFlyUi(); kotaStop(); labStop(); wrgStop(); hrfStop(); cekStop(); if (id === 'parents') cekBuka();
   stopStory();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -3755,7 +3802,7 @@ function updateMuteButtons() {
 function toggleMute() {
   muted = !muted;
   try { localStorage.setItem('zkea_muted', muted ? '1' : '0'); } catch(e) {}
-  if (muted) { stopTour(); stopTTS(); stopStory(); quizRead++; document.querySelectorAll('.choice-btn.say').forEach(b => b.classList.remove('say')); }
+  if (muted) { stopTour(); stopTTS(); stopStory(); cekStop(); quizRead++; document.querySelectorAll('.choice-btn.say').forEach(b => b.classList.remove('say')); }
   updateMuteButtons();
   showToast(muted ? '🔇 Suara dimatikan' : '🔊 Suara dinyalakan', 1400);
 }
@@ -3882,9 +3929,8 @@ function readStoryPart(k, run) {
   el.classList.add('on');
   el.scrollIntoView({behavior:'smooth', block:'center'});
   const u = new SpeechSynthesisUtterance(parts[k]);
-  u.lang = 'id-ID'; u.rate = 0.85;
-  const v = speechSynthesis.getVoices().find(x => x.lang.startsWith('id'));
-  if (v) u.voice = v;
+  u.rate = 0.85;
+  suaraPasang(u);
   u.onend = () => readStoryPart(k + 1, run);
   u.onerror = () => { if (run === storyRun) { stopStory(); showToast('Suara tidak bisa diputar di perangkat ini'); } };
   ttsUtterance = u;
@@ -6579,6 +6625,116 @@ function kotaStop() {
   if (window.KOTA) KOTA.stop();
 }
 
+// ── SUARA INDONESIA (dipakai semua permainan) ──
+// Kode bahasa: id, id-ID, id_ID, ind, serta kode lama Android in, in-ID, in_ID. Suara Inggris tidak pernah dipilih.
+const suaraKode = v => String((v && v.lang) || '').toLowerCase().split(/[-_]/)[0];
+function suaraCari() {
+  const semua = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+  const pilih = kode => { const c = [...semua].filter(v => kode.includes(suaraKode(v))); return c.find(v => v.localService) || c[0] || null; };
+  const id = pilih(['id', 'in', 'ind']), ms = id ? null : pilih(['ms', 'msa', 'zsm', 'may']);
+  return {voice: id || ms, status: id ? 'siap' : ms ? 'melayu' : semua.length ? 'tanpa' : 'kosong'};
+}
+function suaraPasang(utt) {
+  utt.lang = 'id-ID';
+  const v = suaraCari().voice;
+  if (v) utt.voice = v;
+}
+// Nama huruf dalam ejaan Indonesia: satu-satunya tabel, ubah di sini bila perlu
+const EJA = 'a be ce de e ef ge ha i je ka el em en o pe ki er es te u ve we eks ye zet'.split(' ');
+const eja = L => EJA[L.charCodeAt(0) - 65];
+
+// ── CEK SUARA (halaman Orang tua) ──
+let cekRun = 0, cekTimer = null;
+function cekTulis() {
+  const el = document.getElementById('cekStatus');
+  const {voice, status} = suaraCari();
+  el.textContent = !window.speechSynthesis ? 'Suara Indonesia: tidak terdeteksi (browser ini tidak mendukung suara)'
+    : status === 'siap' ? `Suara Indonesia: siap (${voice.name})`
+    : status === 'melayu' ? `Suara Indonesia: belum ada. Sementara memakai suara Melayu (${voice.name})`
+    : status === 'tanpa' ? 'Suara Indonesia: belum ada'
+    : 'Suara Indonesia: tidak terdeteksi. Coba dengarkan; bila logatnya asing, pasang dengan langkah di bawah.';
+  el.dataset.status = status;
+}
+function cekStop() {
+  cekRun++; clearTimeout(cekTimer);
+  document.querySelectorAll('#cekHuruf .on').forEach(b => b.classList.remove('on'));
+}
+const cekSorot = i => [...document.getElementById('cekHuruf').children].forEach((b, k) => b.classList.toggle('on', k === i));
+function cekSatu(i) {
+  cekStop(); cekTulis();
+  if (suaraCari().status === 'tanpa') { showToast('Suara Indonesia belum ada di perangkat ini', 2600); return; }
+  cekSorot(i);
+  speakFact(EJA[i], true);
+  cekTimer = setTimeout(cekStop, 1500);
+}
+function cekSemua() {
+  cekStop(); cekTulis();
+  if (muted) { showToast('🔇 Suara sedang dimatikan'); return; }
+  if (!window.speechSynthesis) return;
+  const run = cekRun;
+  // huruf hanya diucapkan bila ada suara Indonesia/Melayu, atau daftar suara tidak diketahui
+  const n = suaraCari().status === 'tanpa' ? 0 : 26;
+  const step = i => {
+    if (run !== cekRun || muted) return;
+    clearTimeout(cekTimer);
+    if (i >= n) { cekStop(); return; }
+    cekSorot(i);
+    let lewat = false;
+    const next = () => { if (lewat || run !== cekRun) return; lewat = true; clearTimeout(cekTimer); cekTimer = setTimeout(() => step(i + 1), 250); };
+    speakFact(i < 0 ? 'Halo! Ini uji suara bahasa Indonesia.' : EJA[i], false, next);
+    cekTimer = setTimeout(next, i < 0 ? 5000 : 2200);
+  };
+  step(-1);
+}
+function cekBuka() {
+  const g = document.getElementById('cekHuruf');
+  if (!g.children.length) g.innerHTML = EJA.map((t, i) => `<button onclick="cekSatu(${i})" aria-label="Ucapkan ${String.fromCharCode(65 + i)}">${String.fromCharCode(65 + i)}</button>`).join('');
+  cekTulis();
+  setTimeout(cekTulis, 1200);
+}
+if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => cekBuka());
+
+// ── JEJAK HURUF: isi permainan ada di huruf.js, dimuat saat dibuka ──
+let hrfLoad = null, hrfRun = 0;
+// diisi skrip rilis dari isi huruf.js
+const HRF_V = 'cc063d79ee';
+function hrfFetch() {
+  if (window.HURUF && HURUF.V === HRF_V) return Promise.resolve();
+  return hrfLoad || (hrfLoad = new Promise((ok, no) => {
+    const s = document.createElement('script');
+    const fail = () => { s.remove(); hrfLoad = null; delete window.HURUF; no(new Error('huruf.js')); };
+    s.src = 'huruf.js?v=' + HRF_V;
+    s.onload = () => window.HURUF && HURUF.V === HRF_V ? ok() : fail();
+    s.onerror = fail;
+    document.head.appendChild(s);
+  }));
+}
+function showHrf(mode) {
+  showScreen('hrfGame');
+  hrfBoot(mode);
+}
+function hrfBoot(mode) {
+  const run = ++hrfRun, body = document.getElementById('hrfBody');
+  document.getElementById('hrfTitle').textContent = 'Jejak Huruf';
+  body.innerHTML = '<div class="hrf-muat"><p>Menyiapkan huruf…</p></div>';
+  hrfFetch().then(() => {
+    if (run === hrfRun && activeScreen() === 'hrfGame') HURUF.start(mode);
+  }).catch(e => {
+    if (run !== hrfRun) return;
+    console.warn(e);
+    body.innerHTML = '<div class="hrf-muat"><p>Hurufnya belum terbuka. Periksa internetmu, lalu coba lagi.</p><button class="big-btn">🔁 Coba lagi</button></div>';
+    body.querySelector('button').onclick = () => hrfBoot(mode);
+    speakFact('Hurufnya belum terbuka. Tekan tombol coba lagi, ya.');
+  });
+}
+function hrfStop() {
+  hrfRun++;
+  if (window.HURUF) HURUF.stop();
+}
+function hrfBack() {
+  if (window.HURUF && document.querySelector('#hrfBody .hrf')) HURUF.back(); else showHome();
+}
+
 // ── TEMAN-TEMAN ──
 // Wajah sebagai gambar latar untuk catatan permainan (tanpa berkas tambahan)
 ['arci', 'badu', 'moko'].forEach(n => {
@@ -7069,18 +7225,12 @@ function speakQuestion(tapped) {
   const mine = ++quizRead;
 
   ttsUtterance = new SpeechSynthesisUtterance(text);
-  ttsUtterance.lang = 'id-ID';
   ttsUtterance.rate = 0.85;
   ttsUtterance.pitch = 1.1;
 
   const btn = document.getElementById('ttsBtn');
 
-  // Try to use Indonesian voice
-  const voices = window.speechSynthesis.getVoices();
-  const idVoice = voices.find(v => v.lang.startsWith('id')) ||
-                  voices.find(v => v.lang.startsWith('ms')) ||
-                  voices.find(v => v.lang.startsWith('en'));
-  if (idVoice) ttsUtterance.voice = idVoice;
+  suaraPasang(ttsUtterance);
 
   ttsUtterance.onstart = () => { if(btn) btn.classList.add('speaking'); };
   ttsUtterance.onend = () => { if(btn) btn.classList.remove('speaking'); ttsUtterance = null; if (mine === quizRead && state.age === 'kid' && !state.answered) readChoices(mine, 0); };

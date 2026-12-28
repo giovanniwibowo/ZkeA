@@ -1,0 +1,23 @@
+/* ── JEJAK HURUF + CEK SUARA ── */
+#hrfGame{background:#c9ecff;}
+.hrf-muat{margin:auto;padding:24px;display:flex;flex-direction:column;gap:14px;text-align:center;color:var(--c-text);font-weight:700;max-width:360px;}
+.cek-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:10px 0;}
+.cek-grid button{height:44px;border:none;border-radius:10px;background:#dcebff;color:var(--c-text);font:800 18px 'Nunito',sans-serif;cursor:pointer;}
+.cek-grid button.on{background:#ffc928;color:#4a2c00;box-shadow:0 0 0 3px #d99a00;}
+#cekStatus{font-weight:800;margin-bottom:10px;}
+.t-hrf{--t:#3d7be0;--d:#2558ad;}
+/* beranda 11 ubin: Kota Roket selebar dua kolom */
+.tiles.n9.n11{grid-template-columns:repeat(3,1fr);}
+.tiles.n9.n11 .tile.t-kota{grid-column:span 2;flex-direction:column;align-items:stretch;}
+.tiles.n9.n11 .tile.t-kota .tile-art{width:100%;flex:1;padding:4px 4px 0;}
+.tiles.n9.n11 .tile.t-kota .tile-label{flex:none;background:#fff;color:var(--c-text);text-align:center;text-shadow:none;font-size:clamp(13.5px,4vw,18px);padding:7px 2px 9px;}
+.tiles.n9.n11 .tile .tile-art svg{height:clamp(46px,9.9vh,126px)!important;}
+.tiles.n9.n11 .t-hrf .tile-new{right:5px;top:5px;}
+@media(max-height:600px) and (max-width:699px) and (orientation:portrait){.tiles.n9.n11 .tile .tile-art svg{height:45px!important;}.tiles.n9.n11 .tile .tile-label,.tiles.n9.n11 .tile.t-kota .tile-label{padding:3px 2px 4px;}.tiles.n9.n11 .tile .tile-art{padding-top:5px;padding-bottom:3px;}}
+@media(min-width:700px) and (min-height:481px){.tiles.n9.n11 .tile .tile-art svg{height:clamp(60px,11vh,130px)!important;}.tiles.n9.n11 .tile .tile-label{font-size:21px;}}
+@media(min-width:1000px) and (min-height:481px) and (orientation:landscape){.tiles.n9.n11{grid-template-columns:repeat(6,1fr);}.tiles.n9.n11 .tile .tile-art svg{height:clamp(70px,16vh,160px)!important;}.tiles.n9.n11 .tile .tile-label{font-size:15px!important;padding:8px 1px 10px!important;}}
+@media(max-height:480px) and (orientation:landscape){
+  .tiles.n9.n11{grid-template-columns:repeat(6,1fr);gap:7px;}
+  .tiles.n9.n11 .tile .tile-art svg{height:23vh!important;}
+  .tiles.n9.n11 .tile .tile-label{font-size:12.5px!important;white-space:normal;line-height:1.1;min-height:2.6em;display:flex;align-items:center;justify-content:center;padding:2px 1px;}
+}
