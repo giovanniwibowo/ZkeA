@@ -29,7 +29,7 @@ export function engineOff() { if (engine) { try { engine.g.gain.value = 0; engin
 // Ucapan yang lebih penting memotong; petunjuk setara atau kurang penting antre (hanya satu).
 // Pemandu: wajah di balon dan nama yang disebut = karakter yang sedang bicara
 export const NAMA = {zavi: 'Zavi', arci: 'Arci', badu: 'Badu', moko: 'Moko'};
-export const pemandu = () => S.mode === 'pesawat' || (S.mode !== 'rocket' && R.zona && R.zona.id === 'bulan') ? 'arci' : S.dalamMisi ? 'badu' : 'zavi';
+export const pemandu = () => R.zona && R.zona.pemandu ? R.zona.pemandu : S.mode === 'pesawat' || (S.mode !== 'rocket' && R.zona && R.zona.id === 'bulan') ? 'arci' : S.dalamMisi ? 'badu' : 'zavi';
 export function wajah(siapa) { const w = R.ui.wajah; if (w) w.setAttribute('href', '#kw-' + siapa); }
 export function say(text, short, pri = 2, done, siapa = pemandu()) {
   if (S.sayT > 0 && (pri < S.sayPri || (pri === S.sayPri && pri === 2))) {

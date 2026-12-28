@@ -63,10 +63,31 @@ Benda padat tinggi: puncak <= 8,7 dan beri alas lebar, supaya kamera tidak masuk
 - zona boleh punya `stiker(def)`, `mendarat`, `sambutan`, `langit.tetap`, `fisika.kamTunduk`; kendaraan `par.senyap`.
 - rekor `kota_5`: mendarat pertama + tiap misi (maks 3), disimpan di `zkea_kota` (`bulan.darat`, `misi.batu`, `misi.panel`).
 
+## Menambah planet (v20, Penjelajah Planet)
+Berkas bersama: `planet/data.js` (tanpa three), `planet/bersama.js` (data `zkea_planet`, bintang, stiker, pindah bertirai, tombol pulang,
+`dasarZona`), `planet/baju.js`. Zona: `planet/tatasurya/` (hub), `planet/mars/`, `planet/saturnus/`.
+
+Delapan planet sudah ada di hub; yang biasanya ditambah adalah planet yang bisa didarati.
+1. `src/planet/<id>/masuk.js` (+ `misi.js`): `window.KOTA.daftar({id, versi: VERSI, siapkan, buat})`, impor hanya `'three'`, `'kota-inti'`,
+   dan `../` (data, bersama, baju). `build.sh` dan `v20.py` menemukan `masuk.js` sendiri.
+   - `siapkan` generator yang `yield` antarbagian; tanpa DOM, tanpa `R.kid`/`R.zona`.
+   - pakai `dasarZona`, `tombolPulang`, `stikerPlanet`; `sesi()` tidak boleh `say()`. `lepas()` melepas semua DOM dan bagian di tubuh anak.
+   - misi wajib `rekor(bintang)` yang memanggil `catatMain` (tanpa itu inti menulis ke bintang dan stiker Kota).
+   - **jangan memberi nama `langkah` pada fungsi misi buatan zona.** Mesin misi memanggil `def.langkah(dt, alat, bag)` tiap langkah;
+     bila zona juga memanggilnya, waktu terhitung dua kali (kejadian di Saturnus, sekarang `pantau()`).
+2. `data.js`: `darat: true` dan `bintang: 'pln_N'` (N satu angka, belum dipakai; `pln_0` = bintang kunjungan).
+3. `v20.py`: tambah `'pln_N'` ke daftar `totalStarsAll`.
+4. Yang masih menyebut Mars/Saturnus langsung dan harus ikut diubah: `stikerPlanet` di `bersama.js` (tiga tempat stiker),
+   `sasaran()`, `nama()`, `ikonDarat` di `tatasurya/masuk.js` (juga `KOL`/`DEKAT` bila bercincin), teks `v20/src/ortu.html`, README di `v20.py`.
+5. Tekstur planet di hub: fungsi warna di `tatasurya/benda.js`. Pakai `tepi`/`lapis`/`garis` (bukan batas keras, supaya tidak kotak-kotak)
+   dan `rupa()` untuk warna (mengurai teks di tiap titik terlalu lambat). Ukuran 512x256 untuk r >= 6, lainnya 256x128.
+6. Anggaran per zona: bundel <= 40 KB gzip, <= 60 draw call, <= 60.000 segitiga; satu zona hidup pada satu waktu.
+7. Uji: tambah `dev/uji_<id>.py`; jalankan `uji_fondasi.py`, `uji_tatasurya.py`, `layar_planet.py`.
+
 ## Anggaran (`dev/anggaran.py`)
 kota <= 60 draw call / 60.000 segitiga; bulan <= 50 / 50.000; kota.js <= 200.000 B gzip; bulan.js dan jelajah.js <= 40.000 B;
 heap naik < 3 MB per 10 menit; langkah simulasi <= 0,3 ms; memori GPU sama setelah 10x pindah zona.
 
 ## Uji (dari `dev/`)
 `build.sh` (juga menulis `KOTA_V` ke `kotaui.js`; kota.js, bulan.js, kotaui.js dirilis bersama) · `jejak.py` (gerak bit demi bit terhadap v14) ·
-`lama.sh` (alur lama) · `empat_uji.py` (empat misi lewat sentuhan, berurutan, acak, keluar tiap langkah) · `misi_uji.py <id>` · `uji_bulan.py [l t awalan]` · `tahan_bulan.py` · `ukur.py` · `hud_bulan.py` (5 ukuran) · `mesin_uji.py` · `tahan_uji.py` · `anggaran.py` · `fondasi.sh <uji>` (tanpa misi yang belum jadi).
+`lama.sh` (alur lama) · `empat_uji.py` (empat misi lewat sentuhan, berurutan, acak, keluar tiap langkah) · `misi_uji.py <id>` · `uji_bulan.py [l t awalan]` · `tahan_bulan.py` · `ukur.py` · `hud_bulan.py` (5 ukuran) · `mesin_uji.py` · `tahan_uji.py` · `anggaran.py` · `fondasi.sh <uji>` (tanpa misi yang belum jadi) · `uji_fondasi.py` · `uji_tatasurya.py` · `uji_mars.py` · `uji_saturnus.py` · `layar_planet.py` (7 ukuran).

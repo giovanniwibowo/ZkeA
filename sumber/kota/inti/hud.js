@@ -14,7 +14,7 @@ export function cari(stage) {
 }
 export function balon(short) { const u = R.ui; u.sayText.textContent = short; u.say.classList.remove('pop'); void u.say.offsetWidth; u.say.classList.add('pop'); }
 export function bintang(html, label) { R.ui.stars.innerHTML = html; R.ui.stars.setAttribute('aria-label', label); }
-const LABEL = {jump: 'Lompat', enter: 'Naik mobil', exit: 'Turun dari mobil', launch: 'Masuk roket', rocket: 'Roket terbang', misi: 'Main misi', honk: 'Klakson', semprot: 'Semprot air, tahan', angkat: 'Angkat', terbang: 'Naik pesawat', naik: 'Tahan untuk naik'};
+export const LABEL = {jump: 'Lompat', enter: 'Naik mobil', exit: 'Turun dari mobil', launch: 'Masuk roket', rocket: 'Roket terbang', misi: 'Main misi', honk: 'Klakson', semprot: 'Semprot air, tahan', angkat: 'Angkat', terbang: 'Naik pesawat', naik: 'Tahan untuk naik'};
 let lama = {misi: '', stiker: ''};
 // tempat stiker pesawat: 0 belum ada, 1 pesawat sudah terpasang, 2 sudah pernah diraih
 const stikerPesawat = () => { const d = simpanan().jelajah; return d.terbang || d.cincin || d.hewan ? 2 : R.modus ? 1 : 0; };

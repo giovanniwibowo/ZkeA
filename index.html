@@ -1023,6 +1023,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 /* ── KOTA ROKET ── */
 #kotaGame{background:#cdefff;}
 #kotaGame .hdr-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+/* "Penjelajah Planet" lebih panjang: di layar sempit dua baris, tidak pernah terpotong */
+@media(max-width:480px){#kotaGame.planet .hdr-title{white-space:normal;line-height:1.1;font-size:17px;}}
 #kotaPauseBtn{width:52px;height:52px;border-radius:50%;border:none;background:#fff;box-shadow:0 0 0 2px var(--c-border) inset;font-size:22px;cursor:pointer;flex-shrink:0;}
 #kotaPauseBtn:disabled{opacity:.4;}
 #kotaStage{flex:1;position:relative;overflow:hidden;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
@@ -1302,6 +1304,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
   .tiles.n9.n11 .tile .tile-art svg{height:23vh!important;}
   .tiles.n9.n11 .tile .tile-label{font-size:12.5px!important;white-space:normal;line-height:1.1;min-height:2.6em;display:flex;align-items:center;justify-content:center;padding:2px 1px;}
 }
+/* beranda 12 ubin: semua satu kolom (3x4 potret, 6x2 mendatar lebar) */
+.tile.t-pln{--t:#3a2f8f;--d:#241a52;}
+.tiles.n9.n11.n12 .tile.t-kota{grid-column:span 1;}
+.pln-pendek{display:none;}
+/* layar potret sempit: nama pendek supaya tidak terpotong; data-say tetap "Penjelajah Planet" */
+@media(max-width:699px) and (orientation:portrait){.pln-panjang{display:none;}.pln-pendek{display:inline;letter-spacing:-.3px;}}
+.tiles.n9.n11.n12 .t-pln .tile-new{right:5px;top:5px;}
+@media(min-width:1000px) and (orientation:landscape){.tiles.n9.n11.n12 .t-pln .tile-label{letter-spacing:-.4px;padding-left:0!important;padding-right:0!important;}}
 </style>
 <!-- ══════════════ HTML SCREENS ══════════════ -->
 <body>
@@ -1344,9 +1354,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <span class="hello-kar"><svg class="kar" viewBox="0 0 372 310" aria-hidden="true"><ellipse cx="182" cy="300" rx="168" ry="9" fill="#1d3557" opacity=".12"/><g class="kar-loncat"><use href="#k-zavi" x="0" y="0" width="180" height="304"/></g><g class="kar-loncat"><use href="#k-arci" x="145" y="48" width="224" height="262"/></g></svg></span>
         <span class="bubble"><b>Halo! Aku Zavi.</b><span id="helloText">Mau main apa?</span><i class="ear" aria-hidden="true">🔊</i></span>
       </button>
-      <nav class="tiles n9 n11" aria-label="Pilih permainan">
-        <button class="tile t-kota" data-say="Kota Roket" onclick="openTile(this, showKota)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 190 84" preserveAspectRatio="xMidYMax meet"><path d="M0 84V60L95 40 190 60V84Z" fill="#7fd46a"/><path d="M70 84L90 48H104L130 84Z" fill="#6d7686"/><path d="M97 52V58M98 64V72M99 77V84" stroke="#fff" stroke-width="3"/><g><path d="M14 40L34 32 54 40V66L34 74 14 66Z" fill="#ffb53d"/><path d="M34 48L54 40V66L34 74Z" fill="#e08a1a"/><path d="M14 40L34 32 54 40 34 48Z" fill="#ffe08a"/><path d="M19 50L26 53V61L19 58Z" fill="#8fdcff"/></g><g><path d="M136 34L154 27 172 34V60L154 68 136 60Z" fill="#ff7a8a"/><path d="M154 41L172 34V60L154 68Z" fill="#d84c60"/><path d="M136 34L154 27 172 34 154 41Z" fill="#ffc0c8"/></g><g transform="translate(118 30) scale(.62)"><path d="M-17 8L-32 32-15 27ZM17 8L32 32 15 27Z" fill="#e8364f"/><path d="M0-44Q21-20 17 28H-17Q-21-20 0-44Z" fill="#fff"/><path d="M0-44Q12-31 15-16H-15Q-12-31 0-44Z" fill="#e8364f"/><circle cy="-1" r="9" fill="#1d63c4"/></g><g transform="translate(82 62)"><path d="M-22 4L-6-6 22 0V12L4 20-22 12Z" fill="#e8364f"/><path d="M-10-4L-2-14 14-10 14 0-2 4Z" fill="#ff8a96"/><path d="M-1-11L11-8V-2L-1 1Z" fill="#bfe9ff"/><circle cx="-13" cy="14" r="5" fill="#2b2d33"/><circle cx="10" cy="17" r="5" fill="#2b2d33"/></g></svg></span><span class="tile-label">Kota Roket</span></button>
-        <button class="tile t-hrf" data-say="Jejak Huruf" onclick="openTile(this, showHrf)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M34 16H86L34 68H86" stroke="#fff" stroke-width="22"/><path d="M34 16H86L58 42" stroke="#ffc928" stroke-width="13"/><path d="M52 49L36 66H82" stroke="#9db4d6" stroke-width="3" stroke-dasharray="4 8"/></g><circle cx="58" cy="42" r="14" fill="#fff" stroke="#e8364f" stroke-width="4"/><use href="#kw-arci" x="46" y="29" width="24" height="24.3"/></svg></span><span class="tile-label">Jejak Huruf</span><span class="tile-new">BARU</span></button>
+      <nav class="tiles n9 n11 n12" aria-label="Pilih permainan">
+        <button class="tile t-kota" data-say="Kota Roket" onclick="openTile(this, showKota)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84" preserveAspectRatio="xMidYMax meet"><path d="M0 84V60L60 40 120 60V84Z" fill="#7fd46a"/><path d="M34 84L52 46H70L92 84Z" fill="#6d7686"/><path d="M61 52V58M62 65V73M63 78V84" stroke="#fff" stroke-width="3"/><g transform="translate(-10 2)"><path d="M14 40L34 32 54 40V66L34 74 14 66Z" fill="#ffb53d"/><path d="M34 48L54 40V66L34 74Z" fill="#e08a1a"/><path d="M14 40L34 32 54 40 34 48Z" fill="#ffe08a"/><path d="M19 50L26 53V61L19 58Z" fill="#8fdcff"/></g><g transform="translate(-55 6)"><path d="M136 34L154 27 172 34V60L154 68 136 60Z" fill="#ff7a8a"/><path d="M154 41L172 34V60L154 68Z" fill="#d84c60"/><path d="M136 34L154 27 172 34 154 41Z" fill="#ffc0c8"/></g><g transform="translate(62 32) scale(.74)"><path d="M-17 8L-32 32-15 27ZM17 8L32 32 15 27Z" fill="#e8364f"/><path d="M0-44Q21-20 17 28H-17Q-21-20 0-44Z" fill="#fff"/><path d="M0-44Q12-31 15-16H-15Q-12-31 0-44Z" fill="#e8364f"/><circle cy="-1" r="9" fill="#1d63c4"/></g><g transform="translate(56 66) scale(1.15)"><path d="M-22 4L-6-6 22 0V12L4 20-22 12Z" fill="#e8364f"/><path d="M-10-4L-2-14 14-10 14 0-2 4Z" fill="#ff8a96"/><path d="M-1-11L11-8V-2L-1 1Z" fill="#bfe9ff"/><circle cx="-13" cy="14" r="5" fill="#2b2d33"/><circle cx="10" cy="17" r="5" fill="#2b2d33"/></g></svg></span><span class="tile-label">Kota Roket</span></button>
+        <button class="tile t-pln" data-say="Penjelajah Planet" onclick="openTile(this, showPlanet)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><rect x="2" y="2" width="116" height="80" rx="20" fill="#1d1652"/><g fill="#fff"><circle cx="17" cy="18" r="1.8"/><circle cx="104" cy="14" r="2.4"/><circle cx="108" cy="68" r="1.6"/><circle cx="14" cy="62" r="2.2"/><circle cx="62" cy="11" r="1.4"/></g><circle cx="48" cy="46" r="23" fill="#f2d582"/><path d="M29 35q19 7 39 0M26 52q22 9 44 0" stroke="#d8ac5c" stroke-width="5" fill="none"/><ellipse cx="48" cy="47" rx="39" ry="10" fill="none" stroke="#fff3c4" stroke-width="5" transform="rotate(-16 48 47)"/><circle cx="96" cy="31" r="13" fill="#e8622c"/><circle cx="92" cy="28" r="3.5" fill="#a8371c"/><circle cx="101" cy="36" r="2.6" fill="#a8371c"/><circle cx="92" cy="66" r="9" fill="#2b8fe8"/><path d="M86 63q5-4 8 0t-2 5q-5 2-6-5Z" fill="#4fc45c"/></svg></span><span class="tile-label"><span class="pln-panjang">Penjelajah Planet</span><span class="pln-pendek">Jelajah Planet</span></span><span class="tile-new">BARU</span></button>
+        <button class="tile t-hrf" data-say="Jejak Huruf" onclick="openTile(this, showHrf)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M34 16H86L34 68H86" stroke="#fff" stroke-width="22"/><path d="M34 16H86L58 42" stroke="#ffc928" stroke-width="13"/><path d="M52 49L36 66H82" stroke="#9db4d6" stroke-width="3" stroke-dasharray="4 8"/></g><circle cx="58" cy="42" r="14" fill="#fff" stroke="#e8364f" stroke-width="4"/><use href="#kw-arci" x="46" y="29" width="24" height="24.3"/></svg></span><span class="tile-label">Jejak Huruf</span></button>
         <button class="tile t-rok" data-say="Misi Roket" onclick="openTile(this, showRktHub)"><span class="tile-art"><svg aria-hidden="true" viewBox="44 0 150 84"><g fill="#fff"><circle cx="16" cy="18" r="2"/><circle cx="62" cy="10" r="1.500"/><circle cx="96" cy="70" r="2"/><circle cx="176" cy="74" r="1.800"/><circle cx="34" cy="66" r="1.500"/></g><circle cx="152" cy="40" r="24" fill="#efd08c"/><path d="M130 32H175M129 46H175" stroke="#d1a24e" stroke-width="4"/><ellipse cx="152" cy="40" rx="37" ry="9" fill="none" stroke="#ffe6b0" stroke-width="5" transform="rotate(-14 152 40)" stroke-dasharray="88 40" stroke-dashoffset="-4"/><path d="M20 62Q46 76 62 54" stroke="#fff" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round" fill="none"/><g class="rk-fly"><g class="fly" transform="translate(84 42) rotate(72) scale(.72)"><g class="rk-flame"><path d="M-13 30Q0 70 13 30Z" fill="#ff7a1a"/><path d="M-7 30Q0 54 7 30Z" fill="#ffe14d"/></g><path d="M-17 8L-32 32-15 27ZM17 8L32 32 15 27Z" fill="#e8364f"/><path d="M0-44Q21-20 17 28H-17Q-21-20 0-44Z" fill="#fff"/><path d="M0-44Q12-31 15-16H-15Q-12-31 0-44Z" fill="#e8364f"/><circle cy="-1" r="10.500" fill="#1d63c4"/><circle cy="-1" r="7" fill="#aee3ff"/><circle cx="-2.500" cy="-3.500" r="2.200" fill="#fff"/><rect x="-11" y="25" width="22" height="6" rx="2" fill="#7b8aa8"/></g></g></svg></span><span class="tile-label">Misi Roket</span></button>
         <button class="tile t-wrg" data-say="Warung Cilik" onclick="openTile(this, showWrg)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><rect x="20" y="34" width="80" height="44" rx="4" fill="#fff3d6"/><path d="M20 78V58H100V78Z" fill="#b8692e"/><path d="M20 58H100V64H20Z" fill="#8a4b12"/><path d="M12 14H108L114 34H6Z" fill="#e8364f"/><path d="M28 14H44L42 34H24ZM60 14H76L78 34H60ZM92 14H108L114 34H96Z" fill="#fff"/><path d="M6 34a9 9 0 0 0 18 0ZM42 34a9 9 0 0 0 18 0ZM78 34a9 9 0 0 0 18 0Z" fill="#e8364f"/><path d="M24 34a9 9 0 0 0 18 0ZM60 34a9 9 0 0 0 18 0ZM96 34a9 9 0 0 0 18 0Z" fill="#fff"/><circle cx="38" cy="52" r="7" fill="#e8364f"/><path d="M38 46q1-5 5-5" stroke="#54792b" stroke-width="2.500" fill="none"/><circle cx="54" cy="52" r="7" fill="#ff9a1f"/><path d="M66 46q3 12 18 9-3 7-12 5-8-3-6-14Z" fill="#ffd21f"/><circle cx="60" cy="71" r="6" fill="#ffd21f" stroke="#d99a00" stroke-width="2"/></svg></span><span class="tile-label">Warung Cilik</span></button>
         <button class="tile t-lab" data-say="Lab Cilik" onclick="openTile(this, showLab)"><span class="tile-art"><svg aria-hidden="true" viewBox="0 0 120 84"><path d="M50 10H70V34L92 70Q95 78 86 78H34Q25 78 28 70L50 34Z" fill="#fff" stroke="#2b5f86" stroke-width="4" stroke-linejoin="round"/><path d="M42 52H78L89 70Q91 74.500 86 74.500H34Q29 74.500 31 70Z" fill="#a45cf0"/><path d="M46 10H74" stroke="#2b5f86" stroke-width="6" stroke-linecap="round"/><circle cx="52" cy="64" r="4" fill="#fff" opacity=".8"/><circle cx="66" cy="58" r="3" fill="#fff" opacity=".8"/><circle cx="72" cy="67" r="5" fill="#fff" opacity=".6"/><g fill="#ffd21f"><circle cx="86" cy="24" r="6"/><circle cx="98" cy="38" r="4"/></g><circle cx="26" cy="30" r="5" fill="#ff7aa8"/></svg></span><span class="tile-label">Lab Cilik</span></button>
@@ -1800,6 +1811,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
       <p>Anak menelusuri huruf besar dari Z sampai A, lalu menyusun kata pendek. Ada tiga cara bermain. Temani dan sebutkan bendanya bersama.</p>
     </div>
     <div class="box">
+      <h3>🪐 Penjelajah Planet</h3>
+      <p>Anak menerbangkan kapal kecil mengelilingi Matahari dan delapan planet. Di Mars, anak naik robot penjelajah, mencari enam benda, lalu memilah es dan batu (sesudah pernah selesai, ditambah besi berkarat). Di Saturnus, anak mengambil es sebanyak yang diminta (3 sampai 5, sesudah pernah selesai 6 sampai 8) lalu menekan tombol "Cukup". Jarak dan ukuran sengaja tidak sesuai aslinya. Temani dan tanyakan: "Planet itu warnanya apa? Sudah ambil berapa es?"</p>
+    </div>
+    <div class="box">
       <h3>🗣️ Cek suara</h3>
       <p id="cekStatus" role="status"></p>
       <button class="big-btn" onclick="cekSemua()">🔊 Dengarkan uji suara</button>
@@ -1830,7 +1845,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <li>Situs ini disajikan oleh GitHub Pages, yang mencatat alamat IP pengunjung untuk keamanan.</li>
       </ul>
     </div>
-    <p class="hint" style="text-align:center;">Dari Z ke A · versi 19.0 (uji coba gratis)</p>
+    <p class="hint" style="text-align:center;">Dari Z ke A · versi 20.0 (uji coba gratis)</p>
   </div></div>
 </div>
 
@@ -3432,7 +3447,7 @@ function totalStarsForAge(age) {
 }
 function totalStarsAll() {
   return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid') + (Number(state.progress.ut_total_stars) || 0)
-    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'wrg_0', 'wrg_1', 'wrg_2', ...[0,1,2].flatMap(k => [0,1,2].map(l => `lab_${k}_${l}`)), 'kota_0', 'kota_1', 'kota_2', 'kota_3', 'kota_4', 'kota_5', 'kota_6', 'hrf_0', 'hrf_1', 'hrf_2', 'sol', 'fly_0', 'fly_1', 'fly_2', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
+    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'wrg_0', 'wrg_1', 'wrg_2', ...[0,1,2].flatMap(k => [0,1,2].map(l => `lab_${k}_${l}`)), 'kota_0', 'kota_1', 'kota_2', 'kota_3', 'kota_4', 'kota_5', 'kota_6', 'hrf_0', 'hrf_1', 'hrf_2', 'pln_0', 'pln_1', 'pln_2', 'sol', 'fly_0', 'fly_1', 'fly_2', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
 }
 function updateAllStarBadges() {
   const el = (id) => document.getElementById(id);
@@ -6533,11 +6548,19 @@ function labColorHint() {
     list.map((c, i) => `<circle cx="${(i - (list.length - 1) / 2) * 34 + 12}" cy="0" r="13" fill="${LAB_PAINT[c][1]}" stroke="#3b4a63" stroke-width="2"/>`).join('') + `</g></g>`;
 }
 
-// ── KOTA ROKET: memuat mesin 3D hanya saat dibuka ──
-let kotaLoad = null, kotaRun = 0, kotaTalk = 0;
+// ── KOTA ROKET dan PENJELAJAH PLANET: satu layar, memuat mesin 3D hanya saat dibuka ──
+let kotaLoad = null, kotaRun = 0, kotaTalk = 0, kotaMode = 'kota', kotaUlang = false, kotaArtAsli = '';
 // diisi dev/build.sh; bulan.js memakai versi yang tertanam di kota.js, bukan yang ini
-const KOTA_V = '55248e6f67';
+const KOTA_V = 'ce4f1ab6f2';
 const kotaEl = id => document.getElementById(id);
+// teks, zona awal, dan bintang yang sah tiap permainan di layar kotaGame
+const KOTA_MAIN = {
+  kota: {zona: 'kota', judul: '🏙️ Kota Roket', bintang: /^kota_[0-6]$/, art: '',
+    muat: 'Membangun kota…', gagal: 'Kotanya belum terbuka', gagalUcap: 'Kotanya belum terbuka. Tekan tombol coba lagi, ya.', henti: 'Tidak apa-apa. Ayo buka lagi kotanya.'},
+  planet: {zona: 'tatasurya', judul: '🪐 Penjelajah Planet', bintang: /^pln_[0-9]$/,
+    art: '<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#241a52"/><g fill="#fff"><circle cx="28" cy="32" r="2"/><circle cx="92" cy="28" r="2.5"/><circle cx="96" cy="86" r="2"/><circle cx="32" cy="92" r="1.5"/></g><circle cx="60" cy="62" r="24" fill="#e8c060"/><ellipse cx="60" cy="63" rx="42" ry="12" fill="none" stroke="#fff" stroke-width="6" transform="rotate(-16 60 63)"/></svg>',
+    muat: 'Menyiapkan kapal…', gagal: 'Angkasanya belum terbuka', gagalUcap: 'Angkasanya belum terbuka. Tekan tombol coba lagi, ya.', henti: 'Tidak apa-apa. Ayo buka lagi.'}
+};
 // Panel diucapkan setelah jeda singkat agar nama permainan dari ubin tidak terpotong
 function kotaTell(text) {
   clearTimeout(kotaTalk);
@@ -6568,48 +6591,68 @@ function kotaFetch() {
   return kotaLoad || (kotaLoad = new Promise((ok, no) => {
     const s = document.createElement('script');
     const fail = () => { s.remove(); kotaLoad = null; no(new Error('kota.js')); };
-    s.src = 'kota.js?v=' + KOTA_V;
+    s.src = 'kota.js?v=' + KOTA_V + (kotaUlang ? '&u=' + Date.now() : '');
     s.onload = () => window.KOTA ? ok() : fail();
     s.onerror = fail;
     document.head.appendChild(s);
   }));
 }
-function showKota() {
+function showKota() { kotaBuka('kota'); }
+function showPlanet() { kotaBuka('planet'); }
+function kotaBuka(mode) {
   showScreen('kotaGame');
+  kotaMode = mode;
+  const m = KOTA_MAIN[mode], art = kotaEl('kotaArt');
+  if (!kotaArtAsli) kotaArtAsli = art.innerHTML;
+  art.innerHTML = m.art || kotaArtAsli;
+  kotaEl('kotaGame').querySelector('.hdr-title').textContent = m.judul;
+  kotaEl('kotaGame').classList.toggle('planet', mode === 'planet');
   kotaBoot();
 }
+// planet butuh kota.js dari rilis yang sama; salinan lama dari cache dibuang lalu diminta ulang
+function kotaPlanetSiap() {
+  if (window.KOTA.versi !== KOTA_V) {
+    window.KOTA.stop();
+    delete window.KOTA; kotaLoad = null; kotaUlang = true;
+    kotaEl('kotaView').textContent = '';
+    throw new Error('versi kota.js');
+  }
+  return window.KOTA.muat(KOTA_MAIN.planet.zona);
+}
 function kotaBoot() {
-  const run = ++kotaRun;
+  const run = ++kotaRun, m = KOTA_MAIN[kotaMode];
   if (!window.KOTA_GL && !(window.KOTA_GL = kotaWebgl())) {
     kotaPanel('Maaf, belum bisa di sini', 'HP atau browser ini belum bisa menampilkan game 3D. Coba di perangkat lain, ya. Permainan lain tetap bisa dimainkan.');
     kotaTell('Maaf, game tiga dimensi belum bisa di perangkat ini. Permainan lain tetap bisa dimainkan.');
     return;
   }
-  kotaPanel('Membangun kota…', 'Tunggu sebentar, ya.', '', null, true);
-  kotaFetch().then(() => new Promise(r => setTimeout(r, 60))).then(() => {
+  kotaPanel(m.muat, 'Tunggu sebentar, ya.', '', null, true);
+  kotaFetch().then(() => kotaMode === 'planet' && run === kotaRun ? kotaPlanetSiap() : 0).then(() => new Promise(r => setTimeout(r, 60))).then(() => {
     if (run !== kotaRun || activeScreen() !== 'kotaGame') return;
     kotaHide();
     KOTA.start(kotaEl('kotaStage'), kotaHooks);
   }).catch(e => {
     if (run !== kotaRun) return;
     console.warn(e);
-    kotaPanel('Kotanya belum terbuka', 'Periksa internetmu, lalu coba lagi.', '🔁 Coba lagi', kotaBoot);
-    kotaTell('Kotanya belum terbuka. Tekan tombol coba lagi, ya.');
+    kotaPanel(m.gagal, 'Periksa internetmu, lalu coba lagi.', '🔁 Coba lagi', kotaBoot);
+    kotaTell(m.gagalUcap);
   });
 }
 const kotaHooks = {
+  // zona pertama yang dipasang: planet tidak membangun kota dulu
+  get zona() { return KOTA_MAIN[kotaMode].zona; },
   // tawarkan perjalanan ke Bulan setelah peluncuran (bulan.js)
-  jelajah: true,
+  get jelajah() { return kotaMode === 'kota'; },
   say: (text, tapped, done) => speakFact(text, tapped, done),
   muted: () => muted,
   sound: type => playSound(type),
   audio: () => muted ? null : getAudioCtx(),
-  bintang: (id, n) => { if (/^kota_[0-6]$/.test(id)) setStars(id, n); },
+  bintang: (id, n) => { if (KOTA_MAIN[kotaMode].bintang.test(id)) setStars(id, n); },
   get reduced() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); },
   togglePause: () => kotaPause(kotaEl('kotaPanel').hidden),
   hidden: () => kotaPause(true),
   rest: () => kotaPause(true, 'Istirahat dulu, yuk!', 'Sudah 10 menit. Lihat yang jauh dan minum dulu.'),
-  lost: () => { kotaPanel('Gambarnya terhenti', 'Tidak apa-apa. Ayo buka lagi kotanya.', '🔁 Coba lagi', kotaBoot); kotaTell('Gambarnya terhenti. Tekan tombol coba lagi, ya.'); }
+  lost: () => { kotaPanel('Gambarnya terhenti', KOTA_MAIN[kotaMode].henti, '🔁 Coba lagi', kotaBoot); kotaTell('Gambarnya terhenti. Tekan tombol coba lagi, ya.'); }
 };
 function kotaPause(b, title, text) {
   if (!window.KOTA || !KOTA.state.ready) return;

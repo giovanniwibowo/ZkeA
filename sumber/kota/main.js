@@ -15,7 +15,7 @@ import {advance,pause,perf,render,start,stop,ukurFrame} from './inti/putaran.js'
 daftarkan(kota);
 const r2 = v => Math.round(v * 1000) / 1000;
 window.KOTA = {
-  start, stop, pause,
+  versi: VERSI, start, stop, pause,
   // untuk bundel zona lain: daftar, muat, pindah, dan bagian yang dipakai bersama
   daftar: daftarkan, daftarPaket: daftarkanPaket, muat, pindah, T, inti,
   // untuk tes: majukan simulasi tanpa menunggu rAF

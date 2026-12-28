@@ -9,7 +9,7 @@ import {enterCity,lepasAngkasa,skipRocket,skyMix,stepRocket} from './roket.js';
 import {stepCamera} from './kamera.js';
 import {guide,pose,reaksi} from './dunia.js';
 import {down,keydown,keyup,lepasSemua,move,on,releaseAll,releaseJoy,tekanAct,up} from './masukan.js';
-import {lepas,pasang,SLOT,terapkanLangit} from './zona.js';
+import {kameraAwal,lepas,pasang,SLOT,terapkanLangit} from './zona.js';
 import {M,batal,langkahMisi,mulaiSesiMisi,tekan} from './misi.js';
 import {TINGKAT,mutu,mulaiMutu,buangJendela,ukur} from './mutu.js';
 import {muatSimpanan} from './simpan.js';
@@ -20,7 +20,7 @@ import {softTexture} from './util.js';
 let raf = 0, lastT = 0, ro = null;
 export function step(dt) {
   S.t += dt; S.actLock -= dt; S.sayT -= dt; S.play += dt;
-  if (S.hello && S.t > 1.2) { if (S.hello.boleh() && S.mode === 'walk') say(S.hello.say, S.hello.text, 1); S.hello = null; }
+  if (S.hello && S.t > 1.2) { if (S.hello.boleh() && (S.mode === 'walk' || R.zona.pemandu)) say(S.hello.say, S.hello.text, 1); S.hello = null; }
   if (S.queue && S.sayT <= 0) { const q = S.queue; S.queue = null; utter(q.text, q.short, q.pri, q.done, q.siapa); }
   readInput();
   let mag = Math.min(1, Math.hypot(input.x, input.y));
@@ -142,13 +142,16 @@ export function start(stage, h) {
     R.renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); R.lost = true; if (R.running) { stop(); R.hooks.lost(); } });
   }
   if (!R.built) build();
-  if (!R.zona) pasang('kota');
+  // halaman induk boleh mulai langsung di zona lain (planet); kota lama dilepas, tidak dibangun dulu
+  const awal = h.zona || 'kota';
+  if (R.zona && R.zona.id !== awal) lepas();
+  if (!R.zona) pasang(awal);
   const ui = R.ui;
   muatSimpanan(); mulaiMutu(); mulaiSesiMisi();
   reset();
   R.zona.sesi();
   terapkanLangit();
-  stiker(muatSimpanan().stiker);
+  if (awal === 'kota') stiker(muatSimpanan().stiker);
   hudMisi(null); hudPilih(null); stage.classList.remove('misi', 'memilih'); ui.keluar.hidden = ui.ronde.hidden = ui.pilih.hidden = true;
   lepasAngkasa();
   R.kid.g.visible = true; R.rocket.g.position.set(R.zona.landasan.x, 0, R.zona.landasan.z); R.rocket.flame.visible = false; enterCity(); skyMix(0); R.parts.clear(); R.ghost.visible = false;
@@ -184,10 +187,10 @@ export function start(stage, h) {
   on(document, 'visibilitychange', () => { if (document.hidden) h.hidden(); });
   if (window.ResizeObserver) { ro = new ResizeObserver(() => resize()); ro.observe(ui.view); }
   setIcon();
-  stepCamera(0, 0, 0, true); pose(0); R.zona.langkah(0); reaksi(); guide(0); R.zona.langit.kubah.position.copy(R.camera.position);
+  kameraAwal(); pose(0); R.zona.langkah(0); reaksi(); guide(0); R.zona.langit.kubah.position.copy(R.camera.position);
   // sapaan ditunda agar nama permainan dari ubin beranda tidak terpotong
   const hello = R.zona.halo();
-  S.hello = hello; S.hintSay = hello.say; S.hintSiapa = 'zavi'; wajah('zavi'); S.kenal = {}; ui.sayText.textContent = hello.text;
+  S.hello = hello; S.hintSay = hello.say; S.hintSiapa = R.zona.pemandu || 'zavi'; wajah(S.hintSiapa); S.kenal = {}; ui.sayText.textContent = hello.text;
   stage.classList.add('ready');
   render();
   lastT = performance.now();

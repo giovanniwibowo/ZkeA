@@ -18,7 +18,9 @@ export function daftarkan(def) {
   daftar[def.id] = def; return true;
 }
 // nama berkas berasal dari daftar tetap, tidak pernah dari URL atau penyimpanan
-const BERKAS = {bulan: 'bulan.js', jelajah: 'jelajah.js', uji: 'zona-uji.js'};
+const BERKAS = {bulan: 'bulan.js', jelajah: 'jelajah.js', uji: 'zona-uji.js', tatasurya: 'tatasurya.js'};
+// planet lain: nama berkas = id, hanya huruf kecil; dipanggil bundel planet dengan id dari daftarnya sendiri
+export function tambahBerkas(id) { if (/^[a-z]{3,12}$/.test(id) && !Object.prototype.hasOwnProperty.call(BERKAS, id)) BERKAS[id] = id + '.js'; }
 // paket: isi tambahan untuk zona yang sudah ada (mis. kawasan dan pesawat untuk kota)
 export const paket = {};
 export function daftarkanPaket(def) {
@@ -27,6 +29,8 @@ export function daftarkanPaket(def) {
 }
 const ada = id => !!(daftar[id] || paket[id]);
 const muatan = {};
+// berkas yang pernah gagal diminta ulang dengan alamat baru, supaya salinan basi di cache tidak terulang
+const pernahGagal = {};
 export function muat(id) {
   if (ada(id)) return Promise.resolve(id);
   if (!Object.prototype.hasOwnProperty.call(BERKAS, id)) return Promise.reject(new Error('zona'));
@@ -36,10 +40,10 @@ export function muat(id) {
     const akhir = berhasil => {
       if (selesai) return;
       selesai = true; clearTimeout(t); delete muatan[id];
-      if (berhasil) ok(id); else { s.remove(); no(new Error(BERKAS[id])); }
+      if (berhasil) ok(id); else { pernahGagal[id] = true; s.remove(); no(new Error(BERKAS[id])); }
     };
     const t = setTimeout(() => akhir(false), 15000);
-    s.src = BERKAS[id] + '?v=' + VERSI;
+    s.src = BERKAS[id] + '?v=' + VERSI + (pernahGagal[id] ? '&u=' + Date.now() : '');
     s.onload = () => akhir(ada(id));
     s.onerror = () => akhir(false);
     document.head.appendChild(s);
@@ -151,18 +155,20 @@ export function terapkanLangit() {
   R.scene.background.set(L.bg); R.scene.fog.color.set(L.bg); R.scene.fog.near = L.dekat; R.scene.fog.far = L.jauh;
 }
 // pindah zona di balik kilat layar
-export function masuk(id) {
+// kamera sesaat setelah mulai atau pindah: zona yang langsung terbang memakai kameranya sendiri
+export const kameraAwal = () => { if (S.mode === 'pesawat') R.modus.kamera(0, true); else stepCamera(0, 0, 0, true); };
+export function masuk(id, bahan) {
   const dari = R.zona && R.zona.id;
   if (dari === id) return;
   if (R.zona) flash();
   lepas();
-  pasang(id);
+  pasang(id, bahan);
   masukZona(); mulaiSesiMisi();
   if (R.zona.sesi) R.zona.sesi();
   terapkanLangit();
   R.rocket.g.position.set(R.zona.landasan.x, 0, R.zona.landasan.z);
   if (R.zona.masuk) R.zona.masuk(dari);
-  stepCamera(0, 0, 0, true);
+  kameraAwal();
   buangJendela();
 }
 export function pindah(id) {

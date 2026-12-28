@@ -1,0 +1,8 @@
+/* beranda 12 ubin: semua satu kolom (3x4 potret, 6x2 mendatar lebar) */
+.tile.t-pln{--t:#3a2f8f;--d:#241a52;}
+.tiles.n9.n11.n12 .tile.t-kota{grid-column:span 1;}
+.pln-pendek{display:none;}
+/* layar potret sempit: nama pendek supaya tidak terpotong; data-say tetap "Penjelajah Planet" */
+@media(max-width:699px) and (orientation:portrait){.pln-panjang{display:none;}.pln-pendek{display:inline;letter-spacing:-.3px;}}
+.tiles.n9.n11.n12 .t-pln .tile-new{right:5px;top:5px;}
+@media(min-width:1000px) and (orientation:landscape){.tiles.n9.n11.n12 .t-pln .tile-label{letter-spacing:-.4px;padding-left:0!important;padding-right:0!important;}}

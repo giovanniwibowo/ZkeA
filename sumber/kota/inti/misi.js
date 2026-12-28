@@ -45,7 +45,9 @@ export function buatAlat(dasar) {
     // arahkan pandangan kamera sementara (null = otomatis lagi)
     lihat: (h, ox = 0, oz = 0) => { cam.lihat = h; cam.ox = ox; cam.oz = oz; },
     arahKamera: () => cam.yaw,
-    lampu: hud.lampu
+    lampu: hud.lampu,
+    // jawaban salah pada langkah buatan zona: hitungan salah dan bantuan naik
+    salah() { if (M.st) bantu(true); }
   };
   return alat;
 }
@@ -100,6 +102,7 @@ export function tawaran() {
   return best;
 }
 
+export const mulaiMisi = d => mulai(d);
 export function mulai(def) {
   if (M.fase !== 'sepi' || !def) return;
   const z = R.zona;
@@ -346,7 +349,7 @@ function pesta() {
   Object.assign(M, {fase: 'pesta', st: null, t: 0, n: 0, diam: true, help: 0});
   M.bintang = M.wrong === 0 ? 3 : M.wrong <= 2 ? 2 : 1;
   // misi dengan rekor sendiri (pesawat) tidak memakai stiker dan bintang misi kota
-  if (def.rekor) def.rekor();
+  if (def.rekor) def.rekor(M.bintang);
   else {
     catatMisi(def.id, def.stiker);
     // zona selain kota punya tempat stiker dan rekornya sendiri
