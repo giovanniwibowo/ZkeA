@@ -2,8 +2,9 @@
 import {PI,S} from 'kota-inti';
 import {DARAT,APRON} from './tata.js';
 import {tanah,pita,jalan,jembatan,gapura,pagar,benda} from './perkakas.js';
+import {teman} from './teman.js';
 
-let heli, koper, angin, lampu, roda = 0, heliT = 0, koperT = 0;
+let arci, heli, koper, angin, lampu, roda = 0, heliT = 0, koperT = 0;
 function pesawatKecil(b, x, y, z, s) {
   b.box('#fff', x, y, z, .7 * s, .6 * s, 2.6 * s, .2 * s); b.box('#35b4ff', x, y, z, 3 * s, .18 * s, .7 * s, 0);
   b.box('#35b4ff', x, y + .1 * s, z - 1.1 * s, 1.3 * s, .14 * s, .4 * s, 0); b.box('#ff5a4f', x, y + .55 * s, z - 1.1 * s, .14 * s, .8 * s, .5 * s, 0);
@@ -15,6 +16,7 @@ export const bandara = {
   halang: [{x0: APRON.x - 3.1, x1: APRON.x + 3.5, z0: APRON.z - 1.2, z1: APRON.z + 1.2}, {x0: APRON.x - 1.55, x1: APRON.x + .65, z0: APRON.z - 4.5, z1: APRON.z + 4.5}],
   bintang: [{x: 11, z: -60}, {x: 24, z: -70}, {x: 52, z: -62}],
   sapaan: [
+    {x: 26, z: -49, r: 6.5, siapa: 'arci', say: 'Halo, aku Arci! Selamat datang di bandara!', text: '👋 Halo, aku Arci!', saat: a => { arci.sapa(); a.nada(660, .15, 'triangle', .1); a.nada(880, .2, 'triangle', .1, 0, .16); }},
     {x: 13, z: -52, r: 5.5, say: 'Helikopter! Baling-balingnya berputar, wuk wuk wuk!', text: '🚁 Helikopter!', saat: a => { heliT = 6; a.nada(90, 1.6, 'sawtooth', .05, 140); }},
     {x: 54, z: -57, r: 7, say: 'Itu menara bandara. Halo, pilot!', text: '🗼 Menara!', saat: a => { a.nada(880, .15, 'sine', .08); a.nada(1175, .2, 'sine', .08, 0, .2); }},
     {x: 41, z: -61, r: 4.5, say: 'Kereta koper! Tut tut!', text: '🧳 Koper!', saat: a => { koperT = 9; a.nada(520, .18, 'square', .05); a.nada(520, .2, 'square', .05, 0, .28); }}
@@ -62,6 +64,7 @@ export const bandara = {
     r.cyl('#2b3346', 13, 2.1, -55, .12, .12, .45, 6);
     padat(13, -55.4, 2, 3, 2.4); bayang(13.3, -54.8, 4, 4.6);
     yield;
+    arci = teman(k, 'arci', 26, -49, -.64);
     // kereta koper yang parkir padat supaya anak tidak berdiri di dalamnya
     padat(41, -62.7, 1.2, 4.8, 1.4);
     heli = benda(k, q => { q.box('#2b3346', 0, 0, 0, 5, .08, .34, 0); q.box('#2b3346', 0, 0, 0, .34, .08, 5, 0); q.ball('#ffd21f', 0, .1, 0, .22, 0); }, 13, 2.36, -55);
@@ -77,6 +80,7 @@ export const bandara = {
     lampu = benda(k, q => { q.ball('#fff29a', 0, 0, 0, .3, 0); }, 57, 8.8, -52);
   },
   langkah(dt) {
+    arci.langkah(dt);
     heliT = Math.max(0, heliT - dt); roda += dt * (heliT > 0 ? 16 : 2.5); heli.rotation.y = roda;
     // kereta koper berkeliling di apron setelah disapa
     if (koperT > 0) koperT -= dt;

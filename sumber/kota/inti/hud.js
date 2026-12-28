@@ -7,7 +7,7 @@ import {simpanan} from './simpan.js';
 export const keyboardOnly = () => window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
 export function cari(stage) {
   const q = id => stage.querySelector(id);
-  R.ui = {stage, view: q('#kotaView'), stars: q('#kotaStars'), say: q('#kotaSay'), sayText: q('#kotaSayText'), joy: q('#kotaJoy'), knob: q('#kotaJoy i'),
+  R.ui = {stage, view: q('#kotaView'), stars: q('#kotaStars'), say: q('#kotaSay'), sayText: q('#kotaSayText'), wajah: q('#kotaSay use'), joy: q('#kotaJoy'), knob: q('#kotaJoy i'),
     finger: q('#kotaFinger'), act: q('#kotaAct'), skip: q('#kotaSkip'), horn: q('#kotaHorn'), fade: q('#kotaFade'), big: q('#kotaBig'),
     stiker: q('#kotaStiker'), darat: q('#kotaDarat'), keluar: q('#kotaKeluar'), ronde: q('#kotaRonde'), pilih: q('#kotaPilih'), lampu: q('#kotaLampu')};
   lama = {misi: '', stiker: ''};

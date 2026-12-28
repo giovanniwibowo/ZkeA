@@ -2,8 +2,9 @@
 import {PI,S} from 'kota-inti';
 import {DARAT,HEWAN} from './tata.js';
 import {tanah,pita,jalan,jembatan,gapura,pagar,benda,kawanan} from './perkakas.js';
+import {teman} from './teman.js';
 
-let sapi, ayam, domba, kuda, kincir, putar = 0, putarT = 0;
+let badu, sapi, ayam, domba, kuda, kincir, putar = 0, putarT = 0;
 const kaki = (q, warna, w, d, h, t = .24) => { for (const s of [-w, w]) for (const z of [-d, d]) q.box(warna, s, h / 2, z, t, h, t, 0); };
 const mata = (q, x, y, z, r = .08) => { for (const s of [-x, x]) q.ball('#1b2236', s, y, z, r, 0); };
 
@@ -11,6 +12,7 @@ export const peternakan = {
   id: 'peternakan', gerbang: 'B', darat: DARAT.peternakan,
   bintang: [{x: -53, z: -27}, {x: -80, z: -12}, {x: -64, z: 5}],
   sapaan: [
+    {x: -51.5, z: -15.5, r: 6.5, siapa: 'badu', say: 'Halo, aku Badu! Ayo lihat hewan di peternakan!', text: '👋 Halo, aku Badu!', saat: a => { badu.sapa(); a.nada(330, .18, 'triangle', .12); a.nada(440, .25, 'triangle', .12, 0, .2); }},
     {x: HEWAN.sapi[0], z: HEWAN.sapi[1], r: 5, say: 'Itu sapi! Moooo!', text: '🐄 Sapi!', saat: a => { sapi.sapa(); a.nada(200, .9, 'sawtooth', .07, 130, .9); }},
     {x: HEWAN.ayam[0], z: HEWAN.ayam[1], r: 5, say: 'Itu ayam! Petok petok!', text: '🐔 Ayam!', saat: a => { ayam.sapa(); for (let i = 0; i < 4; i++) a.nada(700 + i % 2 * 200, .09, 'square', .05, 0, 1 + i * .14); }},
     {x: HEWAN.domba[0], z: HEWAN.domba[1], r: 5, say: 'Itu domba! Mbeeek!', text: '🐑 Domba!', saat: a => { domba.sapa(); for (let i = 0; i < 5; i++) a.nada(420, .1, 'sawtooth', .05, 380, .9 + i * .09); }},
@@ -64,6 +66,7 @@ export const peternakan = {
     padat(-63, -27, 3.4, 2.3, 2.8); bayang(-62.6, -26.6, 4.6, 3.6);
     for (const [tx, tz, j] of [[-82, -15, 1], [-60, 5.5, 0], [-48, -20, 2], [-82, -5, 0]]) k.pohon(tx, tz, j, .9);
     yield;
+    badu = teman(k, 'badu', -51.5, -15.5, .7, k.pokok);
     sapi = kawanan(k, q => {
       q.box('#fff', 0, 1.25, 0, 1.2, 1.1, 2, .3); q.box('#2b3346', .2, 1.5, -.35, .9, .75, .75, .25); q.box('#2b3346', -.35, 1.1, .45, .56, .6, .55, .15);
       q.box('#fff', 0, 2, 1.2, .85, .8, .7, .2); q.box('#ff8fb6', 0, 1.8, 1.6, .65, .4, .2, .08); mata(q, .25, 2.2, 1.55);
@@ -93,6 +96,7 @@ export const peternakan = {
     kincir.rotation.y = 2.4; kincir.position.x += Math.sin(2.4) * 1; kincir.position.z += Math.cos(2.4) * 1;
   },
   langkah(dt) {
+    badu.langkah(dt);
     sapi.langkah(dt); domba.langkah(dt); kuda.langkah(dt); ayam.langkah(dt);
     if (putarT > 0) putarT -= dt;
     putar += dt * (putarT > 0 ? 4 : 1); kincir.rotation.order = 'YXZ'; kincir.rotation.z = putar;

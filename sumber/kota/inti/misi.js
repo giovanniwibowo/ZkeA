@@ -3,7 +3,7 @@ import {Group,Mesh,MeshBasicMaterial} from 'three';
 import {Bld} from '../geo.js';
 import {R,S,P,cam,input,pulangkan} from './keadaan.js';
 import {TAU,WORDS,clamp,wrap} from './util.js';
-import {say,tone,utter,engineOff} from './suara.js';
+import {say,tone,utter,engineOff,pemandu,NAMA} from './suara.js';
 import * as hud from './hud.js';
 import {freeSpot,groundAt} from './tabrak.js';
 import {catatMisi,simpanan} from './simpan.js';
@@ -284,8 +284,8 @@ function sasaran(s) {
   return null;
 }
 // Tidak ada kegagalan, bertingkat: 20 dtk tanpa kemajuan atau 2 salah = panah tujuan benar + kalimat;
-// 40 dtk atau 3 salah = Tara mengantar pelan-pelan sampai langkah selesai. Langkah pilih/tahan menunggu
-// sampai 45 dtk lalu Tara memberi contoh. Batas umur langkah (20/30 dtk) menahan anak yang berputar-putar.
+// 40 dtk atau 3 salah = pemandu mengantar pelan-pelan sampai langkah selesai. Langkah pilih/tahan menunggu
+// sampai 45 dtk lalu pemandu memberi contoh. Batas umur langkah (20/30 dtk) menahan anak yang berputar-putar.
 // Mengembalikan true bila langkah diselesaikan di sini.
 function pandu(dt, s) {
   const t = sasaran(s), pindah = !!t;
@@ -307,7 +307,8 @@ function pandu(dt, s) {
   if (pindah) {
     if (!M.antar && (M.salah >= 3 || M.mandek >= 40 || M.umur >= (s.sabar || 26))) {
       M.antar = true; M.tolong++;
-      say('Tara bantu antar, pelan-pelan.', '✨ Dibantu Tara', 2);
+      const n = NAMA[pemandu()];
+      say(n + ' bantu antar, pelan-pelan.', '✨ Dibantu ' + n, 2);
     }
     if (M.antar) bawaKe(dt, t);
   } else {
@@ -315,7 +316,8 @@ function pandu(dt, s) {
     if (!M.contoh && (M.salah >= 3 || M.umur >= (s.sabar || (M.salah || M.lama ? 30 : 45)))) {
       M.contoh = 3.5; M.tolong++;
       const b = s.bantu && s.bantu[2];
-      say(pilih ? 'Tara contohkan. ' + (b ? b.say || b : '') : 'Tara bantu semprot.', '✨ Dibantu Tara', 3);
+      const n = NAMA[pemandu()];
+      say(n + (pilih ? ' contohkan. ' + (b ? b.say || b : '') : ' bantu semprot.'), '✨ Dibantu ' + n, 3);
       if (pilih) hud.sorot(s.opsi.findIndex(o => o.n === s.benar));
     }
     if (pilih && M.contoh && (M.contoh -= dt) <= 0) { selesaiLangkah(); return true; }

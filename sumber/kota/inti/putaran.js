@@ -2,7 +2,7 @@
 import {WebGLRenderer,Scene,PerspectiveCamera,HemisphereLight,DirectionalLight,Fog,Color,MeshLambertMaterial,CanvasTexture} from 'three';
 import {makeKid,makeRocket,makeBlobs,makeParticles,makeArrows,makeGhost} from '../actors.js';
 import {R,S,P,cam,input,reset} from './keadaan.js';
-import {engineOff,say,utter} from './suara.js';
+import {engineOff,say,utter,wajah} from './suara.js';
 import {cari,setIcon,keyboardOnly,balon} from './hud.js';
 import {act,currentAction,honk,readInput,stepKendaraan,stepWalk} from './gerak.js';
 import {enterCity,lepasAngkasa,skipRocket,skyMix,stepRocket} from './roket.js';
@@ -21,7 +21,7 @@ let raf = 0, lastT = 0, ro = null;
 export function step(dt) {
   S.t += dt; S.actLock -= dt; S.sayT -= dt; S.play += dt;
   if (S.hello && S.t > 1.2) { if (S.hello.boleh() && S.mode === 'walk') say(S.hello.say, S.hello.text, 1); S.hello = null; }
-  if (S.queue && S.sayT <= 0) { const q = S.queue; S.queue = null; utter(q.text, q.short, q.pri, q.done); }
+  if (S.queue && S.sayT <= 0) { const q = S.queue; S.queue = null; utter(q.text, q.short, q.pri, q.done, q.siapa); }
   readInput();
   let mag = Math.min(1, Math.hypot(input.x, input.y));
   const rel = mag ? Math.atan2(input.x, -input.y) : 0;
@@ -174,7 +174,7 @@ export function start(stage, h) {
   const mendarat = () => { if (!R.running || R.paused || S.mode !== 'pesawat') return; if (M.fase !== 'sepi') batal(); R.modus.darat(); };
   on(ui.darat, 'pointerdown', e => { e.preventDefault(); h.audio(); mendarat(); }); on(ui.darat, 'click', e => { if (!e.detail) mendarat(); });
   on(ui.horn, 'pointerdown', e => { e.preventDefault(); honk(); }); on(ui.horn, 'click', e => { if (!e.detail) honk(); });
-  on(ui.say, 'click', () => { S.idle = 0; if (S.hintSay) h.say(S.hintSay, true); });
+  on(ui.say, 'click', () => { S.idle = 0; if (S.hintSay) { wajah(S.hintSiapa); h.say(S.hintSay, true); } });
   on(document, 'keydown', keydown); on(document, 'keyup', keyup);
   on(window, 'blur', releaseAll);
   const tenang = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
@@ -187,7 +187,7 @@ export function start(stage, h) {
   stepCamera(0, 0, 0, true); pose(0); R.zona.langkah(0); reaksi(); guide(0); R.zona.langit.kubah.position.copy(R.camera.position);
   // sapaan ditunda agar nama permainan dari ubin beranda tidak terpotong
   const hello = R.zona.halo();
-  S.hello = hello; S.hintSay = hello.say; ui.sayText.textContent = hello.text;
+  S.hello = hello; S.hintSay = hello.say; S.hintSiapa = 'zavi'; wajah('zavi'); S.kenal = {}; ui.sayText.textContent = hello.text;
   stage.classList.add('ready');
   render();
   lastT = performance.now();

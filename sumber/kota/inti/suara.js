@@ -27,19 +27,30 @@ export function engineOff() { if (engine) { try { engine.g.gain.value = 0; engin
 
 // Satu suara pada satu waktu. pri: 1 = celetukan/hitungan, 2 = petunjuk, 3 = peristiwa (roket, Byur).
 // Ucapan yang lebih penting memotong; petunjuk setara atau kurang penting antre (hanya satu).
-export function say(text, short, pri = 2, done) {
+// Pemandu: wajah di balon dan nama yang disebut = karakter yang sedang bicara
+export const NAMA = {zavi: 'Zavi', arci: 'Arci', badu: 'Badu', moko: 'Moko'};
+export const pemandu = () => S.mode === 'pesawat' || (S.mode !== 'rocket' && R.zona && R.zona.id === 'bulan') ? 'arci' : S.dalamMisi ? 'badu' : 'zavi';
+export function wajah(siapa) { const w = R.ui.wajah; if (w) w.setAttribute('href', '#kw-' + siapa); }
+export function say(text, short, pri = 2, done, siapa = pemandu()) {
   if (S.sayT > 0 && (pri < S.sayPri || (pri === S.sayPri && pri === 2))) {
-    if (!S.queue || pri >= S.queue.pri) S.queue = {text, short, pri, done};
+    if (!S.queue || pri >= S.queue.pri) S.queue = {text, short, pri, done, siapa};
     return;
   }
-  utter(text, short, pri, done);
+  utter(text, short, pri, done, siapa);
 }
-export function utter(text, short, pri, done) {
+export function utter(text, short, pri, done, siapa = pemandu()) {
   const id = ++sayId;
+  // perkenalan sekali per permainan, tidak pernah di tengah petunjuk misi
+  if (short && !S.dalamMisi && !S.kenal[siapa]) {
+    S.kenal[siapa] = true;
+    const n = NAMA[siapa];
+    if (!text.includes('aku ' + n)) { text = 'Halo, aku ' + n + '! ' + text.replace(/^Halo[!,] /, ''); short = 'Aku ' + n + '! ' + short; }
+  }
+  wajah(siapa);
   S.sayT = R.hooks.muted() ? 1 : Math.min(7, .7 + text.length * .07); S.sayPri = pri;
   // tombol ulang di balon mengulang panduan terakhir, juga yang tanpa tulisan baru
-  if (pri >= 2) S.hintSay = text;
-  if (short) { S.hint = short; S.hintSay = text; R.ui.sayText.textContent = short; R.ui.say.classList.remove('pop'); void R.ui.say.offsetWidth; R.ui.say.classList.add('pop'); }
+  if (pri >= 2) { S.hintSay = text; S.hintSiapa = siapa; }
+  if (short) { S.hint = short; S.hintSay = text; S.hintSiapa = siapa; R.ui.sayText.textContent = short; R.ui.say.classList.remove('pop'); void R.ui.say.offsetWidth; R.ui.say.classList.add('pop'); }
   R.hooks.say(text, false, () => { if (id !== sayId) return; S.sayT = Math.min(S.sayT, .25); if (done) done(); });
 }
-export const chatter = (text, short) => { if (S.sayT <= 0) say(text, short, 1); };
+export const chatter = (text, short, siapa) => { if (S.sayT <= 0) say(text, short, 1, undefined, siapa); };

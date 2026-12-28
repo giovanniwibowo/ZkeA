@@ -27,7 +27,7 @@ export const ICONS = {
   angkat: svg('<rect x="16" y="30" width="32" height="28" rx="6" fill="#ffc928" stroke="#7a5300" stroke-width="3"/><path d="M32 2l13 15h-8v10H27V17h-8Z" fill="#2457c5"/>'),
   jump: svg('<path d="M32 4l15 17H39v11H25V21H17Z" fill="#2457c5"/><circle cx="32" cy="42" r="7" fill="#ff8c1f"/><path d="M22 60q10-16 20 0" stroke="#2457c5" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M8 58h10M46 58h10" stroke="#2457c5" stroke-width="4" stroke-linecap="round"/>'),
   enter: svg(car + '<path d="M32 16L23 6h6V0h6v6h6Z" fill="#2457c5"/>'),
-  exit: svg('<g transform="translate(-6 8) scale(.8)">' + car + '</g><circle cx="49" cy="10" r="8" fill="#ff8c1f"/><path d="M49 20v16M49 36l-7 12M49 36l8 12M40 28h18" stroke="#2457c5" stroke-width="5" fill="none" stroke-linecap="round"/>'),
+  exit: svg('<g transform="translate(-6 8) scale(.8)">' + car + '</g><circle cx="49" cy="10" r="8" fill="#e4b48b"/><path d="M41 11C40-1 58-1 57 11q-7-7-16 0Z" fill="#241e24"/><path d="M49 20v16M49 36l-7 12M49 36l8 12M40 28h18" stroke="#2457c5" stroke-width="5" fill="none" stroke-linecap="round"/>'),
   launch: svg(rocket),
   rocket: svg(rocket)
 };

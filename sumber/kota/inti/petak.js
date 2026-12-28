@@ -106,9 +106,10 @@ export function buatPetak(zona, {grup, alat, gerbang}) {
       list.push(q);
       yield* d.siapkan(w.k);
       yield;
-      if (w.pokok.p.length) { q.pokok = new Mesh(w.pokok.geometry(), R.lambert); q.pokok.visible = false; q.pokok.name = 'pokok-' + d.id; grup.add(q.pokok); }
+      if (w.pokok.p.length) { q.pokok = new Mesh(w.pokok.geometry(), R.lambert); q.pokok.visible = false; q.pokok.name = 'pokok-' + d.id; if (w.pokok.acuan) w.pokok.acuan.mesh = q.pokok; grup.add(q.pokok); }
       yield;
       if (w.rinci.p.length) rinciG.add(new Mesh(w.rinci.geometry(), R.lambert));
+      if (w.rinci.acuan) w.rinci.acuan.mesh = rinciG.children[rinciG.children.length - 1];
       rinciG.add(w.sh.mesh(R.lembut));
       grup.add(rinciG);
       tembus(rinciG); if (q.pokok) tembus(q.pokok);
@@ -213,7 +214,7 @@ export function buatPetak(zona, {grup, alat, gerbang}) {
       const sapaan = q.d.sapaan || [];
       for (let i = 0; i < sapaan.length; i++) {
         const s = sapaan[i], d = Math.hypot(P.x - s.x, P.z - s.z);
-        if (d < s.r && !q.saw[i] && S.sayT <= 0 && S.mode !== 'pesawat' && !S.dalamMisi) { q.saw[i] = true; chatter(s.say, s.text); if (s.saat) s.saat(alat); }
+        if (d < s.r && !q.saw[i] && S.sayT <= 0 && S.mode !== 'pesawat' && !S.dalamMisi) { q.saw[i] = true; chatter(s.say, s.text, s.siapa); if (s.saat) s.saat(alat); }
         else if (d > s.r + 3) q.saw[i] = false;
       }
     }

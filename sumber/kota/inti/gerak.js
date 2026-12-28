@@ -103,7 +103,7 @@ export function stepWalk(dt, mag, rel) {
   if (mag) P.yaw += wrap(want - P.yaw) * ease(13, dt);
   const px = P.x, pz = P.z;
   P.x += P.vx * dt; P.z += P.vz * dt;
-  // selama diantar Tara tidak ada tabrakan, supaya tidak tersangkut
+  // selama diantar pemandu tidak ada tabrakan, supaya tidak tersangkut
   if (P.y < 1.5 && !S.diantar) for (const v of R.zona.kendaraan) if (v.bebas) {
     const C = v.st, dx = P.x - C.x, dz = P.z - C.z, d = Math.hypot(dx, dz), m = v.par.r + R_KID - .15;
     if (d < m && d > .001) { P.x = C.x + dx / d * m; P.z = C.z + dz / d * m; }

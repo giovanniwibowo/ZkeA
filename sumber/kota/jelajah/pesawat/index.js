@@ -118,7 +118,7 @@ function peristiwa(e) {
     catat('terbang');
     R.hooks.sound('win');
     S.queue = null;
-    say('Mendarat dengan mulus! Hebat, pilot cilik!', '🛬 Mendarat!', 3);
+    say('Mendarat dengan mulus! Hebat, pilot cilik!', '🛬 Mendarat!', 3, undefined, 'arci');
   }
 }
 

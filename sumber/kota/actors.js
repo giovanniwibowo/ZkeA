@@ -3,24 +3,38 @@ import {Bld,starGeometry} from './geo.js';
 
 const mesh = (b, mat, penuh) => new Mesh(b.geometry(penuh), mat);
 
-// Anak astronot: depan = +z
+// Zavi: depan = +z. Tinggi, letak sendi, dan telapak sama untuk semua rasa gerak.
+const KULIT = '#e4b48b', RAMBUT = '#241e24', TOSKA = '#19a7b8';
 export function makeKid(mat) {
   const g = new Group(), body = new Group(), t = new Bld();
-  t.box('#f4f7ff', 0, .83, 0, .74, .66, .5, .2); t.box('#ff8c1f', 0, .58, 0, .77, .14, .53, .05);
-  t.box('#35b4ff', 0, .9, .25, .34, .24, .08, .03); t.box('#ff5a4f', -.08, .91, .3, .08, .08, .04, 0); t.box('#ffd21f', .08, .91, .3, .08, .08, .04, 0);
-  // ransel
-  t.box('#8c7ae6', 0, .9, -.35, .58, .62, .28, .12); t.box('#ffd21f', 0, 1.02, -.51, .3, .14, .05, .02);
-  for (const s of [-1, 1]) t.cyl('#c9d3e6', s * .17, .56, -.36, .09, .11, .16, 8);
-  // helm oranye membulat dengan wajah
-  t.box('#ff8c1f', 0, 1.56, -.01, .92, .84, .84, .34); t.box('#fff', 0, 1.53, .385, .7, .58, .09, .2);
-  t.box('#ffd9b3', 0, 1.51, .43, .58, .47, .07, .14); t.box('#7a4a2a', 0, 1.71, .45, .54, .1, .07, .03);
-  for (const s of [-1, 1]) { t.ball('#2b2238', s * .13, 1.55, .47, .058, 1, 1.25); t.ball('#fff', s * .13 + .02, 1.58, .52, .019, 0); t.ball('#ff9b9b', s * .21, 1.43, .462, .045, 0, .6); t.cyl('#ffd21f', s * .49, 1.55, 0, .15, .15, .1, 10, 0, 0, Math.PI / 2); }
-  t.torus('#b4533c', 0, 1.45, .47, .075, .018, Math.PI, 0, Math.PI, 6);
-  t.cyl('#c9d3e6', .2, 2.04, -.05, .025, .025, .18, 5); t.ball('#ff5a4f', .2, 2.16, -.05, .08, 0);
+  // kaus kuning, celana biru, leher
+  t.box('#ffc928', 0, .88, 0, .72, .54, .48, .17); t.box('#2f4a8a', 0, .6, 0, .74, .17, .5, .05); t.cyl(KULIT, 0, 1.16, 0, .13, .13, .14, 8);
+  // syal: segitiga di dada, ujungnya berkibar di atas ransel
+  t.torus(TOSKA, 0, 1.15, 0, .23, .08, Math.PI / 2); t.ball(TOSKA, -.14, 1.17, -.33, .14, 0);
+  t.tri(TOSKA, [-.2, 1.12, .29], [0, .9, .29], [.2, 1.12, .29]);
+  t.tri(TOSKA, [.04, 1.24, -.57], [-.34, 1.18, -.57], [-.33, .74, -.6]); t.tri('#138494', [-.1, 1.22, -.58], [-.2, 1.2, -.58], [.04, .84, -.6]);
+  // ransel oranye dan talinya
+  t.box('#e8702a', 0, .9, -.37, .6, .6, .3, .12); t.box('#c9561f', 0, 1.1, -.45, .56, .18, .2, .07); t.box('#ffd21f', 0, .74, -.53, .4, .24, .07, .03);
+  for (const s of [-1, 1]) t.box('#e8702a', s * .23, .98, .25, .09, .34, .03, 0);
+  // kepala dan rambut hitam rapi berponi menyamping
+  t.box(KULIT, 0, 1.52, .01, .84, .74, .74, .3);
+  t.box(RAMBUT, 0, 1.82, -.02, .9, .32, .82, .15); t.box(RAMBUT, 0, 1.66, -.24, .89, .5, .36, .17); t.box('#54474f', .08, 1.77, -.425, .42, .07, .02, 0); t.box('#54474f', -.24, 1.72, -.423, .13, .07, .02, 0);
+  t.rbox(RAMBUT, -.13, 1.8, .36, .56, .17, .12, .06, 0, 0, .17); t.rbox(RAMBUT, .27, 1.8, .36, .3, .14, .1, .05, 0, 0, -.35);
+  t.rbox(RAMBUT, .1, 2.04, -.08, .15, .24, .16, .07, 0, 0, -.7); t.rbox(RAMBUT, -.05, 2.01, -.1, .12, .18, .14, .05, 0, 0, .3); t.rbox('#54474f', -.14, 1.985, -.1, .3, .02, .3, 0, 0, .5, 0);
+  // wajah: mata, alis, pipi, senyum dengan gigi ompong
+  t.box('#9c2f3a', 0, 1.32, .375, .27, .12, .04, .05);
+  for (const s of [-1, 1]) {
+    t.ball(KULIT, s * .46, 1.46, -.02, .13, 1); t.box(RAMBUT, s * .43, 1.67, .01, .08, .26, .44, 0);
+    t.ball('#2b2238', s * .16, 1.53, .37, .065, 1, 1.25); t.ball('#fff', s * .16 + .022, 1.565, .43, .022, 0);
+    t.box(RAMBUT, s * .17, 1.66, .385, .14, .035, .02, 0); t.ball('#f08b7b', s * .27, 1.41, .345, .065, 0, .65);
+    }
+  // satu gigi ompong
+  t.box('#fff', -.055, 1.355, .398, .11, .052, .012, 0); t.box('#fff', .082, 1.355, .398, .06, .052, .012, 0);
+  t.ball('#cf9669', 0, 1.44, .385, .033, 0);
   body.add(mesh(t, mat));
   const limb = build => { const b = new Bld(); build(b); return mesh(b, mat); };
-  const arm = () => limb(b => { b.box('#f4f7ff', 0, -.22, 0, .22, .5, .24, .1); b.box('#ff8c1f', 0, -.5, 0, .25, .2, .27, .09); });
-  const leg = () => limb(b => { b.box('#f4f7ff', 0, -.19, 0, .29, .4, .3, .09); b.box('#4a63c8', 0, -.42, .05, .32, .2, .44, .09); });
+  const arm = () => limb(b => { b.box('#ffc928', 0, -.15, 0, .23, .34, .25, .09); b.box(KULIT, 0, -.39, 0, .17, .22, .19, .06); b.ball(KULIT, 0, -.52, 0, .115, 1); });
+  const leg = () => limb(b => { b.box('#2f4a8a', 0, -.06, 0, .3, .17, .32, .06); b.box(KULIT, 0, -.22, 0, .2, .2, .22, .06); b.box('#fff', 0, -.33, 0, .23, .1, .25, .03); b.box('#d6223b', 0, -.425, .05, .31, .15, .43, .07); b.box('#fff', 0, -.5, .05, .32, .04, .44, 0); });
   const aL = arm(), aR = arm(), lL = leg(), lR = leg();
   aL.position.set(-.48, 1.08, 0); aR.position.set(.48, 1.08, 0); lL.position.set(-.2, .52, 0); lR.position.set(.2, .52, 0);
   body.add(aL, aR); g.add(body, lL, lR);
@@ -78,7 +92,14 @@ export function makeRocket(mat) {
   // balik urutan segitiga setelah pencerminan
   for (let i = 0; i < idx.count; i += 3) for (const at of [idx, col]) for (let k = 0; k < 3; k++) { const t = at.array[(i + 1) * 3 + k]; at.array[(i + 1) * 3 + k] = at.array[(i + 2) * 3 + k]; at.array[(i + 2) * 3 + k] = t; }
   flame.position.y = .9; flame.visible = false; g.add(flame);
-  return {g, flame};
+  // Zavi di jendela: hanya tampil selama ia di dalam roket
+  const p = new Bld();
+  p.cyl(RAMBUT, 0, 4.57, 1.465, .34, .34, .05, 14, Math.PI / 2); p.cyl(KULIT, 0, 4.47, 1.5, .28, .28, .05, 14, Math.PI / 2);
+  p.box(RAMBUT, -.04, 4.69, 1.53, .45, .13, .04, .02); p.box('#ffc928', 0, 4.1, 1.49, .56, .19, .06, .02); p.box(TOSKA, 0, 4.18, 1.53, .34, .09, .03, 0);
+  for (const s of [-1, 1]) p.ball('#2b2238', s * .11, 4.52, 1.53, .045, 0);
+  p.box('#9c2f3a', 0, 4.34, 1.53, .18, .08, .02, .02); p.box('#fff', -.04, 4.36, 1.545, .04, .03, .01, 0); p.box('#fff', .04, 4.36, 1.545, .04, .03, .01, 0);
+  const pilot = mesh(p, mat); pilot.visible = false; g.add(pilot);
+  return {g, flame, pilot};
 }
 
 export function makeBlobs(tex, n) {

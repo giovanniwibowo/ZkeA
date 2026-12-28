@@ -20,15 +20,18 @@ Aturan arah: zona dan misi boleh memakai inti; inti tidak mengimpor zona. Hanya 
 | `inti/api.js`, `bersama.js` | yang boleh diimpor bundel zona lain (`'kota-inti'`, `'three'`) |
 | `kota/zona.js`, `bangun.js`, `kendaraan3d.js` | zona kota: bintang, cuci, mobil; dunia; bus, pemadam, ekskavator |
 | `misi/*.js` | satu berkas per misi; `daftar.js` |
-| `geo.js, actors.js, space.js, icons.js` | pembuat geometri, aktor, angkasa, ikon |
+| `geo.js, actors.js, space.js, icons.js` | pembuat geometri, aktor (pemain = Zavi), angkasa, ikon |
+| `jelajah/teman.js` | Arci, Badu, Moko di kawasan |
 
 ## Menambah misi
 1. Isi `misi/<id>.js` (antarmuka di `/home/claude/work/kota16/MISI_SIAP.txt`, contoh `misi/bus.js`).
 2. Misi baru di luar empat yang ada: tambah satu baris di `misi/daftar.js`. Ikon tombol/stiker ada di `icons.js`.
 3. Jenis langkah: pergi, hitung, pilih, tahan, antar, patuh, tunggu. Jenis baru hanya bila dipakai >= 2 misi.
 4. Selalu bisa selesai: `pandu()` di `inti/misi.js`. 20 dtk tanpa kemajuan atau 2 salah: panah dan kalimat petunjuk. 40 dtk
-   tanpa kemajuan, 3 salah, atau langkah berpindah lewat 26 dtk: Tara mengantar tanpa tabrakan (zona boleh memberi `antar(x,z,t,o)`,
-   kota: `kota/lajur.js`). Langkah pilih/tahan menunggu 45 dtk (30 bila sudah mencoba) lalu Tara memberi contoh.
+   tanpa kemajuan, 3 salah, atau langkah berpindah lewat 26 dtk: pemandu mengantar tanpa tabrakan (zona boleh memberi `antar(x,z,t,o)`,
+   kota: `kota/lajur.js`). Langkah pilih/tahan menunggu 45 dtk (30 bila sudah mencoba) lalu pemandu memberi contoh.
+   Pemandu = karakter di balon (`pemandu()` di `inti/suara.js`): Zavi biasa, Badu saat misi kota, Arci di Bulan dan pesawat.
+   Gambarnya `#kw-NAMA` dari halaman induk. `say(..., done, siapa)` dan `sapaan.siapa` memilih pembicara lain.
    Langkah dan pujian menunggu ucapan selesai (`alat.bicara()`). Pandangan sementara: `alat.lihat(yaw, geserX, geserZ)`.
 5. Benda yang hanya milik satu misi dibuat di mesh sendiri lewat `alat.tambah`, `visible=false` di luar misi (contoh `misi/lampu.js`).
 

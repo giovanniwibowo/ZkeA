@@ -11,7 +11,7 @@ export function reaksi() {
   const ajak = S.action === 'misi';
   if (ajak) {
     // ajakan memotong sapaan "Itu ...!" (prioritas lebih rendah), tidak menunggunya selesai
-    if (S.ajakan !== M.ajak.id) { S.ajakan = M.ajak.id; say(M.ajak.ajakan.say, M.ajak.ajakan.text); }
+    if (S.ajakan !== M.ajak.id) { S.ajakan = M.ajak.id; say(M.ajak.ajakan.say, M.ajak.ajakan.text, 2, undefined, M.ajak.udara ? 'arci' : z.id === 'kota' ? 'badu' : undefined); }
   } else if (!M.ajak) S.ajakan = '';
   if (!ajak) for (let i = 0; i < sights.length; i++) {
     const s = sights[i], d = Math.hypot(P.x - s.x, P.z - s.z);
@@ -30,6 +30,7 @@ export function reaksi() {
 
 export function pose(dt) {
   const inCar = S.mode === 'car', terbang = S.mode === 'pesawat', speed = inCar || terbang ? 0 : Math.hypot(P.vx, P.vz), k = R.kid;
+  R.rocket.pilot.visible = S.mode === 'rocket';
   S.walk += speed * dt * 1.75;
   S.squash *= Math.exp(-9 * dt);
   S.wave = Math.max(0, S.wave - dt);

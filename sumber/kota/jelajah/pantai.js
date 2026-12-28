@@ -2,8 +2,9 @@
 import {PI,P,S} from 'kota-inti';
 import {DARAT,HEWAN} from './tata.js';
 import {tanah,pita,jalan,jembatan,gapura,benda,kawanan} from './perkakas.js';
+import {teman} from './teman.js';
 
-let kepiting, penyu, kapal, sinar, bola, bolaT = 0, kapalT = 0;
+let moko, kepiting, penyu, kapal, sinar, bola, bolaT = 0, kapalT = 0;
 function payung(b, x, z, w1, w2) {
   b.cyl('#fff', x, 1.3, z, .08, .08, 2.6, 5);
   for (let i = 0; i < 8; i++) {
@@ -27,6 +28,7 @@ export const pantai = {
   id: 'pantai', gerbang: 'UB', darat: DARAT.pantai,
   bintang: [{x: -40, z: -52}, {x: -12, z: -68}, {x: -43, z: -68}],
   sapaan: [
+    {x: -13, z: -50.5, r: 6, siapa: 'moko', say: 'Halo, aku Moko! Di pantai banyak yang bisa kita amati.', text: '👋 Halo, aku Moko!', saat: a => { moko.sapa(); a.nada(520, .15, 'sine', .12); a.nada(700, .22, 'sine', .12, 0, .17); }},
     {x: HEWAN.kepiting[0], z: HEWAN.kepiting[1], r: 5, say: 'Itu kepiting! Jalannya miring, klik klik.', text: '🦀 Kepiting!', saat: a => { kepiting.sapa(); a.nada(1200, .08, 'square', .05); a.nada(1200, .08, 'square', .05, 0, .16); }},
     {x: HEWAN.penyu[0], z: HEWAN.penyu[1], r: 5, say: 'Itu penyu! Rumahnya dibawa ke mana-mana.', text: '🐢 Penyu!', saat: a => { penyu.sapa(); a.nada(300, .4, 'sine', .1, 420); }},
     {x: -47, z: -72, r: 7, say: 'Mercusuar! Lampunya berputar, memberi tanda untuk kapal.', text: '🗼 Mercusuar!'},
@@ -50,7 +52,10 @@ export const pantai = {
     padat(-47, -73, 2.8, 2.8, 8.7, 0, true); bayang(-46.4, -72.4, 7, 7);
     // batu karang di kaki mercusuar (juga menjaga jarak kamera)
     for (let i = 0; i < 10; i++) b.ball(i % 2 ? '#a9aec0' : '#8b96ad', -47 + Math.cos(i * PI / 5) * 2.2, .3, -73 + Math.sin(i * PI / 5) * 2.2, .75, 0);
-    padat(-47, -73, 5.4, 5.4, 3);
+    // karang sampai ke tepi barat dan utara: tidak ada celah di belakang tempat mobil tersangkut
+    for (let i = 0; i < 6; i++) { const t = i * 1.35; b.ball(i % 2 ? '#a9aec0' : '#8b96ad', -51, .3, -77.2 + t, 1.1 - i % 2 * .15, 0); if (i) b.ball(i % 2 ? '#8b96ad' : '#a9aec0', -51 + t, .3, -77.2, 1.1 - i % 2 * .15, 0); }
+    b.ball('#a9aec0', -49.6, .2, -75.6, 1.3, 0);
+    padat(-48.15, -74.15, 7.7, 7.7, 3);
     // istana pasir
     b.box('#f2c46d', -28, .65, -54, 3.6, 1.3, 3, 0); b.box('#e9b24f', -28, 1.55, -54, 1.8, .7, 1.6, 0); b.cone('#f2c46d', -28, 2.5, -54, 1, 1.2, 7);
     for (const [dx, dz] of [[-1.9, -1.6], [1.9, -1.6], [-1.9, 1.6], [1.9, 1.6]]) {
@@ -76,6 +81,7 @@ export const pantai = {
     for (let x = -51; x < -23; x += 4) { r.box('#b57a42', x, .35, -46.3, .25, .7, .25, 0); r.ball('#ff5a4f', x, .8, -46.3, .2, 0); }
     for (const z of [-71, -79]) for (const x of [-13.6, -10.4]) r.cyl('#8a5a32', x, .3, z, .18, .2, 1.4, 5);
     yield;
+    moko = teman(k, 'moko', -13, -50.5, -.55);
     kepiting = kawanan(k, q => {
       q.box('#ff5a4f', 0, .5, 0, 1.3, .55, .9, .22);
       for (const s of [-1, 1]) {
@@ -100,6 +106,7 @@ export const pantai = {
     bola = benda(k, q => { q.ball('#fff', 0, 0, 0, .7, 1); for (let i = 0; i < 3; i++) q.ball(['#ff5a4f', '#35b4ff', '#ffd21f'][i], Math.cos(i * 2.1) * .4, .15, Math.sin(i * 2.1) * .4, .42, 0); }, -24, .7, -65.5);
   },
   langkah(dt, alat) {
+    moko.langkah(dt);
     // air dangkal: percikan di sekitar kaki atau roda (kecuali di atas dermaga)
     if (P.z < -73.2 && P.y < .3 && Math.abs(P.x + 12) > 1.6 && Math.hypot(P.vx, P.vz) > 1 && Math.random() < dt * 30)
       alat.partikel(Math.random() < .5 ? '#fff' : '#8fdcff', P.x + (Math.random() - .5), .15, P.z + (Math.random() - .5), (Math.random() - .5) * 2, 2 + Math.random() * 2, (Math.random() - .5) * 2, .18, .5, 9);

@@ -72,7 +72,7 @@ export function langkah(o, dt, masuk) {
     o.dorong = Math.max(0, o.dorong - dt);
     const bantu = masuk.bantu;
     let tuju = -stik * BELOK, naik = masuk.tahan || o.dorong > 0;
-    // diantar Tara (misi): stik diabaikan
+    // diantar pemandu (misi): stik diabaikan
     const p = masuk.putar;
     // misi sedang bertanya: berputar mengelilingi hewannya, stik dan tombol diabaikan
     if (p) { tuju = keliling(o, p, 12); naik = false; o.v += (9 - o.v) * ease(3, dt); }
