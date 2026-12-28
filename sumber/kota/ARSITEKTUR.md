@@ -81,6 +81,9 @@ Delapan planet sudah ada di hub; yang biasanya ditambah adalah planet yang bisa 
    `sasaran()`, `nama()`, `ikonDarat` di `tatasurya/masuk.js` (juga `KOL`/`DEKAT` bila bercincin), teks `v20/src/ortu.html`, README di `v20.py`.
 5. Tekstur planet di hub: fungsi warna di `tatasurya/benda.js`. Pakai `tepi`/`lapis`/`garis` (bukan batas keras, supaya tidak kotak-kotak)
    dan `rupa()` untuk warna (mengurai teks di tiap titik terlalu lambat). Ukuran 512x256 untuk r >= 6, lainnya 256x128.
+   - ucapan yang harus selesai (perintah ronde, salam, ajakan) lewat `ucapan()` di `bersama.js`; selama `sibuk()` celetukan ditahan.
+     Perintah yang diulang tombol balon = `S.hintSay`, ditulis zona selama ronde. Uji waktu nyata: `dev/uji_suara_planet.py`.
+   - diselesaikan dengan bantuan: `rekor` memberi paling banyak 2 bintang.
 6. Anggaran per zona: bundel <= 40 KB gzip, <= 60 draw call, <= 60.000 segitiga; satu zona hidup pada satu waktu.
 7. Uji: tambah `dev/uji_<id>.py`; jalankan `uji_fondasi.py`, `uji_tatasurya.py`, `layar_planet.py`.
 

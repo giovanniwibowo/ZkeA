@@ -42,6 +42,8 @@ r('''    <div class="box">
       <h3>🗣️ Cek suara</h3>''', baca(S + 'ortu.html') + '''    <div class="box">
       <h3>🗣️ Cek suara</h3>''')
 r('versi 19.0', 'versi 20.0')
+# ── tur suara beranda: ubin planet punya dua label (panjang dan pendek); pakai data-say. Ubin lain tetap seperti v19
+r("text = tiles[k].querySelector('.tile-label').textContent;", "text = tiles[k].classList.contains('t-pln') ? tiles[k].dataset.say : tiles[k].querySelector('.tile-label').textContent;")
 
 # ── bintang planet ikut dijumlah
 r("'hrf_0', 'hrf_1', 'hrf_2', 'sol',", "'hrf_0', 'hrf_1', 'hrf_2', 'pln_0', 'pln_1', 'pln_2', 'sol',")

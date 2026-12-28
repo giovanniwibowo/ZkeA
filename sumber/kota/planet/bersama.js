@@ -157,6 +157,30 @@ export function pindahKe(id) {
   })();
 }
 
+// ucapan penting (perintah, salam, ajakan) yang harus selesai terdengar: pemanggil menahan celetukan selama sibuk(dt).
+// Selesai saat suara melapor selesai; bila tidak pernah melapor, sesudah batas waktu menurut panjang teks.
+export function ucapan() {
+  let jalan = false, t = 0, batas = 0, no = 0;
+  const mulai = teks => { jalan = true; t = 0; batas = 2.5 + teks.length * .1; return ++no; };
+  return {
+    ucap(teks, pendek, pri = 2) {
+      const k = mulai(teks);
+      S.sayT = 0; S.queue = null;
+      say(teks, pendek, pri, () => { if (k === no) jalan = false; });
+    },
+    // suara diputar pihak lain (anak mengetuk balon): cukup ditunggu
+    tahan(teks) { mulai(teks); },
+    henti() { jalan = false; no++; },
+    sibuk(dt = 0) {
+      if (!jalan) return false;
+      t += dt;
+      // suara HP bisa lebih lambat dari perkiraan: selama masih berbunyi ditunggu, paling lama 12 detik
+      if (t >= 12 || (t >= batas && !(window.speechSynthesis && window.speechSynthesis.speaking))) jalan = false;
+      return jalan && !R.hooks.muted();
+    }
+  };
+}
+
 // tombol #kotaPulang (gaya dari kota.css); sekali tekan = pulang ke tata surya
 export function tombolPulang() {
   const b = document.createElement('button');

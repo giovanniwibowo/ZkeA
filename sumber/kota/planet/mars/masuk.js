@@ -1,7 +1,7 @@
 // Zona Mars (mars.js): tanah merah, gunung besar, dua bulan kecil, robot penjelajah, dan kejutan jelajah.
 // Gravitasi di antara Bumi dan Bulan: lompatan lebih tinggi daripada di kota, lebih rendah daripada di Bulan.
 import {Group,Mesh,MeshBasicMaterial,InstancedMesh,Object3D,IcosahedronGeometry,SphereGeometry,Float32BufferAttribute,DynamicDrawUsage,Color,BackSide} from 'three';
-import {Bld,R,S,P,PI,TAU,PAR,buatSt,say,tone,bintang,ICONS} from 'kota-inti';
+import {Bld,R,S,P,PI,TAU,PAR,buatSt,say,tone,bintang,ICONS,LABEL} from 'kota-inti';
 import {dasarZona,tombolPulang,stikerPlanet,progres} from '../bersama.js';
 import {baju} from '../baju.js';
 import {buatMisiPilah,bongkah,PAPAN_GAMBAR} from './misi.js';
@@ -15,6 +15,14 @@ const RUMAH = {x: 6.5, z: -2.5, h: PI};
 const KAWAH = [[-8, 26, 4], [26, -8, 3.2], [-27, 2, 3.4], [14, -20, 2.6], [12, 27, 3]];
 
 ICONS.mars_pilah = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 6l10 14v28H7V20Z" fill="#c8f4ff" stroke="#1d6fa8" stroke-width="4" stroke-linejoin="round"/><path d="M36 52l-4-14 10-12 14 3 5 13-8 12Z" fill="#5a4642" stroke="#241b1d" stroke-width="4" stroke-linejoin="round"/><circle cx="46" cy="39" r="3" fill="#241b1d"/></svg>';
+
+// di Mars kendaraannya robot penjelajah, jadi tombol naik dan turun tidak bergambar mobil
+const ROBOT = '<rect x="10" y="30" width="44" height="14" rx="4" fill="#f1ece2" stroke="#4a5268" stroke-width="3"/><g fill="#3f4558"><circle cx="15" cy="50" r="7"/><circle cx="32" cy="50" r="7"/><circle cx="49" cy="50" r="7"/></g><path d="M40 30V16" stroke="#4a5268" stroke-width="4"/><rect x="30" y="8" width="20" height="12" rx="4" fill="#f1ece2" stroke="#4a5268" stroke-width="3"/><circle cx="36" cy="14" r="3" fill="#1d2540"/><circle cx="45" cy="14" r="3" fill="#1d2540"/>';
+const ikonRobot = panah => '<svg viewBox="0 0 64 64" aria-hidden="true">' + ROBOT + panah + '</svg>';
+const IKON_ROBOT = {
+  enter: ikonRobot('<path d="M14 26L5 14h6V3h6v11h6Z" fill="#2457c5"/>'),
+  exit: ikonRobot('<path d="M14 3l9 12h-6v11h-6V15H5Z" fill="#e8364f"/>')
+};
 
 function dunia(lambert) {
   const b = new Bld(), padat = [];
@@ -159,11 +167,14 @@ window.KOTA.daftar({
     grup.add(alas.mesh, gn, langit, tua.g, mobil.g);
     const par = {...PAR.rover, laju: 8, kamTunduk: .32, duduk: [-.3, .78, 0], bayang: [3.2, 3.8], kata: ['Robot penjelajah siap. Tunjuk arahnya!', '🤖 Ayo jalan!']};
     const kendaraan = [{id: 'robot', mesh: mobil, st: buatSt(), rumah: RUMAH, bebas: true, par, slot: alat.bayang.ambil()}];
+    const ikonAsli = {enter: ICONS.enter, exit: ICONS.exit}, labelAsli = {enter: LABEL.enter, exit: LABEL.exit};
+    Object.assign(ICONS, IKON_ROBOT); Object.assign(LABEL, {enter: 'Naik robot', exit: 'Turun dari robot'});
     const setel = baju(alat);
     R.kid.body.add(setel.g); setel.pasang(true);
     const tombol = tombolPulang();
     const misi = buatMisiPilah(R.reduced);
-    const tujuan = {x: misi.penanda.x, y: 5.6, z: misi.penanda.z, tampil: false};
+    // cukup rendah supaya panah tidak tertutup balon di layar lebar
+    const tujuan = {x: misi.penanda.x, y: 4.2, z: misi.penanda.z, tampil: false};
     let pernah = false, puncak = PANGGUNG.map(() => false), kilap = 0;
     const tanda = () => bintang('🔴', 'Di Mars');
     // menyetir selama misi: robot tanpa klakson, jadi tombol besar tidak punya guna dan disembunyikan
@@ -216,7 +227,10 @@ window.KOTA.daftar({
         return pernah || progres().main.mars ? {say: 'Jalan-jalan dan lompat sesukamu.', text: '✨ Jelajahi'} : {say: 'Ayo ke penanda kuning! Ikuti panah.', text: '🟡 Ikuti panah'};
       },
       tujuan() { tujuan.tampil = !pernah && !progres().main.mars; return tujuan; },
-      lepas() { R.kid.body.remove(setel.g); setel.pasang(false); R.ui.act.style.visibility = ''; tombol.lepas(); }
+      lepas() {
+        R.kid.body.remove(setel.g); setel.pasang(false); R.ui.act.style.visibility = ''; tombol.lepas(); misi.lepas();
+        Object.assign(ICONS, ikonAsli); Object.assign(LABEL, labelAsli);
+      }
     });
     // penanda baru dianggap selesai bila misinya tuntas, bukan bila dihentikan di tengah jalan
     const rekor = misi.rekor;

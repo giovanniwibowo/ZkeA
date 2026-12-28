@@ -5,4 +5,7 @@
 /* layar potret sempit: nama pendek supaya tidak terpotong; data-say tetap "Penjelajah Planet" */
 @media(max-width:699px) and (orientation:portrait){.pln-panjang{display:none;}.pln-pendek{display:inline;letter-spacing:-.3px;}}
 .tiles.n9.n11.n12 .t-pln .tile-new{right:5px;top:5px;}
-@media(min-width:1000px) and (orientation:landscape){.tiles.n9.n11.n12 .t-pln .tile-label{letter-spacing:-.4px;padding-left:0!important;padding-right:0!important;}}
+/* mendatar lebar (6 kolom): nama pendek supaya ada ruang tepi */
+@media(min-width:1000px) and (min-height:481px) and (orientation:landscape){.pln-panjang{display:none;}.pln-pendek{display:inline;}}
+/* ubin Kota Roket sebesar tulisan ubin lain (aturan beranda 11 ubin menahannya di 18px) */
+@media(min-width:700px) and (min-height:481px){.tiles.n9.n11.n12 .tile.t-kota .tile-label{font-size:21px;}}

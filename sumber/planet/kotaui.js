@@ -1,7 +1,7 @@
 // ── KOTA ROKET dan PENJELAJAH PLANET: satu layar, memuat mesin 3D hanya saat dibuka ──
 let kotaLoad = null, kotaRun = 0, kotaTalk = 0, kotaMode = 'kota', kotaUlang = false, kotaArtAsli = '';
 // diisi dev/build.sh; bulan.js memakai versi yang tertanam di kota.js, bukan yang ini
-const KOTA_V = 'ce4f1ab6f2';
+const KOTA_V = 'e52ef6b789';
 const kotaEl = id => document.getElementById(id);
 // teks, zona awal, dan bintang yang sah tiap permainan di layar kotaGame
 const KOTA_MAIN = {
@@ -36,8 +36,18 @@ function kotaWebgl() {
     return true;
   } catch (e) { return false; }
 }
+// tanda "halaman sudah dimuat ulang untuk versi ini", supaya tidak berulang tanpa henti
+function kotaSimpan(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); return v; } catch (e) { return null; } }
+function kotaMuatUlang() {
+  if (kotaSimpan('zkea_muat', KOTA_V) !== KOTA_V) return false;
+  kotaSimpan('zkea_buka', '1');
+  location.reload();
+  return true;
+}
+window.addEventListener('load', () => { if (kotaSimpan('zkea_buka') === '1') { kotaSimpan('zkea_buka', null); showPlanet(); } });
 function kotaFetch() {
   if (window.KOTA) return Promise.resolve();
+  if (kotaSimpan('zkea_muat') === KOTA_V) kotaUlang = true;
   return kotaLoad || (kotaLoad = new Promise((ok, no) => {
     const s = document.createElement('script');
     const fail = () => { s.remove(); kotaLoad = null; no(new Error('kota.js')); };
@@ -63,9 +73,13 @@ function kotaBuka(mode) {
 function kotaPlanetSiap() {
   if (window.KOTA.versi !== KOTA_V) {
     window.KOTA.stop();
+    const sudah = kotaSimpan('zkea_muat') === KOTA_V;
     delete window.KOTA; kotaLoad = null; kotaUlang = true;
     kotaEl('kotaView').textContent = '';
-    throw new Error('versi kota.js');
+    const salah = new Error('versi kota.js');
+    // mesin lama masih ada di memori: lebih bersih memuat ulang halaman (sekali saja)
+    salah.muatUlang = !sudah;
+    throw salah;
   }
   return window.KOTA.muat(KOTA_MAIN.planet.zona);
 }
@@ -84,7 +98,7 @@ function kotaBoot() {
   }).catch(e => {
     if (run !== kotaRun) return;
     console.warn(e);
-    kotaPanel(m.gagal, 'Periksa internetmu, lalu coba lagi.', '🔁 Coba lagi', kotaBoot);
+    kotaPanel(m.gagal, 'Periksa internetmu, lalu coba lagi.', '🔁 Coba lagi', e.muatUlang ? () => { if (!kotaMuatUlang()) kotaBoot(); } : kotaBoot);
     kotaTell(m.gagalUcap);
   });
 }

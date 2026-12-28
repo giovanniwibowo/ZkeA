@@ -2,7 +2,7 @@
 // Tidak bisa jatuh, tersesat, atau menabrak: benda langit membelokkan kapal dan batas luar memutarnya pulang.
 import {R,S,P,input,pasangModus,tambahBerkas,bintang,say,tone,LABEL} from 'kota-inti';
 import {PLANET,MATAHARI,TINGGI} from '../data.js';
-import {dasarZona,pindahKe,stikerPlanet,progres,catatKunjung,cariPlanet} from '../bersama.js';
+import {dasarZona,pindahKe,stikerPlanet,progres,catatKunjung,cariPlanet,ucapan} from '../bersama.js';
 import {baju} from '../baju.js';
 import {rakitBenda} from './benda.js';
 import {kapal} from './kapal.js';
@@ -70,12 +70,16 @@ window.KOTA.daftar({
       return Math.atan2(x - P.x, z - P.z);
     }
 
+    // salam awal harus selesai dulu; fakta planet yang terlewati selama itu menyusul
+    const suara = ucapan();
+    let salam = null, nanti = null;
     function kunjungi(p) {
       dekat = p; ajakDarat = 9;
       const baru = !progres().kunjung[p.id], n = catatKunjung(p.id);
       label(); stikerPlanet();
       const ekor = p.darat ? ' Tekan tombol Mendarat, yuk!' : baru ? ' Kita lihat dari sini, ya. Indah sekali!' : '';
-      say(p.fakta.say + ekor + (baru && n === PLANET.length ? ' Hebat, delapan planet sudah kamu lihat!' : ''), p.fakta.text, 2);
+      const fakta = {p, say: p.fakta.say + ekor + (baru && n === PLANET.length ? ' Hebat, delapan planet sudah kamu lihat!' : ''), text: p.fakta.text};
+      if (salam) nanti = fakta; else say(fakta.say, fakta.text, 2);
       tone(660, .25, 'sine', .14, 990);
     }
     function periksa() {
@@ -234,10 +238,12 @@ window.KOTA.daftar({
         LABEL.naik = 'Tahan untuk naik';
         pasangModus(modus); label(); stikerPlanet();
       },
-      halo: () => ({say: 'Ayo jelajahi tata surya! Aslinya jauh sekali. Ikuti panah ke planet merah.', text: '🚀 Ke Mars!', boleh: () => true}),
+      // diucapkan sendiri (boleh: false) supaya tahu kapan selesai
+      halo: () => (salam = {say: 'Ayo jelajahi tata surya! Aslinya jauh sekali. Ikuti panah ke planet merah.', text: '🚀 Ke Mars!', boleh: () => false}),
       // pulang dari sebuah planet: muncul di sampingnya, di sisi tujuan berikutnya, menghadap menjauh
       masuk(dari) {
         const p = cariPlanet(dari);
+        salam = nanti = null; suara.henti();
         if (p) {
           pernah[p.id] = true;
           P.x = p.x; P.z = p.z;
@@ -253,7 +259,16 @@ window.KOTA.daftar({
         const t = sasaran();
         say('Kita di angkasa lagi.' + (t ? ' Ikuti panah ke ' + nama(t) + '.' : ' Terbanglah sesukamu.'), '🪐 Angkasa', 3);
       },
-      langkah(dt) { waktu += dt; },
+      langkah(dt) {
+        waktu += dt;
+        if (!salam) return;
+        if (!salam.diucap) { if (waktu > 1.2) { salam.diucap = true; suara.ucap(salam.say, salam.text, 1); } }
+        else if (!suara.sibuk(dt)) {
+          salam = null;
+          if (nanti && dekat === nanti.p) say(nanti.say, nanti.text, 2);
+          nanti = null;
+        }
+      },
       gambar: hidup,
       tujuan() {
         const t = sasaran(), o = tujuan;

@@ -1311,7 +1311,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 /* layar potret sempit: nama pendek supaya tidak terpotong; data-say tetap "Penjelajah Planet" */
 @media(max-width:699px) and (orientation:portrait){.pln-panjang{display:none;}.pln-pendek{display:inline;letter-spacing:-.3px;}}
 .tiles.n9.n11.n12 .t-pln .tile-new{right:5px;top:5px;}
-@media(min-width:1000px) and (orientation:landscape){.tiles.n9.n11.n12 .t-pln .tile-label{letter-spacing:-.4px;padding-left:0!important;padding-right:0!important;}}
+/* mendatar lebar (6 kolom): nama pendek supaya ada ruang tepi */
+@media(min-width:1000px) and (min-height:481px) and (orientation:landscape){.pln-panjang{display:none;}.pln-pendek{display:inline;}}
+/* ubin Kota Roket sebesar tulisan ubin lain (aturan beranda 11 ubin menahannya di 18px) */
+@media(min-width:700px) and (min-height:481px){.tiles.n9.n11.n12 .tile.t-kota .tile-label{font-size:21px;}}
 </style>
 <!-- ══════════════ HTML SCREENS ══════════════ -->
 <body>
@@ -3861,7 +3864,7 @@ function homeTour() {
     if (k >= tiles.length) { stopTour(); return; }
     let text = 'Mau main apa?';
     if (k >= 0) {
-      text = tiles[k].querySelector('.tile-label').textContent;
+      text = tiles[k].classList.contains('t-pln') ? tiles[k].dataset.say : tiles[k].querySelector('.tile-label').textContent;
       tiles[k].classList.add('hop');
       tiles[k].scrollIntoView({block:'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
       document.getElementById('helloText').textContent = text;
@@ -6551,7 +6554,7 @@ function labColorHint() {
 // ── KOTA ROKET dan PENJELAJAH PLANET: satu layar, memuat mesin 3D hanya saat dibuka ──
 let kotaLoad = null, kotaRun = 0, kotaTalk = 0, kotaMode = 'kota', kotaUlang = false, kotaArtAsli = '';
 // diisi dev/build.sh; bulan.js memakai versi yang tertanam di kota.js, bukan yang ini
-const KOTA_V = 'ce4f1ab6f2';
+const KOTA_V = 'e52ef6b789';
 const kotaEl = id => document.getElementById(id);
 // teks, zona awal, dan bintang yang sah tiap permainan di layar kotaGame
 const KOTA_MAIN = {
@@ -6586,8 +6589,18 @@ function kotaWebgl() {
     return true;
   } catch (e) { return false; }
 }
+// tanda "halaman sudah dimuat ulang untuk versi ini", supaya tidak berulang tanpa henti
+function kotaSimpan(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); return v; } catch (e) { return null; } }
+function kotaMuatUlang() {
+  if (kotaSimpan('zkea_muat', KOTA_V) !== KOTA_V) return false;
+  kotaSimpan('zkea_buka', '1');
+  location.reload();
+  return true;
+}
+window.addEventListener('load', () => { if (kotaSimpan('zkea_buka') === '1') { kotaSimpan('zkea_buka', null); showPlanet(); } });
 function kotaFetch() {
   if (window.KOTA) return Promise.resolve();
+  if (kotaSimpan('zkea_muat') === KOTA_V) kotaUlang = true;
   return kotaLoad || (kotaLoad = new Promise((ok, no) => {
     const s = document.createElement('script');
     const fail = () => { s.remove(); kotaLoad = null; no(new Error('kota.js')); };
@@ -6613,9 +6626,13 @@ function kotaBuka(mode) {
 function kotaPlanetSiap() {
   if (window.KOTA.versi !== KOTA_V) {
     window.KOTA.stop();
+    const sudah = kotaSimpan('zkea_muat') === KOTA_V;
     delete window.KOTA; kotaLoad = null; kotaUlang = true;
     kotaEl('kotaView').textContent = '';
-    throw new Error('versi kota.js');
+    const salah = new Error('versi kota.js');
+    // mesin lama masih ada di memori: lebih bersih memuat ulang halaman (sekali saja)
+    salah.muatUlang = !sudah;
+    throw salah;
   }
   return window.KOTA.muat(KOTA_MAIN.planet.zona);
 }
@@ -6634,7 +6651,7 @@ function kotaBoot() {
   }).catch(e => {
     if (run !== kotaRun) return;
     console.warn(e);
-    kotaPanel(m.gagal, 'Periksa internetmu, lalu coba lagi.', '🔁 Coba lagi', kotaBoot);
+    kotaPanel(m.gagal, 'Periksa internetmu, lalu coba lagi.', '🔁 Coba lagi', e.muatUlang ? () => { if (!kotaMuatUlang()) kotaBoot(); } : kotaBoot);
     kotaTell(m.gagalUcap);
   });
 }

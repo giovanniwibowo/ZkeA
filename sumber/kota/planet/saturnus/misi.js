@@ -1,9 +1,11 @@
 // Misi "Kumpulkan Es": ambil es sebanyak yang diminta, lalu tekan "Cukup!". Belajar berhitung sesuai jumlah.
 // Tiga ronde; 3-5 es, dan 6-8 es sesudah pernah selesai. Kelebihan tidak dihukum. Bantuan bertahap menjamin selesai.
-import {R,S,WORDS,say,big,tone} from 'kota-inti';
-import {progres,catatMain,stikerPlanet} from '../bersama.js';
+import {R,S,WORDS,say,big,tone,balon} from 'kota-inti';
+import {progres,catatMain,stikerPlanet,ucapan} from '../bersama.js';
 
 export const LEBIH = 2;
+// detik di awal ronde: es belum terambil dan Cukup belum berlaku (ketukan dobel pada Mulai tidak dihitung)
+const AWAL = 2;
 const KATA = n => WORDS[n - 1].toLowerCase();
 const svg = (isi, vb = '0 0 64 64') => '<svg viewBox="' + vb + '" aria-hidden="true">' + isi + '</svg>';
 export const KRISTAL = '<path d="M32 3l15 21-15 37-15-37Z" fill="#8fe6ff" stroke="#12507a" stroke-width="5" stroke-linejoin="round"/><path d="M32 3l-6 21 6 37 7-37Z" fill="#e9fcff"/>';
@@ -13,9 +15,10 @@ const KOSONG = '<path d="M32 3l15 21-15 37-15-37Z" fill="rgba(255,255,255,.08)" 
 function penghitung() {
   const el = document.createElement('div');
   el.id = 'satHitung'; el.setAttribute('role', 'status'); el.hidden = true;
-  const angka = document.createElement('b'), deret = document.createElement('div');
+  // <b> = jumlah sekarang, di sebelahnya jumlah yang diminta: target selalu terlihat
+  const angka = document.createElement('b'), perlu = document.createElement('i'), deret = document.createElement('div');
   deret.setAttribute('aria-hidden', 'true');
-  el.append(angka, deret);
+  el.append(angka, perlu, deret);
   el.style.cssText = 'position:absolute;z-index:2;left:8px;bottom:14px;align-items:center;gap:8px;padding:6px 10px;border:3px solid #8fe6ff;border-radius:22px;background:rgba(20,16,64,.9);color:#fff;pointer-events:none;box-sizing:border-box';
   R.el.appendChild(el);
   let isi = '';
@@ -26,9 +29,13 @@ function penghitung() {
       if (kunci === isi) return;
       isi = kunci;
       const besar = R.el.clientWidth >= 700 && R.el.clientHeight >= 600, sempit = R.el.clientWidth < 700;
-      const total = Math.max(target, n), kolom = total > 5 ? Math.ceil(total / 2) : total, s = besar ? 40 : sempit && R.el.clientWidth < 400 ? 22 : 26;
+      // layar pendek (HP mendatar): kotak dibuat ringkas supaya tidak menutupi kapal
+      const rendah = R.el.clientHeight < 420;
+      const total = Math.max(target, n), kolom = total > (rendah ? 3 : 5) ? Math.ceil(total / 2) : total, s = besar ? 40 : rendah || sempit && R.el.clientWidth < 400 ? 22 : 26;
       el.style.display = 'flex';
       angka.textContent = n;
+      perlu.textContent = '/' + target;
+      perlu.style.cssText = 'font:900 ' + (besar ? 46 : 28) + "px/1 'Fredoka','Nunito',sans-serif;color:#cfe9ff;margin-left:-6px";
       angka.style.cssText = 'font:900 ' + (besar ? 84 : 52) + "px/1 'Fredoka','Nunito',sans-serif;min-width:.7em;text-align:center;color:" + (n === target ? '#7dffa0' : n > target ? '#ffd21f' : '#fff');
       deret.style.cssText = 'display:grid;gap:3px;grid-template-columns:repeat(' + kolom + ',' + s + 'px)';
       let h = '';
@@ -47,18 +54,23 @@ function penghitung() {
 
 // kendali: {lepas(k) es berlebih melayang pergi, kedip(k) es ke-k berkilau, tujuan() es terdekat di depan}
 export function buatMisiEs(kendali) {
-  const st = {tahap: '', jumlah: 0, target: 0, pas: false, s: null, t: 0, tPas: 0, tDiam: 0, bantuan: 0, tunggu: 0, tBatu: 0, sentuh: false};
-  let hud = null;
+  const st = {tahap: '', jumlah: 0, target: 0, pas: false, s: null, t: 0, tPas: 0, tDiam: 0, tAwal: 0, tStik: 0, bantuan: 0, tunggu: 0, tBatu: 0, sentuh: false, tunda: false, dibantu: false, perintah: ''};
+  let hud = null, ulang = null;
+  const suara = ucapan();
+  // yang diulang saat balon diketuk: perintah ronde beserta jumlah sekarang
+  const perintahUlang = () => 'Ambil ' + KATA(st.target) + ' es.' + (st.jumlah ? ' Sudah ' + KATA(st.jumlah) + '.' : '');
+  const pendek = () => '🧊 ' + st.jumlah + '/' + st.target;
+  const ucapHitung = () => say(WORDS[st.jumlah - 1] + '!', pendek(), 3);
   const tombolDiam = () => { const a = R.ui.act; a.style.animation = ''; a.style.boxShadow = ''; };
   const sorotTombol = () => {
     const a = R.ui.act;
     if (R.reduced) a.style.boxShadow = '0 0 0 9px #7dffa0';
     else a.style.animation = 'kotaSorotDarat .9s ease-in-out infinite';
   };
-  const ganti = (teks, pendek) => { S.sayT = 0; S.queue = null; say(teks, pendek, 2); };
+  const ganti = (teks, pendek) => suara.ucap(teks, pendek, 2);
 
   function selesaiKumpul(teks, pendek) {
-    st.pas = true; st.s.tunjuk = null; tombolDiam();
+    st.pas = true; st.tunda = false; st.s.tunjuk = null; tombolDiam(); suara.henti();
     S.sayT = 0; S.queue = null; say(teks, pendek, 3);
   }
   // kelebihan dikembalikan dengan ramah
@@ -80,18 +92,25 @@ export function buatMisiEs(kendali) {
       hud = hud || penghitung();
       const dasar = progres().main.saturnus > 0 ? [6, 7, 8] : [3, 4, 5], urut = [];
       while (dasar.length) urut.push(dasar.splice(acak(dasar.length), 1)[0]);
-      st.jumlah = 0; st.tahap = '';
+      st.jumlah = 0; st.tahap = ''; st.dibantu = false;
+      if (!ulang) {
+        ulang = () => { if (st.tahap !== '' && S.dalamMisi) suara.tahan(S.hintSay); };
+        R.ui.say.addEventListener('click', ulang);
+      }
       const langkah = [];
       urut.forEach((n, r) => {
         const perintah = 'Ambil ' + KATA(n) + ' es!';
         langkah.push({
           ronde: r + 1, jenis: 'tunggu', diam: false, target: n, tunjuk: null,
-          say: r ? 'Sekarang, ambil ' + KATA(n) + ' es!' : perintah + ' Lalu tekan Cukup.', text: '🧊 Ambil ' + n + '!',
+          // perintah diucapkan di saatMulai (bukan oleh mesin misi) supaya bisa ditunggu sampai selesai
+          say: '', text: '🧊 Ambil ' + n + '!',
           bantu: ['', '', ''], sampai: () => st.pas,
           saatMulai() {
             kendali.lepasSemua();
-            Object.assign(st, {tahap: 'kumpul', jumlah: 0, target: n, pas: false, s: this, t: 0, tPas: 0, tDiam: 0, bantuan: 0, tunggu: 0, tBatu: 0, sentuh: false});
+            Object.assign(st, {tahap: 'kumpul', jumlah: 0, target: n, pas: false, s: this, t: 0, tPas: 0, tDiam: 0, tAwal: 0, tStik: 0, bantuan: 0, tunggu: 0, tBatu: 0, sentuh: false, tunda: false,
+              perintah: r ? 'Sekarang, ambil ' + KATA(n) + ' es!' : perintah + ' Lalu tekan Cukup.'});
             hud.tulis(0, n);
+            suara.ucap(st.perintah, '🧊 Ambil ' + n + '!', 2);
           },
           saatSelesai() { st.tahap = 'hitung'; st.s = null; tombolDiam(); }
         }, {
@@ -102,14 +121,17 @@ export function buatMisiEs(kendali) {
       });
       return langkah;
     },
-    rekor(bintang) { catatMain('saturnus', bintang); stikerPlanet(); },
+    // diselesaikan dengan bantuan: bintang paling banyak 2
+    rekor(bintang) { catatMain('saturnus', st.dibantu ? Math.min(2, bintang) : bintang); stikerPlanet(); },
     bereskan() {
-      st.tahap = ''; st.s = null; st.jumlah = 0; tombolDiam(); kendali.lepasSemua();
+      st.tahap = ''; st.s = null; st.jumlah = 0; st.tunda = false; suara.henti(); tombolDiam(); kendali.lepasSemua();
       if (hud) hud.tampil(false);
     },
 
     // ── dipanggil zona ──
-    bolehAmbil() { return st.tahap === 'kumpul' && !st.pas && st.jumlah < st.target + LEBIH; },
+    // sudah cukup dan stik dibiarkan: es tidak diambil lagi (anak diam tidak kelebihan)
+    penuh() { return st.tahap === 'kumpul' && !st.pas && st.jumlah >= st.target && st.tStik > 1.5; },
+    bolehAmbil() { return st.tahap === 'kumpul' && !st.pas && st.tAwal >= AWAL && st.jumlah < st.target + LEBIH && !this.penuh(); },
     ambil() {
       const n = ++st.jumlah;
       st.t = st.sentuh || st.bantuan < 2 ? 0 : 15;
@@ -117,24 +139,33 @@ export function buatMisiEs(kendali) {
       st.s.tunjuk = null;
       hud.tulis(n, st.target);
       big(String(n)); tone(520 + n * 70, .22, 'square', .08);
-      S.queue = null; say(WORDS[n - 1] + '!', '🧊 ' + n, 3);
+      // ucapan penting sedang berjalan: cukup angka besar dan bunyi, angka terbaru diucapkan sesudahnya
+      if (suara.sibuk()) { st.tunda = true; balon(pendek()); }
+      else { S.queue = null; ucapHitung(); }
+      S.hintSay = perintahUlang();
     },
     sentuhBatu() {
       // jeda sendiri, supaya tombol Cukup tidak ikut tertahan sesudah menyentuh batu
       if (st.tBatu > 0) return;
       st.tBatu = 1;
-      say('Itu batu, bukan es.', '🪨 Batu!', 2);
+      if (!suara.sibuk()) say('Itu batu, bukan es.', '🪨 Batu!', 2);
     },
     cukup() {
-      if (st.tahap !== 'kumpul' || st.pas || st.tunggu > 0) return;
+      if (st.tahap !== 'kumpul' || st.pas || st.tunggu > 0 || st.tAwal < AWAL) return;
       st.tunggu = 1.6;
       const n = st.jumlah, m = st.target;
-      if (n < m) {
-        const teks = (n ? 'Baru ' + KATA(n) : 'Belum ada es') + ', perlu ' + KATA(m) + '.', q = {say: teks, text: '🧊 ' + n + ' dari ' + m};
+      st.tunda = false;
+      if (!n) {
+        // belum mengambil apa pun: hanya diingatkan, tidak dihitung salah
+        suara.ucap('Belum ada es. Ambil ' + KATA(m) + ' es dulu, ya.', '🧊 Ambil ' + m + '!', 2);
+        st.s.tunjuk = kendali.tujuan();
+      } else if (n < m) {
+        const teks = 'Baru ' + KATA(n) + ', perlu ' + KATA(m) + '.', q = {say: teks, text: '🧊 ' + n + ' dari ' + m};
         st.s.bantu.fill(q);
         S.sayT = 0; S.queue = null;
         R.hooks.sound('wrong');
         R.zona.alat.salah();
+        suara.tahan(teks);
         st.s.tunjuk = kendali.tujuan();
       } else if (n > m) {
         const lebih = kembalikan();
@@ -144,10 +175,13 @@ export function buatMisiEs(kendali) {
     // dipanggil zona tiap langkah simulasi; -> 0 tanpa bantuan, 1 es ditarik, 2 kapal diantar.
     // Sengaja bukan bernama "langkah": mesin misi memanggil def.langkah(dt, alat, bag) sendiri, sehingga waktu terhitung dua kali.
     pantau(dt, sentuh) {
-      st.tunggu -= dt; st.tBatu -= dt;
+      st.tunggu -= dt; st.tBatu -= dt; st.tAwal += dt; st.tStik = sentuh ? 0 : st.tStik + dt;
+      const bicara = suara.sibuk(dt);
       if (hud) hud.tampil(S.dalamMisi && st.tahap !== '');
       if (hud && S.dalamMisi && st.tahap !== '') hud.tulis(st.jumlah, st.target);
+      if (S.dalamMisi && st.tahap !== '') { S.hintSay = perintahUlang(); S.hintSiapa = 'arci'; }
       if (st.tahap !== 'kumpul' || st.pas || !st.s) return 0;
+      if (st.tunda && !bicara) { st.tunda = false; if (st.jumlah) ucapHitung(); }
       if (sentuh) st.sentuh = true;
       const m = st.target;
       if (st.jumlah < m) {
@@ -155,16 +189,26 @@ export function buatMisiEs(kendali) {
         if (st.t >= 12 && st.bantuan < 1) { st.bantuan = 1; ganti('Cari yang bening dan runcing. Geser ke sana.', '🧊 Ikuti panah'); }
         if (st.t >= 12) st.s.tunjuk = kendali.tujuan();
         if (st.t >= 20 && st.bantuan < 2) { st.bantuan = 2; ganti('Arci tarik esnya, ya.', '✨ Dibantu Arci'); }
+        if (st.t >= 20) st.dibantu = true;
         return st.t >= 40 ? 2 : st.t >= 20 ? 1 : 0;
       }
       // ajakan menekan tombol dihitung sejak jumlahnya pas; selesai sendiri hanya sesudah anak benar-benar diam
       st.tPas += dt; st.tDiam = sentuh ? 0 : st.tDiam + dt; st.t = 0; st.s.tunjuk = null;
-      if (st.tPas >= 6 && st.bantuan < 3) { st.bantuan = 3; ganti('Sudah ' + KATA(m) + '! Tekan tombol besar.', '✋ Cukup!'); }
+      if (st.tPas >= 6 && st.bantuan < 3) {
+        st.bantuan = 3;
+        // angka yang diucapkan selalu jumlah yang tampak di layar
+        ganti(st.jumlah > m ? 'Ada ' + KATA(st.jumlah) + ', perlu ' + KATA(m) + '. Tekan tombol besar, kita lepas yang lebih.'
+          : 'Sudah ' + KATA(m) + '! Tekan tombol besar.', '✋ Cukup!');
+      }
       if (st.tPas >= 12) sorotTombol();
-      if (st.tDiam >= 20) { kembalikan(); selesaiKumpul('Sudah ' + KATA(m) + '. Kita simpan, ya!', '👍 ' + m + ' es'); }
+      if (st.tDiam >= 20) {
+        st.dibantu = true;
+        const lebih = kembalikan();
+        selesaiKumpul((lebih ? WORDS[lebih - 1] + ' lebih, kita lepas lagi. ' : '') + 'Sudah ' + KATA(m) + '. Kita simpan, ya!', '👍 ' + m + ' es');
+      }
       return 0;
     },
-    lepas() { tombolDiam(); if (hud) hud.el.remove(); hud = null; }
+    lepas() { tombolDiam(); suara.henti(); if (ulang) R.ui.say.removeEventListener('click', ulang); ulang = null; if (hud) hud.el.remove(); hud = null; }
   };
   return misi;
 }

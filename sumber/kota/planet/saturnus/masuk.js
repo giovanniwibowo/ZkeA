@@ -185,6 +185,13 @@ window.KOTA.daftar({
       for (const e of es) if (!e.mati) { const j = depan(e); if (j > 3 && j < d) { d = j; best = e; } }
       return best;
     }
+    // lajur terdekat yang tidak berisi es di depan
+    function lajurKosong() {
+      const dekat = es.filter(e => !e.mati && depan(e) > -1 && depan(e) < 28);
+      let x = geser, jarak = 99;
+      for (let c = -LAJUR; c <= LAJUR; c += .5) if (Math.abs(c - geser) < jarak && dekat.every(e => Math.abs(e.o + e.geser - c) > 2.8)) { x = c; jarak = Math.abs(c - geser); }
+      return x;
+    }
     function percik(x, y, z) { for (let i = 0; i < 14; i++) R.parts.emit(i % 2 ? '#ffffff' : '#8fe6ff', x, y, z, Math.cos(i * .9) * 3, 1 + Math.random() * 3, Math.sin(i * .9) * 3, .2, .7, 3); }
 
     const misi = buatMisiEs({
@@ -276,6 +283,8 @@ window.KOTA.daftar({
         let arah = input.x;
         // bantuan terakhir: kapal menuju es sendiri
         if (antar === 2) { const e = esDepan(); if (e) arah = clamp((e.o + e.geser - geser) * .6, -1, 1); }
+        // jumlahnya sudah cukup dan stik dibiarkan: kapal menghindari es sendiri
+        else if (S.dalamMisi && misi.penuh()) arah = clamp((lajurKosong() - geser) * .6, -1, 1);
         laju += (arah * 10 - laju) * ease(8, dt);
         geser = clamp(geser + laju * dt, -LAJUR, LAJUR);
         sudut = wrap(sudut + LAJU / JARI * dt);

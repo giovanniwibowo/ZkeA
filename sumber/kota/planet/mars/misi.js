@@ -3,8 +3,8 @@
 // Ketiga jenis dibedakan dari BENTUK dan TERANG-GELAP, bukan hanya warna: es = runcing sangat terang,
 // batu = bulat tak rata gelap, besi = cincin segi enam berlubang berwarna karat.
 import {Mesh,MeshBasicMaterial,IcosahedronGeometry} from 'three';
-import {Bld,WORDS,PI,TAU,S,P,say,big,tone} from 'kota-inti';
-import {progres,catatMain,stikerPlanet} from '../bersama.js';
+import {Bld,WORDS,PI,TAU,R,S,P,say,big,tone} from 'kota-inti';
+import {progres,catatMain,stikerPlanet,ucapan} from '../bersama.js';
 
 // ── bentuk benda (dipakai juga untuk gambar di papan wadah dan penanda misi) ──
 export function bentukEs(b, x, y, z, s) {
@@ -74,11 +74,13 @@ function goyang(alat, bag) {
   }
 }
 
-function langkahAntar(i, bag, wadah) {
+const AJAK = 'Cari benda, lalu pilah. Ikuti panah.';
+function langkahAntar(i, bag, wadah, suara) {
   return {
     ronde: 1 + Math.floor(i / 2), jenis: 'antar', benda: {x: 0, z: 0, warna: 'es'}, tujuan: wadah, r: 3, sabar: 60, tunjukBenar: i === 0, sesudah: 1.2,
-    say: i ? 'Cari benda berikutnya.' : 'Ayo cari benda, lalu pilah. Ikuti panah.', text: `🔎 Benda ${i + 1} dari 6`,
-    bantu: null, puji: null, q: null,
+    // perintah diucapkan di saatMulai supaya bisa ditunggu sampai selesai
+    say: '', text: `🔎 Benda ${i + 1} dari 6`,
+    bantu: null, puji: null, q: null, perintah: '', tunda: '',
     // tujuan selalu benda terdekat yang belum dipilah, jadi anak bebas memilih urutan
     cari() {
       if (this.q && this.q.dibawa) return;
@@ -93,28 +95,39 @@ function langkahAntar(i, bag, wadah) {
     saatMulai() {
       this.q = null; this.cari();
       this.bantu = ['Ikuti panah ke benda yang bersinar.', 'Dekati benda di dalam lingkaran kuning.', 'Itu dia. Jalan ke sana, ya.'];
+      this.tunda = ''; this.perintah = i ? 'Cari benda berikutnya.' : 'Ayo cari benda, lalu pilah. Ikuti panah.';
+      suara.ucap(this.perintah, this.text, 2);
+      this.perintah = i ? AJAK : this.perintah;
     },
-    langkah() { this.cari(); },
+    langkah(dt) {
+      this.cari();
+      // balon selalu mengulang perintah yang sedang berlaku, bukan pujian atau teguran terakhir
+      S.hintSay = this.perintah; S.hintSiapa = 'moko';
+      if (!suara.sibuk(dt) && this.tunda) { say(this.tunda, '🤔 Wadah mana?', 2); this.tunda = ''; }
+    },
     ambil(alat) {
       const q = this.q, j = JENIS.find(k => k.id === q.warna);
       q.dibawa = true;
       bag.alas.taruh(bag.benda.indexOf(q), 0, -9, 0, 0, 0);
       tone(420, .25, 'sine', .14, 900);
-      S.sayT = 0; S.queue = null;
-      say(j.ciri + ' Wadah mana?', '🤔 Wadah mana?', 2);
+      this.perintah = j.ciri + ' Wadah mana?';
+      // perintah ronde belum selesai terdengar: ciri benda menyusul
+      if (suara.sibuk()) this.tunda = this.perintah;
+      else { S.sayT = 0; S.queue = null; say(this.perintah, '🤔 Wadah mana?', 2); }
       this.bantu = ['Cari papan dengan gambar yang sama.', j.ciri + ' Samakan dengan gambar di papan.', 'Ikuti panah. Itu wadahnya.'];
       this.text = '🤔 Wadah mana?';
     },
     bawa(x, z, h, alat) { bag.kolam[this.q.warna].taruh(this.q.i, x, P.y + 3.3, z, h, .72); },
     kembali() {
       this.q.dibawa = false; goyang({waktu: () => 0}, bag);
+      this.perintah = AJAK; this.tunda = ''; suara.henti();
       // langsung terdengar; petunjuk dari mesin misi menyusul sesudahnya
       S.sayT = 0; S.queue = null;
       say('Belum sama. Lihat bentuk dan warnanya.', 'Belum sama', 2);
     },
     taruh(t, alat) {
       const q = this.q, j = JENIS.find(k => k.id === q.warna), n = bag.isi[q.warna]++;
-      q.selesai = true; q.dibawa = false;
+      q.selesai = true; q.dibawa = false; this.tunda = ''; suara.henti();
       bag.kolam[q.warna].taruh(q.i, t.x + (n % 3 - 1) * 1.3 + (n > 2 ? .6 : 0), .2, t.z + (n > 2 ? 1 : -.2), 0, .72);
       alat.kembangApi(t.x, 3, t.z);
       big(String(n + 1)); tone(560 + i * 70, .25, 'square', .08);
@@ -125,6 +138,8 @@ function langkahAntar(i, bag, wadah) {
 
 // bagian yang dibuat sekali bersama zona
 export function buatMisiPilah(diam) {
+  const suara = ucapan();
+  let ulang = null;
   const misi = {
     id: 'pilah', ikon: 'mars_pilah', kendaraan: 'robot',
     penanda: {x: -5, z: -5, bentuk(b) { bentukEs(b, -.42, -.55, 0, .62); bentukBatu(b, .55, -.55, 0, .6); }},
@@ -151,6 +166,10 @@ export function buatMisiPilah(diam) {
       return {kolam, alas, wadahBesi, benda: [], isi: {es: 0, batu: 0, besi: 0}, jadi: false, diam};
     },
     siapkan(acak, alat, bag) {
+      if (!ulang) {
+        ulang = () => { if (S.dalamMisi) suara.tahan(S.hintSay); };
+        R.ui.say.addEventListener('click', ulang);
+      }
       const tiga = progres().main.mars > 0, jenis = tiga ? ['es', 'es', 'batu', 'batu', 'besi', 'besi'] : ['es', 'es', 'es', 'batu', 'batu', 'batu'];
       for (const k in bag.kolam) bag.kolam[k].kosong();
       bag.benda.length = 0; bag.isi = {es: 0, batu: 0, besi: 0}; bag.jadi = false;
@@ -166,12 +185,17 @@ export function buatMisiPilah(diam) {
         ? {say: 'Hebat! Es, batu, dan besi sudah dipilah. Mars merah karena karat besi.', text: '🔴 Sudah dipilah!'}
         : {say: 'Hebat! Es dan batu sudah dipilah. Ternyata di Mars ada es!', text: '🧊 Ada es di Mars!'};
       const wadah = JENIS.slice(0, tiga ? 3 : 2).map(j => ({x: j.x, z: j.z, warna: j.id}));
-      return urut.map((q, i) => langkahAntar(i, bag, wadah));
+      return urut.map((q, i) => langkahAntar(i, bag, wadah, suara));
     },
     langkah: (dt, alat, bag) => goyang(alat, bag),
     // kembang api selesai lalu wadah tetap terisi sebagai hadiah
     pesta(dt, t, alat, bag) { bag.jadi = true; },
-    rekor(bintang) { catatMain('mars', bintang); stikerPlanet(); },
+    // diantar pemandu: bintang paling banyak 2
+    rekor(bintang) {
+      const m = window.KOTA.state.mission;
+      catatMain('mars', m && m.tolong ? Math.min(2, bintang) : bintang); stikerPlanet();
+    },
+    lepas() { suara.henti(); if (ulang) R.ui.say.removeEventListener('click', ulang); ulang = null; },
     bereskan(alat, bag) {
       bag.alas && [0, 1, 2, 3, 4, 5].forEach(k => bag.alas.taruh(k, 0, -9, 0, 0, 0));
       if (bag.jadi) { bag.jadi = false; return; }
