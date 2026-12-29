@@ -23,7 +23,7 @@ const KAWAH = [[.2, .5, .84, .34], [-.7, .1, .7, .26], [.75, -.3, .55, .22], [-.
   .map(([x, y, z, r]) => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l, r]; });
 const PITA = [[-1, '#a96f47'], [-.78, '#d9a270'], [-.6, '#f4e3c4'], [-.44, '#c4794a'], [-.2, '#fbf0d8'], [-.02, '#f0cf9c'], [.1, '#b9683c'], [.27, '#fdf3dd'], [.45, '#d29261'], [.62, '#f1dcb8'], [.78, '#b07e58']]
   .map(([batas, warna]) => [batas, new Color(warna)]);
-const WARNA = {
+export const WARNA = {
   merkurius(x, y, z) {
     campur('#cbc5bd', '#8f8a86', derau(x, y, z, 3.1) * .3 + .3);
     for (const [a, b, c, r] of KAWAH) {
@@ -94,7 +94,7 @@ const WARNA = {
   }
 };
 // kulit planet digambar ke tekstur dari fungsi warna di atas (tepi mulus); yield tiap beberapa baris
-function* kulit(p, warna) {
+export function* kulit(p, warna) {
   // planet besar mengisi layar saat didekati, jadi teksturnya lebih halus. Total +- 3 MB termasuk mipmap
   const w = p.r >= 6 ? 512 : 256, h = w / 2, baris = p.r >= 6 ? 4 : 8, c = document.createElement('canvas');
   c.width = w; c.height = h;
@@ -227,7 +227,7 @@ function matahari() {
 }
 
 // papan nama kecil di atas planet yang sedang dekat
-function papan(nama) {
+export function papan(nama) {
   const m = new Mesh(new PlaneGeometry(8, 2), new MeshBasicMaterial({transparent: true, depthWrite: false, depthTest: false, fog: false, map: kanvas(512, 128, c => {
     c.font = '900 68px Fredoka, Nunito, sans-serif';
     const w = Math.min(490, c.measureText(nama).width + 72), x = (512 - w) / 2;

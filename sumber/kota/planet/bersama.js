@@ -37,24 +37,31 @@ export function catatKunjung(id) {
   if (b) R.hooks.bintang('pln_0', b);
   return n;
 }
-export function catatMain(id, bintang) {
+// dibantu = misi diselesaikan dengan bantuan: bintang paling banyak 2
+export function catatMain(id, bintang, dibantu) {
   const d = progres(), p = cariPlanet(id);
   if (!p || !p.bintang) return;
   d.main[id] = Math.min(9999, (d.main[id] || 0) + 1);
   tulis();
-  R.hooks.bintang(p.bintang, Math.max(1, Math.min(3, bintang | 0)));
+  R.hooks.bintang(p.bintang, Math.max(1, Math.min(dibantu ? 2 : 3, bintang | 0)));
 }
 
 // ── ikon dan tiga tempat stiker ──
 const SVG = isi => '<svg viewBox="0 0 64 64" aria-hidden="true">' + isi + '</svg>';
 ICONS.tatasurya = SVG('<ellipse cx="32" cy="32" rx="27" ry="13" fill="none" stroke="#2457c5" stroke-width="4" transform="rotate(-18 32 32)"/><circle cx="32" cy="32" r="12" fill="#ffc928" stroke="#e08a1a" stroke-width="3"/><circle cx="55" cy="22" r="7" fill="#e0633a"/>');
 ICONS.pln_mars = SVG('<circle cx="32" cy="32" r="24" fill="#e0633a"/><circle cx="24" cy="25" r="6" fill="#a8401f"/><circle cx="41" cy="40" r="8" fill="#a8401f"/>');
+ICONS.pln_jupiter = SVG('<circle cx="32" cy="32" r="25" fill="#e0b078"/><path d="M11 20h42M7 32h50M11 45h42" stroke="#b9713f" stroke-width="5" fill="none"/><ellipse cx="42" cy="39" rx="8" ry="5" fill="#c4462a"/>');
+ICONS.pln_bumi = SVG('<circle cx="32" cy="32" r="25" fill="#2b8fe8"/><path d="M13 22q12-13 21-3t-5 15q-13 3-16-12ZM40 34q13-5 13 5t-13 14q-8-9 0-19Z" fill="#4fc45c"/>');
+ICONS.pln_merkurius = SVG('<circle cx="32" cy="32" r="20" fill="#a9a6a0"/><circle cx="25" cy="26" r="6" fill="#827f7a"/><circle cx="40" cy="38" r="4" fill="#827f7a"/><circle cx="28" cy="43" r="3" fill="#827f7a"/>');
 ICONS.pln_saturnus = SVG('<circle cx="32" cy="32" r="17" fill="#e8c060"/><ellipse cx="32" cy="33" rx="29" ry="9" fill="none" stroke="#b08640" stroke-width="5" transform="rotate(-16 32 33)"/>');
+// di angkasa: semua stiker (tata surya + lima tempat). Di sebuah planet: hanya stiker tempat itu, supaya tidak menutupi tombol.
+const STIKER = ['tatasurya', 'mars', 'saturnus', 'jupiter', 'bumi', 'merkurius'];
 export function stikerPlanet() {
-  const d = progres();
-  const ada = [PLANET.filter(p => d.kunjung[p.id]).length >= 3, d.main.mars > 0, d.main.saturnus > 0];
-  stikerZona(['tatasurya', 'pln_mars', 'pln_saturnus'].map((k, i) => `<span class="${ada[i] ? 'ada' : ''}">${ada[i] ? ICONS[k] : ''}</span>`).join(''),
-    `${ada.filter(Boolean).length} dari 3 stiker planet`);
+  const d = progres(), di = R.zona && R.zona.id;
+  const daftar = STIKER.indexOf(di) > 0 ? [di] : STIKER;
+  const ada = daftar.map(id => id === 'tatasurya' ? PLANET.filter(p => d.kunjung[p.id]).length >= 3 : d.main[id] > 0);
+  stikerZona(daftar.map((id, i) => `<span class="${ada[i] ? 'ada' : ''}">${ada[i] ? ICONS[id === 'tatasurya' ? id : 'pln_' + id] : ''}</span>`).join(''),
+    `${ada.filter(Boolean).length} dari ${daftar.length} stiker planet`);
 }
 
 // ── pindah zona di balik tirai ──
@@ -179,6 +186,28 @@ export function ucapan() {
       return jalan && !R.hooks.muted();
     }
   };
+}
+
+// tombol balon mengulang S.hintSay (tulis perintah yang berlaku di situ); selama diputar ulang, celetukan ditahan.
+// -> fungsi pelepas, panggil di lepas() zona
+export function ulangBalon(suara, aktif) {
+  const putar = () => { if (aktif()) suara.tahan(S.hintSay); };
+  R.ui.say.addEventListener('click', putar);
+  return () => R.ui.say.removeEventListener('click', putar);
+}
+// suara HP yang lambat: selama masih berbunyi, mesin misi diminta menunggu (hitung ulang, pujian, perintah berikutnya).
+// Panggil tiap langkah selama misi. Paling lama 8 detik sejak ucapan terakhir dimulai, supaya HP yang melaporkan "berbunyi" terus tidak membuat macet.
+export function tungguSuara(dt) {
+  const k = keadaan(), s = window.speechSynthesis;
+  // S.sayT naik = ucapan baru: hitungan 8 detik mulai dari awal
+  k.lamaBunyi = s && s.speaking && !R.hooks.muted() ? (S.sayT > k.sayLalu ? 0 : k.lamaBunyi || 0) + dt : 0;
+  if (k.lamaBunyi > 0 && k.lamaBunyi < 8) S.sayT = Math.max(S.sayT, .2);
+  k.sayLalu = S.sayT;
+}
+// penahan tekan dobel: mulai() di awal misi/ronde, langkah(dt) tiap langkah, tombol diabaikan selama !boleh()
+export function penjaga(lama = 2) {
+  let t = 0;
+  return {mulai() { t = 0; }, langkah(dt) { t += dt; }, boleh: () => t >= lama};
 }
 
 // tombol #kotaPulang (gaya dari kota.css); sekali tekan = pulang ke tata surya

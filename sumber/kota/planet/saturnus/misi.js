@@ -1,7 +1,7 @@
 // Misi "Kumpulkan Es": ambil es sebanyak yang diminta, lalu tekan "Cukup!". Belajar berhitung sesuai jumlah.
 // Tiga ronde; 3-5 es, dan 6-8 es sesudah pernah selesai. Kelebihan tidak dihukum. Bantuan bertahap menjamin selesai.
 import {R,S,WORDS,say,big,tone,balon} from 'kota-inti';
-import {progres,catatMain,stikerPlanet,ucapan} from '../bersama.js';
+import {progres,catatMain,stikerPlanet,ucapan,tungguSuara} from '../bersama.js';
 
 export const LEBIH = 2;
 // detik di awal ronde: es belum terambil dan Cukup belum berlaku (ketukan dobel pada Mulai tidak dihitung)
@@ -92,7 +92,7 @@ export function buatMisiEs(kendali) {
       hud = hud || penghitung();
       const dasar = progres().main.saturnus > 0 ? [6, 7, 8] : [3, 4, 5], urut = [];
       while (dasar.length) urut.push(dasar.splice(acak(dasar.length), 1)[0]);
-      st.jumlah = 0; st.tahap = ''; st.dibantu = false;
+      st.jumlah = 0; st.tahap = ''; st.dibantu = false; st.salah = 0;
       if (!ulang) {
         ulang = () => { if (st.tahap !== '' && S.dalamMisi) suara.tahan(S.hintSay); };
         R.ui.say.addEventListener('click', ulang);
@@ -107,7 +107,7 @@ export function buatMisiEs(kendali) {
           bantu: ['', '', ''], sampai: () => st.pas,
           saatMulai() {
             kendali.lepasSemua();
-            Object.assign(st, {tahap: 'kumpul', jumlah: 0, target: n, pas: false, s: this, t: 0, tPas: 0, tDiam: 0, tAwal: 0, tStik: 0, bantuan: 0, tunggu: 0, tBatu: 0, sentuh: false, tunda: false,
+            Object.assign(st, {tahap: 'kumpul', jumlah: 0, target: n, pas: false, s: this, t: 0, tPas: 0, tDiam: 0, tAwal: 0, tStik: 0, bantuan: 0, tunggu: 0, tBatu: 0, sentuh: false, tunda: false, salahRonde: false, nTekan: 0,
               perintah: r ? 'Sekarang, ambil ' + KATA(n) + ' es!' : perintah + ' Lalu tekan Cukup.'});
             hud.tulis(0, n);
             suara.ucap(st.perintah, '🧊 Ambil ' + n + '!', 2);
@@ -121,8 +121,8 @@ export function buatMisiEs(kendali) {
       });
       return langkah;
     },
-    // diselesaikan dengan bantuan: bintang paling banyak 2
-    rekor(bintang) { catatMain('saturnus', st.dibantu ? Math.min(2, bintang) : bintang); stikerPlanet(); },
+    // 3 bintang hanya bila mandiri tanpa salah; selebihnya 2, sama dengan anak diam (mencoba tidak pernah lebih rugi)
+    rekor(bintang) { catatMain('saturnus', bintang === 3 && !st.dibantu ? 3 : 2); stikerPlanet(); },
     bereskan() {
       st.tahap = ''; st.s = null; st.jumlah = 0; st.tunda = false; suara.henti(); tombolDiam(); kendali.lepasSemua();
       if (hud) hud.tampil(false);
@@ -146,7 +146,7 @@ export function buatMisiEs(kendali) {
     },
     sentuhBatu() {
       // jeda sendiri, supaya tombol Cukup tidak ikut tertahan sesudah menyentuh batu
-      if (st.tBatu > 0) return;
+      if (st.tBatu > 0 || st.tahap !== 'kumpul' || st.pas) return;
       st.tBatu = 1;
       if (!suara.sibuk()) say('Itu batu, bukan es.', '🪨 Batu!', 2);
     },
@@ -161,11 +161,18 @@ export function buatMisiEs(kendali) {
         st.s.tunjuk = kendali.tujuan();
       } else if (n < m) {
         const teks = 'Baru ' + KATA(n) + ', perlu ' + KATA(m) + '.', q = {say: teks, text: '🧊 ' + n + ' dari ' + m};
-        st.s.bantu.fill(q);
-        S.sayT = 0; S.queue = null;
+        // salah dihitung paling banyak sekali per ronde, hanya bila ada es baru sejak tekanan sebelumnya,
+        // dan paling banyak dua kali per misi supaya bintang di layar tidak pernah di bawah dua
+        const hitung = n > st.nTekan && !st.salahRonde && st.salah < 2;
+        st.nTekan = n;
         R.hooks.sound('wrong');
-        R.zona.alat.salah();
-        suara.tahan(teks);
+        if (hitung) {
+          st.salahRonde = true; st.salah++;
+          st.s.bantu.fill(q);
+          S.sayT = 0; S.queue = null;
+          R.zona.alat.salah();
+          suara.tahan(teks);
+        } else if (!suara.sibuk()) suara.ucap(teks, q.text, 2);
         st.s.tunjuk = kendali.tujuan();
       } else if (n > m) {
         const lebih = kembalikan();
@@ -176,6 +183,7 @@ export function buatMisiEs(kendali) {
     // Sengaja bukan bernama "langkah": mesin misi memanggil def.langkah(dt, alat, bag) sendiri, sehingga waktu terhitung dua kali.
     pantau(dt, sentuh) {
       st.tunggu -= dt; st.tBatu -= dt; st.tAwal += dt; st.tStik = sentuh ? 0 : st.tStik + dt;
+      if (S.dalamMisi) tungguSuara(dt);
       const bicara = suara.sibuk(dt);
       if (hud) hud.tampil(S.dalamMisi && st.tahap !== '');
       if (hud && S.dalamMisi && st.tahap !== '') hud.tulis(st.jumlah, st.target);

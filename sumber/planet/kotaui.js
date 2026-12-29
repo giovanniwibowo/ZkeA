@@ -1,7 +1,7 @@
 // ── KOTA ROKET dan PENJELAJAH PLANET: satu layar, memuat mesin 3D hanya saat dibuka ──
 let kotaLoad = null, kotaRun = 0, kotaTalk = 0, kotaMode = 'kota', kotaUlang = false, kotaArtAsli = '';
 // diisi dev/build.sh; bulan.js memakai versi yang tertanam di kota.js, bukan yang ini
-const KOTA_V = 'e52ef6b789';
+const KOTA_V = '7826493fe0';
 const kotaEl = id => document.getElementById(id);
 // teks, zona awal, dan bintang yang sah tiap permainan di layar kotaGame
 const KOTA_MAIN = {
@@ -98,7 +98,11 @@ function kotaBoot() {
   }).catch(e => {
     if (run !== kotaRun) return;
     console.warn(e);
-    kotaPanel(m.gagal, 'Periksa internetmu, lalu coba lagi.', '🔁 Coba lagi', e.muatUlang ? () => { if (!kotaMuatUlang()) kotaBoot(); } : kotaBoot);
+    kotaPanel(m.gagal, 'Periksa internetmu, lalu coba lagi.', '🔁 Coba lagi', e.muatUlang ? () => {
+      // tanpa internet, memuat ulang hanya menghasilkan halaman galat HP: panel ramah dibiarkan
+      if (navigator.onLine === false) return kotaTell('Internetnya belum nyala. Coba lagi sebentar lagi, ya.');
+      if (!kotaMuatUlang()) kotaBoot();
+    } : kotaBoot);
     kotaTell(m.gagalUcap);
   });
 }

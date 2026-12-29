@@ -4,7 +4,7 @@
 // batu = bulat tak rata gelap, besi = cincin segi enam berlubang berwarna karat.
 import {Mesh,MeshBasicMaterial,IcosahedronGeometry} from 'three';
 import {Bld,WORDS,PI,TAU,R,S,P,say,big,tone} from 'kota-inti';
-import {progres,catatMain,stikerPlanet,ucapan} from '../bersama.js';
+import {progres,catatMain,stikerPlanet,ucapan,tungguSuara} from '../bersama.js';
 
 // ── bentuk benda (dipakai juga untuk gambar di papan wadah dan penanda misi) ──
 export function bentukEs(b, x, y, z, s) {
@@ -187,13 +187,13 @@ export function buatMisiPilah(diam) {
       const wadah = JENIS.slice(0, tiga ? 3 : 2).map(j => ({x: j.x, z: j.z, warna: j.id}));
       return urut.map((q, i) => langkahAntar(i, bag, wadah, suara));
     },
-    langkah: (dt, alat, bag) => goyang(alat, bag),
+    langkah: (dt, alat, bag) => { tungguSuara(dt); goyang(alat, bag); },
     // kembang api selesai lalu wadah tetap terisi sebagai hadiah
     pesta(dt, t, alat, bag) { bag.jadi = true; },
-    // diantar pemandu: bintang paling banyak 2
+    // 3 bintang hanya bila mandiri tanpa salah; selebihnya 2, sama dengan anak diam (mencoba tidak pernah lebih rugi)
     rekor(bintang) {
       const m = window.KOTA.state.mission;
-      catatMain('mars', m && m.tolong ? Math.min(2, bintang) : bintang); stikerPlanet();
+      catatMain('mars', bintang === 3 && !(m && m.tolong) ? 3 : 2); stikerPlanet();
     },
     lepas() { suara.henti(); if (ulang) R.ui.say.removeEventListener('click', ulang); ulang = null; },
     bereskan(alat, bag) {

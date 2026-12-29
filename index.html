@@ -1059,6 +1059,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 #kotaFinger span{position:absolute;left:-20px;top:-4px;font-size:48px;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));}
 #kotaFinger[data-k=joy]{display:block;left:26%;bottom:110px;}
 #kotaFinger[data-k=joy] span{animation:kotaDrag 2s ease-in-out infinite;}
+/* misi planet: kartu tugas/penghitung ada di kiri bawah, peragaan stik dinaikkan supaya tidak bertumpuk */
+#kotaGame.planet #kotaStage.misi>#kotaFinger[data-k=joy]{bottom:160px;}
+@media(max-height:470px){#kotaGame.planet #kotaStage.misi>#kotaFinger[data-k=joy]{bottom:122px;}}
 #kotaFinger[data-k=tap]{display:block;right:66px;bottom:68px;}
 #kotaFinger[data-k=tap] b{display:none;}
 #kotaFinger[data-k=tap] span{animation:kotaTap 1s ease-in-out infinite;}
@@ -1112,7 +1115,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
 #kotaAct .kota-main svg{width:36px;height:36px;}
 #kotaStage:not(.ready)>#kotaStiker,#kotaStage.blocked>#kotaStiker,#kotaStage.blocked>#kotaKeluar,#kotaStage.blocked>#kotaRonde,#kotaStage.blocked>#kotaPilih,#kotaStage.flying>#kotaStiker{visibility:hidden;}
 @media(max-height:470px){
-  #kotaStiker{right:auto;left:8px;top:52px;}
+  #kotaStiker{right:auto;left:8px;top:52px;flex-wrap:wrap;max-width:112px;}
   #kotaRonde{left:160px;top:16px;}
   #kotaStage.misi>#kotaSay{top:8px;max-width:48%;}
   #kotaStage.misi>#kotaStiker{top:58px;}
@@ -1150,6 +1153,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
   #kotaSay i{font-size:20px;}
   #kotaStars{font-size:32px;}
   #kotaFinger[data-k=joy]{left:24%;bottom:170px;scale:1.6;}
+  #kotaGame.planet #kotaStage.misi>#kotaFinger[data-k=joy]{bottom:230px;}
   #kotaFinger[data-k=tap]{scale:1.5;}
 }
 @media(prefers-reduced-motion:reduce){
@@ -1815,7 +1819,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
     </div>
     <div class="box">
       <h3>🪐 Penjelajah Planet</h3>
-      <p>Anak menerbangkan kapal kecil mengelilingi Matahari dan delapan planet. Di Mars, anak naik robot penjelajah, mencari enam benda, lalu memilah es dan batu (sesudah pernah selesai, ditambah besi berkarat). Di Saturnus, anak mengambil es sebanyak yang diminta (3 sampai 5, sesudah pernah selesai 6 sampai 8) lalu menekan tombol "Cukup". Jarak dan ukuran sengaja tidak sesuai aslinya. Temani dan tanyakan: "Planet itu warnanya apa? Sudah ambil berapa es?"</p>
+      <p>Anak menerbangkan kapal kecil mengelilingi Matahari dan delapan planet. Di Mars, anak naik robot penjelajah, mencari enam benda, lalu memilah es dan batu (sesudah pernah selesai, ditambah besi berkarat). Di Saturnus, anak mengambil es sebanyak yang diminta (3 sampai 5, sesudah pernah selesai 6 sampai 8) lalu menekan tombol "Cukup". Di Merkurius, anak belajar panas dan dingin; di Bumi, rumah kita, anak menyusun pola satelit; di Jupiter, anak naik balon udara dan membandingkan besar kecil planet. Jarak dan ukuran sengaja tidak sesuai aslinya. Temani dan tanyakan: "Planet itu warnanya apa? Sudah ambil berapa es?"</p>
     </div>
     <div class="box">
       <h3>🗣️ Cek suara</h3>
@@ -1848,7 +1852,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #1d63
         <li>Situs ini disajikan oleh GitHub Pages, yang mencatat alamat IP pengunjung untuk keamanan.</li>
       </ul>
     </div>
-    <p class="hint" style="text-align:center;">Dari Z ke A · versi 20.0 (uji coba gratis)</p>
+    <p class="hint" style="text-align:center;">Dari Z ke A · versi 21.0 (uji coba gratis)</p>
   </div></div>
 </div>
 
@@ -3450,7 +3454,7 @@ function totalStarsForAge(age) {
 }
 function totalStarsAll() {
   return totalStarsForAge('toddler') + totalStarsForAge('kid') + totalStarsForAge('bigkid') + (Number(state.progress.ut_total_stars) || 0)
-    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'wrg_0', 'wrg_1', 'wrg_2', ...[0,1,2].flatMap(k => [0,1,2].map(l => `lab_${k}_${l}`)), 'kota_0', 'kota_1', 'kota_2', 'kota_3', 'kota_4', 'kota_5', 'kota_6', 'hrf_0', 'hrf_1', 'hrf_2', 'pln_0', 'pln_1', 'pln_2', 'sol', 'fly_0', 'fly_1', 'fly_2', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
+    + ['mem_easy','mem_mid','mem_hard','siapa_solo', 'wrg_0', 'wrg_1', 'wrg_2', ...[0,1,2].flatMap(k => [0,1,2].map(l => `lab_${k}_${l}`)), 'kota_0', 'kota_1', 'kota_2', 'kota_3', 'kota_4', 'kota_5', 'kota_6', 'hrf_0', 'hrf_1', 'hrf_2', 'pln_0', 'pln_1', 'pln_2', 'pln_3', 'pln_4', 'pln_5', 'sol', 'fly_0', 'fly_1', 'fly_2', ...PATTERNS.map(p => 'bld_' + p.id), ...[0,1,2].flatMap(l => PLANETS.map((_, i) => rktKey(l, i)))].reduce((t, k) => t + getStars(k), 0);
 }
 function updateAllStarBadges() {
   const el = (id) => document.getElementById(id);
@@ -6554,7 +6558,7 @@ function labColorHint() {
 // ── KOTA ROKET dan PENJELAJAH PLANET: satu layar, memuat mesin 3D hanya saat dibuka ──
 let kotaLoad = null, kotaRun = 0, kotaTalk = 0, kotaMode = 'kota', kotaUlang = false, kotaArtAsli = '';
 // diisi dev/build.sh; bulan.js memakai versi yang tertanam di kota.js, bukan yang ini
-const KOTA_V = 'e52ef6b789';
+const KOTA_V = '7826493fe0';
 const kotaEl = id => document.getElementById(id);
 // teks, zona awal, dan bintang yang sah tiap permainan di layar kotaGame
 const KOTA_MAIN = {
@@ -6651,7 +6655,11 @@ function kotaBoot() {
   }).catch(e => {
     if (run !== kotaRun) return;
     console.warn(e);
-    kotaPanel(m.gagal, 'Periksa internetmu, lalu coba lagi.', '🔁 Coba lagi', e.muatUlang ? () => { if (!kotaMuatUlang()) kotaBoot(); } : kotaBoot);
+    kotaPanel(m.gagal, 'Periksa internetmu, lalu coba lagi.', '🔁 Coba lagi', e.muatUlang ? () => {
+      // tanpa internet, memuat ulang hanya menghasilkan halaman galat HP: panel ramah dibiarkan
+      if (navigator.onLine === false) return kotaTell('Internetnya belum nyala. Coba lagi sebentar lagi, ya.');
+      if (!kotaMuatUlang()) kotaBoot();
+    } : kotaBoot);
     kotaTell(m.gagalUcap);
   });
 }

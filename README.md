@@ -1,6 +1,6 @@
 # Dari Z ke A (ZkeA)
 
-Game edukasi anak berbasis web: kuis per usia, Jejak Huruf (telusur huruf Z sampai A dan susun kata), Kota Roket (3D, dengan Misi Kota, Bulan, dan pesawat), Penjelajah Planet (3D tata surya: terbang ke delapan planet, mendarat di Mars dan Saturnus), Warung Cilik, Lab Cilik, Misi Roket (Terbang Bebas, Susun Panah, dan bonus Susun Tata Surya), Ular Tangga Pintar, Tukang Bangun, Memori Nusantara, Siapa Aku?, dan Dongeng Sebelum Tidur.
+Game edukasi anak berbasis web: kuis per usia, Jejak Huruf (telusur huruf Z sampai A dan susun kata), Kota Roket (3D, dengan Misi Kota, Bulan, dan pesawat), Penjelajah Planet (3D tata surya: terbang ke delapan planet, mendarat di Merkurius, Bumi, Mars, Jupiter, dan Saturnus), Warung Cilik, Lab Cilik, Misi Roket (Terbang Bebas, Susun Panah, dan bonus Susun Tata Surya), Ular Tangga Pintar, Tukang Bangun, Memori Nusantara, Siapa Aku?, dan Dongeng Sebelum Tidur.
 
 Coba di: https://giovanniwibowo.github.io/ZkeA/
 
@@ -22,4 +22,4 @@ Tidak ada login, iklan, atau pelacak. Bintang dan pilihan suara disimpan di pera
 
 `huruf.js` (Jejak Huruf) dibuat oleh `sumber/huruf/v19.py` dan hanya dimuat saat permainan itu dibuka. Versinya harus sama dengan `index.html`.
 
-`mars.js`, `saturnus.js`, `tatasurya.js` (Penjelajah Planet) memakai mesin `kota.js`, dimuat hanya saat perlu, dan harus dirilis dari build yang sama. Sumbernya di `sumber/kota/planet/`; `sumber/planet/` berisi skrip rilisnya.
+`bumi.js`, `jupiter.js`, `mars.js`, `merkurius.js`, `saturnus.js`, `tatasurya.js` (Penjelajah Planet) memakai mesin `kota.js`, dimuat hanya saat perlu, dan harus dirilis dari build yang sama. Sumbernya di `sumber/kota/planet/`; `sumber/planet/` berisi skrip rilisnya.

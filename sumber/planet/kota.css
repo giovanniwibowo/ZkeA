@@ -37,6 +37,9 @@
 #kotaFinger span{position:absolute;left:-20px;top:-4px;font-size:48px;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));}
 #kotaFinger[data-k=joy]{display:block;left:26%;bottom:110px;}
 #kotaFinger[data-k=joy] span{animation:kotaDrag 2s ease-in-out infinite;}
+/* misi planet: kartu tugas/penghitung ada di kiri bawah, peragaan stik dinaikkan supaya tidak bertumpuk */
+#kotaGame.planet #kotaStage.misi>#kotaFinger[data-k=joy]{bottom:160px;}
+@media(max-height:470px){#kotaGame.planet #kotaStage.misi>#kotaFinger[data-k=joy]{bottom:122px;}}
 #kotaFinger[data-k=tap]{display:block;right:66px;bottom:68px;}
 #kotaFinger[data-k=tap] b{display:none;}
 #kotaFinger[data-k=tap] span{animation:kotaTap 1s ease-in-out infinite;}
@@ -90,7 +93,7 @@
 #kotaAct .kota-main svg{width:36px;height:36px;}
 #kotaStage:not(.ready)>#kotaStiker,#kotaStage.blocked>#kotaStiker,#kotaStage.blocked>#kotaKeluar,#kotaStage.blocked>#kotaRonde,#kotaStage.blocked>#kotaPilih,#kotaStage.flying>#kotaStiker{visibility:hidden;}
 @media(max-height:470px){
-  #kotaStiker{right:auto;left:8px;top:52px;}
+  #kotaStiker{right:auto;left:8px;top:52px;flex-wrap:wrap;max-width:112px;}
   #kotaRonde{left:160px;top:16px;}
   #kotaStage.misi>#kotaSay{top:8px;max-width:48%;}
   #kotaStage.misi>#kotaStiker{top:58px;}
@@ -128,6 +131,7 @@
   #kotaSay i{font-size:20px;}
   #kotaStars{font-size:32px;}
   #kotaFinger[data-k=joy]{left:24%;bottom:170px;scale:1.6;}
+  #kotaGame.planet #kotaStage.misi>#kotaFinger[data-k=joy]{bottom:230px;}
   #kotaFinger[data-k=tap]{scale:1.5;}
 }
 @media(prefers-reduced-motion:reduce){

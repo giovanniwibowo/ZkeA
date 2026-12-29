@@ -174,7 +174,7 @@ window.KOTA.daftar({
     const tombol = tombolPulang();
     const misi = buatMisiPilah(R.reduced);
     // cukup rendah supaya panah tidak tertutup balon di layar lebar
-    const tujuan = {x: misi.penanda.x, y: 4.2, z: misi.penanda.z, tampil: false};
+    const tujuan = {x: misi.penanda.x, y: 3.6, z: misi.penanda.z, tampil: false};
     let pernah = false, puncak = PANGGUNG.map(() => false), kilap = 0;
     const tanda = () => bintang('🔴', 'Di Mars');
     // menyetir selama misi: robot tanpa klakson, jadi tombol besar tidak punya guna dan disembunyikan

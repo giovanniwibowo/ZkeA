@@ -1,4 +1,4 @@
-// Hub tata surya: kapal terbang bebas di bidang datar, delapan planet, mendarat di Mars dan Saturnus.
+// Hub tata surya: kapal terbang bebas di bidang datar, delapan planet, mendarat di Merkurius, Bumi, Mars, Jupiter, dan Saturnus.
 // Tidak bisa jatuh, tersesat, atau menabrak: benda langit membelokkan kapal dan batas luar memutarnya pulang.
 import {R,S,P,input,pasangModus,tambahBerkas,bintang,say,tone,LABEL} from 'kota-inti';
 import {PLANET,MATAHARI,TINGGI} from '../data.js';
@@ -15,13 +15,21 @@ const jepit = (v, a, b) => v < a ? a : v > b ? b : v;
 const KOL = {saturnus: 14.5, uranus: 10};
 const BENDA = [{x: MATAHARI.x, z: MATAHARI.z, kol: MATAHARI.r + 4, belok: MATAHARI.r + 12}]
   .concat(PLANET.map(p => { const kol = KOL[p.id] || p.r + 2; return {id: p.id, x: p.x, z: p.z, kol, belok: kol + 6}; }));
-// jarak "dekat": nama disebut, dan untuk Mars/Saturnus tombol mendarat muncul
+// jarak "dekat": nama disebut, dan untuk planet yang bisa didarati tombol mendarat muncul
 const DEKAT = p => p.r + (p.id === 'saturnus' ? 14 : p.id === 'uranus' ? 11 : 10);
 
 // tombol Mendarat memperlihatkan planet tujuannya: panah turun ke planet itu
+const RINCI = {
+  saturnus: () => '<ellipse cx="32" cy="45" rx="29" ry="7" fill="none" stroke="#8a6a2a" stroke-width="4"/>',
+  jupiter: () => '<path d="M18 36h28M15 45h34" stroke="#fff0d8" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="39" cy="52" rx="6" ry="3.5" fill="#c4462a"/>',
+  bumi: p => '<path d="M19 38q8-9 14-2t-4 10q-9 2-10-8ZM38 46q9-4 9 3t-9 8q-5-5 0-11Z" fill="' + p.warna[1] + '"/>'
+};
 const ikonDarat = p => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="44" r="17" fill="' + p.warna[0] + '" stroke="' + p.warna[1] + '" stroke-width="3"/>' +
-  (p.id === 'saturnus' ? '<ellipse cx="32" cy="45" rx="29" ry="7" fill="none" stroke="#8a6a2a" stroke-width="4"/>' : '<circle cx="26" cy="42" r="4" fill="' + p.warna[1] + '"/><circle cx="39" cy="50" r="5" fill="' + p.warna[1] + '"/>') +
+  (RINCI[p.id] ? RINCI[p.id](p) : '<circle cx="26" cy="42" r="4" fill="' + p.warna[1] + '"/><circle cx="39" cy="50" r="5" fill="' + p.warna[1] + '"/>') +
   '<path d="M25 3h14v13h9L32 32 16 16h9Z" fill="#2457c5" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
+// urutan ajakan panah untuk tempat yang belum dimainkan
+const TUJUAN = ['mars', 'saturnus', 'jupiter', 'bumi', 'merkurius'];
+const SEBUTAN = {mars: 'Mars, planet merah', saturnus: 'Saturnus, planet bercincin', jupiter: 'Jupiter, planet raksasa', bumi: 'Bumi, rumah kita', merkurius: 'Merkurius, planet kecil'};
 
 window.KOTA.daftar({
   id: 'tatasurya', versi: VERSI,
@@ -42,15 +50,15 @@ window.KOTA.daftar({
     const tujuan = {x: 0, y: 0, z: 0, tampil: false};
     const jarak = p => Math.hypot(P.x - p.x, P.z - p.z);
     const jumlah = () => { const d = progres().kunjung; return PLANET.filter(p => d[p.id]).length; };
-    // tujuan: Mars, lalu Saturnus, lalu planet yang belum pernah dikunjungi (yang terdekat)
+    // tujuan: tempat mendarat yang belum dimainkan (Mars dulu), lalu planet yang belum pernah dikunjungi (yang terdekat)
     function sasaran() {
       const d = progres();
-      for (const id of ['mars', 'saturnus']) if (!d.main[id] && !pernah[id]) return cariPlanet(id);
+      for (const id of TUJUAN) if (!d.main[id] && !pernah[id]) return cariPlanet(id);
       let best = null, bj = 1e9;
       for (const p of PLANET) if (!d.kunjung[p.id] && jarak(p) < bj) { best = p; bj = jarak(p); }
       return best;
     }
-    const nama = p => p.id === 'mars' ? 'Mars, planet merah' : p.id === 'saturnus' ? 'Saturnus, planet bercincin' : p.nama;
+    const nama = p => SEBUTAN[p.id] || p.nama;
     function label() { const n = jumlah(); bintang(`<b>${n}</b>/8 🪐`, `${n} dari 8 planet dikunjungi`); }
 
     // arah menuju (tx, tz) yang memutari benda di tengah jalan
@@ -97,19 +105,20 @@ window.KOTA.daftar({
       langkah(dt, mag, rel, tahan) {
         const stik = Math.abs(input.x) > .12 ? input.x : 0, pegang = !!(mag || tahan);
         if (pegang) { diam = 0; antar = false; sentuh = true; } else diam += dt;
-        const singgah = !pegang && dekat && dekat.darat ? dekat : null;
-        const t = sasaran();
-        if (!antar && diam >= 20 && t && !singgah && dekat !== t) {
+        const t = sasaran(), disini = dekat && dekat.darat;
+        // diam total tetap diantar ke tujuan; yang sedang singgah di planet lain diberi waktu lebih lama untuk mendarat
+        if (!antar && diam >= (disini ? 30 : 20) && t && dekat !== t) {
           antar = true;
           say('Arci bantu terbangkan ke ' + nama(t) + ', ya.', '✨ Dibantu Arci', 2);
         }
-        if (singgah || (antar && (!t || dekat === t))) antar = false;
+        if (antar && (!t || dekat === t)) antar = false;
+        const singgah = !pegang && !antar && disini ? dekat : null;
 
         // laju: santai di awal (sebelum disentuh), pelan di dekat tujuan
         let mau = sentuh || waktu > 9 ? LAJU : 4 + waktu * .6, putar = -stik * (R.reduced ? .6 : 1);
         if (antar) putar = jepit(wrap(arahKe(t.x, t.z, t.id) - h) * 1.6, -.8, .8);
         if (singgah) {
-          // diam di dekat Mars/Saturnus: kapal menghadap planetnya dan berhenti agar tombolnya bisa ditekan
+          // diam di dekat tempat mendarat: kapal menghadap planetnya dan berhenti agar tombolnya bisa ditekan
           const d = jarak(singgah), berhenti = (KOL[singgah.id] || singgah.r + 2) + 3.5;
           putar = jepit(wrap(Math.atan2(singgah.x - P.x, singgah.z - P.z) - h) * 1.8, -.9, .9);
           mau = jepit((d - berhenti) * 1.1, 0, 7);
@@ -153,7 +162,7 @@ window.KOTA.daftar({
         const c = R.camera, tegak = c.aspect < 1;
         // kamera tertinggal halus dan tidak pernah ikut miring
         if (snap) kamH = h; else kamH = wrap(kamH + wrap(h - kamH) * Math.min(1, dt * 3.5));
-        // di dekat Mars/Saturnus kamera sedikit naik supaya planetnya tidak tertutup kapal
+        // di dekat tempat mendarat kamera sedikit naik supaya planetnya tidak tertutup kapal
         angkat += ((dekat && dekat.darat && laju < 3 ? (tegak ? 2.6 : 2) : 0) - angkat) * Math.min(1, dt * 1.5);
         const fx = Math.sin(kamH), fz = Math.cos(kamH), mundur = tegak ? 13.5 : 14.5, tinggi = (tegak ? 8 : 6.5) + angkat;
         c.position.set(P.x - fx * mundur, P.y + tinggi, P.z - fz * mundur);
@@ -229,17 +238,22 @@ window.KOTA.daftar({
       }
     }
 
+    const awal = sasaran() || cariPlanet('mars');
     return dasarZona({
       id: 'tatasurya', pemandu: 'arci', grup,
       langit: {kubah: sky.g},
-      mulai: {x: MULAI.x, z: MULAI.z, yaw: Math.atan2(cariPlanet('mars').x - MULAI.x, cariPlanet('mars').z - MULAI.z)},
+      mulai: {x: MULAI.x, z: MULAI.z, yaw: Math.atan2(awal.x - MULAI.x, awal.z - MULAI.z)},
       sesi() {
         S.mode = 'pesawat'; S.cut = true; h = kamH = P.yaw; rate = 0; laju = 4; waktu = diam = 0; antar = sentuh = false; angkat = 0; dekat = null; P.y = TINGGI;
         LABEL.naik = 'Tahan untuk naik';
         pasangModus(modus); label(); stikerPlanet();
       },
       // diucapkan sendiri (boleh: false) supaya tahu kapan selesai
-      halo: () => (salam = {say: 'Ayo jelajahi tata surya! Aslinya jauh sekali. Ikuti panah ke planet merah.', text: '🚀 Ke Mars!', boleh: () => false}),
+      halo: () => {
+        // yang disebut = yang ditunjuk panah
+        const t = sasaran(), ke = !t ? 'Terbanglah sesukamu.' : 'Ikuti panah ke ' + (t.id === 'mars' ? 'planet merah' : nama(t)) + '.';
+        return (salam = {say: 'Ayo jelajahi tata surya! Aslinya jauh sekali. ' + ke, text: t ? '🚀 Ke ' + t.nama + '!' : '🚀 Jelajahi!', boleh: () => false});
+      },
       // pulang dari sebuah planet: muncul di sampingnya, di sisi tujuan berikutnya, menghadap menjauh
       masuk(dari) {
         const p = cariPlanet(dari);

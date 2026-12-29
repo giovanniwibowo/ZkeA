@@ -65,25 +65,29 @@ Benda padat tinggi: puncak <= 8,7 dan beri alas lebar, supaya kamera tidak masuk
 
 ## Menambah planet (v20, Penjelajah Planet)
 Berkas bersama: `planet/data.js` (tanpa three), `planet/bersama.js` (data `zkea_planet`, bintang, stiker, pindah bertirai, tombol pulang,
-`dasarZona`), `planet/baju.js`. Zona: `planet/tatasurya/` (hub), `planet/mars/`, `planet/saturnus/`.
+`dasarZona`), `planet/baju.js`. Zona: `planet/tatasurya/` (hub), `planet/merkurius/`, `planet/bumi/`, `planet/mars/`, `planet/jupiter/`,
+`planet/saturnus/` (lima tempat mendarat; Venus, Uranus, Neptunus hanya dilihat dari hub).
 
 Delapan planet sudah ada di hub; yang biasanya ditambah adalah planet yang bisa didarati.
 1. `src/planet/<id>/masuk.js` (+ `misi.js`): `window.KOTA.daftar({id, versi: VERSI, siapkan, buat})`, impor hanya `'three'`, `'kota-inti'`,
-   dan `../` (data, bersama, baju). `build.sh` dan `v20.py` menemukan `masuk.js` sendiri.
+   dan `../` (data, bersama, baju). `build.sh` dan `v21.py` menemukan `masuk.js` sendiri.
    - `siapkan` generator yang `yield` antarbagian; tanpa DOM, tanpa `R.kid`/`R.zona`.
    - pakai `dasarZona`, `tombolPulang`, `stikerPlanet`; `sesi()` tidak boleh `say()`. `lepas()` melepas semua DOM dan bagian di tubuh anak.
    - misi wajib `rekor(bintang)` yang memanggil `catatMain` (tanpa itu inti menulis ke bintang dan stiker Kota).
    - **jangan memberi nama `langkah` pada fungsi misi buatan zona.** Mesin misi memanggil `def.langkah(dt, alat, bag)` tiap langkah;
      bila zona juga memanggilnya, waktu terhitung dua kali (kejadian di Saturnus, sekarang `pantau()`).
 2. `data.js`: `darat: true` dan `bintang: 'pln_N'` (N satu angka, belum dipakai; `pln_0` = bintang kunjungan).
-3. `v20.py`: tambah `'pln_N'` ke daftar `totalStarsAll`.
-4. Yang masih menyebut Mars/Saturnus langsung dan harus ikut diubah: `stikerPlanet` di `bersama.js` (tiga tempat stiker),
-   `sasaran()`, `nama()`, `ikonDarat` di `tatasurya/masuk.js` (juga `KOL`/`DEKAT` bila bercincin), teks `v20/src/ortu.html`, README di `v20.py`.
+3. `v21.py`: tambah `'pln_N'` ke daftar `totalStarsAll`.
+4. Yang menyebut tempat satu per satu dan harus ikut diubah: `STIKER` dan `ICONS.pln_<id>` di `bersama.js`,
+   `TUJUAN`, `SEBUTAN`, `RINCI` di `tatasurya/masuk.js` (juga `KOL`/`DEKAT` bila bercincin), teks `v21/src/ortu.html`, README di `v21.py`.
 5. Tekstur planet di hub: fungsi warna di `tatasurya/benda.js`. Pakai `tepi`/`lapis`/`garis` (bukan batas keras, supaya tidak kotak-kotak)
    dan `rupa()` untuk warna (mengurai teks di tiap titik terlalu lambat). Ukuran 512x256 untuk r >= 6, lainnya 256x128.
    - ucapan yang harus selesai (perintah ronde, salam, ajakan) lewat `ucapan()` di `bersama.js`; selama `sibuk()` celetukan ditahan.
      Perintah yang diulang tombol balon = `S.hintSay`, ditulis zona selama ronde. Uji waktu nyata: `dev/uji_suara_planet.py`.
    - diselesaikan dengan bantuan: `rekor` memberi paling banyak 2 bintang.
+   - bantuan untuk zona (v21, `bersama.js`): `catatMain(id, bintang, dibantu)`, `ucapan()`, `ulangBalon(suara, aktif)`, `penjaga(detik)`.
+   - sejak v21 skrip rilis = `/home/claude/work/v21.py` (basis rilis v20). Keluaran uji: `OUT=/folder/index.html`.
+     Menulis ke repo hanya dengan `RILIS=1`; tanpa keduanya skrip menolak.
 6. Anggaran per zona: bundel <= 40 KB gzip, <= 60 draw call, <= 60.000 segitiga; satu zona hidup pada satu waktu.
 7. Uji: tambah `dev/uji_<id>.py`; jalankan `uji_fondasi.py`, `uji_tatasurya.py`, `layar_planet.py`.
 
@@ -93,4 +97,10 @@ heap naik < 3 MB per 10 menit; langkah simulasi <= 0,3 ms; memori GPU sama setel
 
 ## Uji (dari `dev/`)
 `build.sh` (juga menulis `KOTA_V` ke `kotaui.js`; kota.js, bulan.js, kotaui.js dirilis bersama) · `jejak.py` (gerak bit demi bit terhadap v14) ·
-`lama.sh` (alur lama) · `empat_uji.py` (empat misi lewat sentuhan, berurutan, acak, keluar tiap langkah) · `misi_uji.py <id>` · `uji_bulan.py [l t awalan]` · `tahan_bulan.py` · `ukur.py` · `hud_bulan.py` (5 ukuran) · `mesin_uji.py` · `tahan_uji.py` · `anggaran.py` · `fondasi.sh <uji>` (tanpa misi yang belum jadi) · `uji_fondasi.py` · `uji_tatasurya.py` · `uji_mars.py` · `uji_saturnus.py` · `layar_planet.py` (7 ukuran).
+`lama.sh` (alur lama) · `empat_uji.py` (empat misi lewat sentuhan, berurutan, acak, keluar tiap langkah) · `misi_uji.py <id>` · `uji_bulan.py [l t awalan]` · `tahan_bulan.py` · `ukur.py` · `hud_bulan.py` (5 ukuran) · `mesin_uji.py` · `tahan_uji.py` · `anggaran.py` · `fondasi.sh <uji>` (tanpa misi yang belum jadi) · `uji_fondasi.py` · `uji_tatasurya.py` · `uji_mars.py` · `uji_saturnus.py` · `uji_jupiter.py` · `uji_merkurius.py` · `uji_bumi.py` · `uji_suara_planet.py` · `uji_keliling.py` (10x semua dunia) · `layar_planet.py` (7 ukuran).
+
+### Tahap 2 (v21), aturan untuk zona planet
+- `tungguSuara(dt)` dipanggil tiap langkah selama misi, supaya suara HP lambat tidak memotong hitung ulang, pujian, atau perintah.
+- Salah dihitung paling banyak sekali per ronde (Jupiter dan Saturnus juga paling banyak dua per misi); bintang yang direkam 3 hanya bila mandiri tanpa salah, selebihnya 2 (sama dengan anak diam).
+- Pesta misi planet tidak menampilkan atau mengucapkan jumlah bintang; satu-satunya yang terlihat adalah simpanan (`catatMain`).
+- Hub: panah mengikuti Mars, Saturnus, Jupiter, Bumi, Merkurius yang belum dimainkan. Stiker: semua di angkasa, satu di dalam planet.
