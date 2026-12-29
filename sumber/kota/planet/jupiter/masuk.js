@@ -1,6 +1,6 @@
 // Zona Jupiter (jupiter.js): balon udara di atas lautan awan. Jupiter tidak punya tanah: balon tidak pernah jatuh.
 // Kamera tidak pernah berputar (selalu menghadap +z), jadi arah stik = arah di layar dan tidak memusingkan.
-import {Group,Mesh,MeshBasicMaterial,SphereGeometry,PlaneGeometry,Float32BufferAttribute,Color,DoubleSide,BackSide} from 'three';
+import {Group,Mesh,MeshBasicMaterial,SphereGeometry,PlaneGeometry,Float32BufferAttribute,Color,DoubleSide,BackSide,Vector3} from 'three';
 import {Bld,R,S,P,input,PI,TAU,clamp,ease,pasangModus,mulaiMisi,bintang,say,tone,LABEL} from 'kota-inti';
 import {dasarZona,tombolPulang,stikerPlanet,tungguSuara,progres} from '../bersama.js';
 import {baju} from '../baju.js';
@@ -14,6 +14,8 @@ const LAUT = -7, AWAN = 0, TINGGI = 9, LAJU = 9;
 export const BARIS = 26, BOLA_Y = 8.6, DEPAN = 4.5;
 // selama misi balon tidak boleh mundur terlalu dekat ke kamera, dan dikecilkan, supaya Zavi tetap terlihat tanpa menutupi planet
 const MUNDUR = 7.5, SKALA = {bebas: .85, misi: .55};
+// planet dipilih bila balon berhenti (atau nyaris) di depannya selama ini; sekadar melintas tidak memilih
+const LAMA_PILIH = .6, LAJU_DIAM = 2.2;
 const PENANDA = {x: 0, z: 9}, BINTIK = {x: -34, z: 92}, WAHANA = {x: 24, z: -4};
 // cukup tinggi supaya tidak tertutup balon
 const TANDA_Y = 10;
@@ -123,6 +125,25 @@ function penanda() {
   return g;
 }
 
+// cincin yang mengisi di atas planet: tanda "sedang memilih yang ini"
+function penandaPilih() {
+  const el = document.createElement('div');
+  el.id = 'jupIsi'; el.hidden = true; el.setAttribute('aria-hidden', 'true');
+  const tanpaTengah = 'radial-gradient(closest-side,transparent 66%,#000 68%)';
+  el.style.cssText = 'position:absolute;z-index:2;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;pointer-events:none;display:none;-webkit-mask-image:' + tanpaTengah + ';mask-image:' + tanpaTengah;
+  R.el.appendChild(el);
+  return {
+    tulis(isi, x, y) {
+      const tampil = isi > 0;
+      if (el.hidden === tampil) { el.hidden = !tampil; el.style.display = tampil ? 'block' : 'none'; }
+      if (!tampil) return;
+      el.style.left = x.toFixed(0) + 'px'; el.style.top = y.toFixed(0) + 'px';
+      el.style.background = 'conic-gradient(#ffe34d ' + Math.min(360, isi * 360 | 0) + 'deg,rgba(29,37,87,.55) 0)';
+    },
+    lepas() { el.remove(); }
+  };
+}
+
 function* rakit(lembut, lambert) {
   const alas = laut();
   yield;
@@ -158,6 +179,7 @@ window.KOTA.daftar({
     const setel = baju(alat);
     R.kid.body.add(setel.g); setel.pasang(true);
     const tombol = tombolPulang();
+    const isiPilih = penandaPilih(), titikPilih = new Vector3();
 
     // ── bola planet misi ──
     const isi = {};
@@ -172,13 +194,18 @@ window.KOTA.daftar({
         g.add(c);
       }
       const label = papan(p.nama);
-      label.renderOrder = 8; label.visible = true;
+      label.renderOrder = 8; label.visible = true; label.userData.huruf = p.nama.length;
       g.visible = label.visible = false;
       grup.add(g, label);
       isi[id] = {id, g, badan, label, r: 1, x: 0, goyang: 0, nomor: 0, angka: null};
     }
     let aktif = [], lebarBaris = 12;
-    function taruhNama(q) { q.label.position.set(q.x, BOLA_Y + q.r + 1.15, BARIS - q.r * .2); q.label.scale.setScalar(R.camera.aspect < .8 ? .5 : .62); q.label.rotation.y = PI; }
+    // nama planet pinggir digeser ke dalam supaya tidak terpotong tepi layar (lebar papan diperkirakan dari panjang nama)
+    function taruhNama(q) {
+      const c = R.camera, s = c.aspect < .8 ? .5 : .62, z = BARIS - q.r * .2;
+      const bebas = (z - c.position.z) * Math.tan(c.fov * PI / 360) * c.aspect - (q.label.userData.huruf * 40 + 72) / 128 * s - .15;
+      q.label.position.set(clamp(q.x, c.position.x - bebas, c.position.x + bebas), BOLA_Y + q.r + 1.15, z); q.label.scale.setScalar(s); q.label.rotation.y = PI;
+    }
     const dunia = {
       susun(daftar) {
         dunia.bersih();
@@ -231,9 +258,10 @@ window.KOTA.daftar({
         vx += (mx - vx) * ease(4, dt); vz += (mz - vz) * ease(4, dt);
         bantuan = misi.pantau(dt, !!mag);
         if (S.dalamMisi) tungguSuara(dt);
-        if (bantuan === 2 && !mag) { const t = misi.st.s && misi.st.s.tunjuk; if (t) ke(t.x, BARIS - DEPAN + .5, dt, 6); }
+        if (misi.st.ambil || (bantuan === 2 && !mag)) { const t = misi.st.s && misi.st.s.tunjuk; if (t) ke(t.x, BARIS - DEPAN + .5, dt, 6); }
         // di luar misi: diam lama diterbangkan ke penanda, supaya anak yang diam pun bisa bermain
         if (!S.dalamMisi && diam >= 20 && boleh) ke(PENANDA.x, PENANDA.z, dt, 5);
+        const otomatis = S.dalamMisi && (misi.st.ambil || (bantuan === 2 && !mag)), x0 = P.x, z0 = P.z;
         P.x += vx * dt; P.z += vz * dt;
         // selama misi juga tidak keluar ke samping layar: lebar pandang di kedalaman balon
         const c = R.camera, lebarPandang = (P.z - c.position.z) * Math.tan(c.fov * PI / 360) * c.aspect - .3;
@@ -248,27 +276,39 @@ window.KOTA.daftar({
         P.yaw = 0; P.vx = vx; P.vy = 0; P.vz = vz;
 
         if (dalam()) {
-          // planet dianggap dipilih bila balon berhenti sebentar di depannya
-          const q = didekati();
+          // planet dianggap dipilih bila balon berhenti sebentar di depannya (laju sebenarnya, jadi menempel di tepi = berhenti);
+          // saat diterbangkan otomatis hanya planet jawaban yang bisa terpilih, yang dilewati di jalan tidak dihitung
+          let q = misi.st.tahap === 'cari' ? didekati() : null;
+          if (q && (misi.st.urut.includes(q.id) || (otomatis && q.id !== misi.diminta()))) q = null;
           if (!q) { kunci = ''; lama = 0; }
           else if (kunci !== q.id) { kunci = q.id; lama = 0; }
-          else if (lama >= 0 && (lama += dt) >= .45) { lama = -1; misi.datang(q.id); vz = -5; }
+          else if (lama >= 0) {
+            if (Math.hypot(P.x - x0, P.z - z0) >= LAJU_DIAM * dt) lama = 0;
+            else if ((lama += dt) >= LAMA_PILIH) { lama = -1; misi.datang(q.id); vz = -5; }
+          }
         } else {
           const d = Math.hypot(P.x - PENANDA.x, P.z - PENANDA.z);
           if (d > 6) boleh = true;
           else if (boleh && d < 3.2 && P.y < 4 && S.mode === 'pesawat') { boleh = false; mulaiMisi(misi); }
           kejutan(dt);
         }
+        const dipilih = dalam() && lama > 0 && isi[kunci];
+        if (dipilih) {
+          titikPilih.set(dipilih.x, BOLA_Y, BARIS - dipilih.r).project(R.camera);
+          isiPilih.tulis(lama / LAMA_PILIH, (titikPilih.x + 1) / 2 * R.el.clientWidth, (1 - titikPilih.y) / 2 * R.el.clientHeight);
+        } else isiPilih.tulis(0);
       },
       kamera(dt, snap) {
         const c = R.camera, t = Math.tan(c.fov * PI / 360), potret = c.aspect < .8;
         let x, y, z, lx, ly, lz;
         if (dalam()) {
           // kamera diam dan memuat seluruh barisan: ukuran planet bisa dibandingkan dengan jujur
-          const D = Math.max(potret ? 25 : 23, (lebarBaris / 2 + .5) / (t * c.aspect));
+          // cincin Saturnus di ujung barisan melebar ke depan: beri ruang lebih
+          const ujung = aktif[0].id === 'saturnus' || aktif[aktif.length - 1].id === 'saturnus';
+          const D = Math.max(potret ? 25 : 23, (lebarBaris / 2 + (ujung ? 1.4 : .5)) / (t * c.aspect));
           // arah pandang menentukan letak barisan: di bawah balon ucapan, dan cukup ruang untuk keranjang Zavi
           const tinggi = R.el.clientHeight;
-          x = lx = 0; y = 12.5; z = BARIS - D; ly = potret ? BOLA_Y - (tinggi < 600 ? 1.2 : 3.6) : BOLA_Y + (tinggi < 600 ? -1.4 : 1); lz = BARIS;
+          x = lx = 0; y = 12.5; z = BARIS - D; ly = potret ? BOLA_Y + (tinggi < 600 ? .8 : -3.6) : BOLA_Y + (tinggi < 600 ? -1.4 : 1); lz = BARIS;
           // tinggi terendah yang masih terlihat di jarak terdekat balon
           dasarBalon = Math.max(AWAN, y - (D - MUNDUR) * Math.tan(Math.atan((y - ly) / D) + Math.atan(t)) + .6);
         } else {
@@ -351,12 +391,12 @@ window.KOTA.daftar({
       },
       masuk() { say('Kita di Jupiter, planet paling besar! Ayo terbang ke cincin bintang.', '🎈 Ke cincin bintang!', 3); },
       halo: () => ({say: 'Kita di Jupiter.', text: '🪐 Jupiter', boleh: () => false}),
-      misiUsai() { bintang('🪐', 'Di Jupiter'); boleh = false; diam = 0; P.z = Math.min(P.z, PENANDA.z - 7); },
+      misiUsai() { isiPilih.tulis(0); bintang('🪐', 'Di Jupiter'); boleh = false; diam = 0; P.z = Math.min(P.z, PENANDA.z - 7); },
       langkah() {},
       gambar: hidup,
       tujuan() { tujuan.tampil = !progres().main.jupiter && !S.dalamMisi; return tujuan; },
       petunjuk() { return {say: 'Geser untuk terbang. Tahan tombol besar untuk naik. Terbanglah ke cincin bintang untuk bermain.', text: '⭕ Ke cincin'}; },
-      lepas() { misi.lepas(); R.kid.body.remove(setel.g); setel.pasang(false); R.kid.g.scale.setScalar(1); R.kid.aL.rotation.set(0, 0, 0); R.kid.aR.rotation.set(0, 0, 0); R.kid.lL.visible = R.kid.lR.visible = true; R.arrows.down.scale.setScalar(1); tombol.lepas(); }
+      lepas() { misi.lepas(); R.kid.body.remove(setel.g); setel.pasang(false); R.kid.g.scale.setScalar(1); R.kid.aL.rotation.set(0, 0, 0); R.kid.aR.rotation.set(0, 0, 0); R.kid.lL.visible = R.kid.lR.visible = true; R.arrows.down.scale.setScalar(1); tombol.lepas(); isiPilih.lepas(); }
     });
     return zona;
   }

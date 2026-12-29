@@ -104,3 +104,4 @@ heap naik < 3 MB per 10 menit; langkah simulasi <= 0,3 ms; memori GPU sama setel
 - Salah dihitung paling banyak sekali per ronde (Jupiter dan Saturnus juga paling banyak dua per misi); bintang yang direkam 3 hanya bila mandiri tanpa salah, selebihnya 2 (sama dengan anak diam).
 - Pesta misi planet tidak menampilkan atau mengucapkan jumlah bintang; satu-satunya yang terlihat adalah simpanan (`catatMain`).
 - Hub: panah mengikuti Mars, Saturnus, Jupiter, Bumi, Merkurius yang belum dimainkan. Stiker: semua di angkasa, satu di dalam planet.
+- Diantar pemandu (`S.diantar`): kendaraan tidak dijepit tepi daratan maupun tabrakan, karena jalurnya lurus melintasi air. Uji: `dev/uji_antar.py`.

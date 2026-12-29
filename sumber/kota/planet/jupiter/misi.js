@@ -66,14 +66,14 @@ function kartu() {
 
 // dunia: {susun(daftar) menaruh bola planet, goyang(b), nyala(b,nomor), bersih(), tunjuk(id) -> {x,y,z}, kilau(b)}
 export function buatMisiUkur(dunia) {
-  const st = {tahap: '', jenis: '', ronde: 0, n: 3, ids: [], minta: '', urut: [], s: null, t: 0, bantuan: 0, salah: false, jumSalah: 0, dibantu: false, adaSalah: false, perintah: '', tunda: false, lama: 0};
+  const st = {tahap: '', jenis: '', ronde: 0, n: 3, ids: [], minta: '', urut: [], s: null, t: 0, bantuan: 0, salah: false, jumSalah: 0, dibantu: false, adaSalah: false, perintah: '', tunda: false, lama: 0, ambil: false};
   let hud = null, lepasUlang = null;
   const suara = ucapan();
   const ucapPerintah = () => suara.ucap(st.perintah, st.pendek, 2);
   const mintaBerikut = () => st.jenis === 'urut' ? urutUkuran(st.ids)[st.urut.length] : st.minta;
 
   function benar(id) {
-    st.s.tunjuk = null; st.t = 0; st.bantuan = 0;
+    st.s.tunjuk = null; st.t = 0; st.lama = 0; st.ambil = false; st.bantuan = 0;
     R.hooks.sound('correct'); dunia.kilau(id);
     if (st.jenis === 'urut') {
       st.urut.push(id); dunia.nyala(id, st.urut.length); big(String(st.urut.length)); hud.tulis(st);
@@ -111,7 +111,7 @@ export function buatMisiUkur(dunia) {
             : {say: 'Benar! ' + nama(jawab) + ' yang paling ' + jenis + '.', text: '👍 ' + nama(jawab) + '!'},
           sampai: () => st.tahap === 'jeda',
           saatMulai() {
-            Object.assign(st, {tahap: 'cari', jenis, ronde: r + 1, ids, minta: jawab, urut: [], s: this, t: 0, bantuan: 0, salah: false, perintah: teks, pendek, tunda: false, lama: 0});
+            Object.assign(st, {tahap: 'cari', jenis, ronde: r + 1, ids, minta: jawab, urut: [], s: this, t: 0, bantuan: 0, salah: false, perintah: teks, pendek, tunda: false, lama: 0, ambil: false});
             dunia.susun(urutUkuran(ids).map((id, k) => ({id, jari: JARI[n][k], tempat: ids.indexOf(id)})));
             hud.tulis(st); hud.tampil(true);
             ucapPerintah();
@@ -125,6 +125,7 @@ export function buatMisiUkur(dunia) {
     bereskan() { st.tahap = ''; st.s = null; st.tunda = false; suara.henti(); dunia.bersih(); if (hud) hud.tampil(false); },
 
     // ── dipanggil zona ──
+    diminta: () => mintaBerikut(),
     // anak sampai di planet id
     datang(id) {
       if (st.tahap !== 'cari' || !st.s || st.urut.includes(id)) return;
@@ -155,7 +156,9 @@ export function buatMisiUkur(dunia) {
       if (st.bantuan >= 1) st.s.tunjuk = dunia.tunjuk(mintaBerikut());
       // menyetir membuat hitungan 20 detik mulai lagi
       if (aktif) st.t = Math.min(st.t, 10);
-      if (st.t >= 20 || st.lama >= 45) { st.dibantu = true; return 2; }
+      // 45 detik belum juga sampai (misalnya stik ditahan terus): Arci mengambil alih, stik diabaikan
+      if (st.lama >= 45 && !st.ambil) { st.ambil = true; suara.ucap('Arci bantu antar, pelan-pelan.', '✨ Dibantu Arci', 2); }
+      if (st.t >= 20 || st.ambil) { st.dibantu = true; return 2; }
       return 0;
     },
     lepas() { suara.henti(); if (lepasUlang) lepasUlang(); lepasUlang = null; if (hud) hud.el.remove(); hud = null; }

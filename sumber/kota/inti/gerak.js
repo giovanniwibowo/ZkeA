@@ -192,7 +192,8 @@ export function stepKendaraan(k, dt, mag, rel) {
   const L = LIMIT - rad + .5 - (poros.length > 1 ? Math.abs(poros[0]) : 0);
   const dicorong = mag && !S.diantar && corong(C, fx, fz, C.speed, dt);
   const nx = C.x, nz = C.z;
-  if (jagaDarat(px, pz, C, rad, L)) {
+  // diantar pemandu dari kawasan: jalurnya lurus melintasi air, jadi tepi daratan tidak menjepit
+  if (S.diantar || jagaDarat(px, pz, C, rad, L)) {
     if (C.x !== nx) impact = Math.max(impact, Math.abs(fx * C.speed));
     if (C.z !== nz) impact = Math.max(impact, Math.abs(fz * C.speed));
   } else {

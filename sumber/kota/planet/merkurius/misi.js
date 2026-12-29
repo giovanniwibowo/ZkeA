@@ -3,7 +3,7 @@
 // Belajar mengamati ciri lalu memilih sesuai kebutuhan. Tiga ronde; satu robot per ronde, dua di tingkat lanjut.
 // Paling banyak satu salah per ronde. Bantuan bertahap menjamin selesai; diselesaikan dengan bantuan = 2 bintang.
 import {R,S,P,PI,say,tone,big} from 'kota-inti';
-import {progres,catatMain,stikerPlanet,ucapan} from '../bersama.js';
+import {progres,catatMain,stikerPlanet,ucapan,tungguSuara} from '../bersama.js';
 
 export const POS = {x: 0, z: -10};
 export const ALAT = [
@@ -29,7 +29,7 @@ const TEKS = {
 
 // kendali (dari zona): {bawa(id|''), tolong(robot), sorot(id|''), jalan(x,z,dt), siapkan(daftar), bersih()}
 export function buatMisiSuhu(kendali) {
-  const st = {aktif: false, robot: null, s: null, bawa: '', t: 0, bantu: 0, salah: false, dibantu: false, diam: 0, lewati: '', tSalah: 0, tanya: false, keluh: 0, antar: false, pernahBantu: false, sudah: 0, perintah: ''};
+  const st = {aktif: false, robot: null, s: null, bawa: '', t: 0, bantu: 0, salah: false, dibantu: false, diam: 0, lewati: '', tSalah: 0, tanya: false, keluh: 0, antar: false, pernahBantu: false, dengar: 0, sudah: 0, perintah: ''};
   const suara = ucapan();
   let ulang = null, daftar = [];
   const bicara = (teks, pendek) => suara.ucap(teks, pendek, 2);
@@ -106,7 +106,7 @@ export function buatMisiSuhu(kendali) {
             const baru = i % per === 0;
             Object.assign(st, {robot: q, s: this, bantu: 0, tepat: false, antar: false, lewati: '', tSalah: 0, tanya: false, keluh: 0,
               // sesudah dibantu dan stik tetap dibiarkan, bantuan berikutnya datang lebih cepat
-              t: st.pernahBantu ? 10 : 0, perintah: T.perintah});
+              t: st.pernahBantu ? 10 : 0, dengar: 20, perintah: T.perintah});
             if (baru) st.salah = false;
             letakkan(); kendali.sorot('');
             bicara(T.perintah, T.balon);
@@ -126,12 +126,17 @@ export function buatMisiSuhu(kendali) {
     pantau(dt, mag) {
       const bising = suara.sibuk(dt);
       if (!S.dalamMisi || !st.aktif) return;
+      // suara HP lambat: mesin misi ikut menunggu, supaya pujian dan perintah tidak terpotong
+      tungguSuara(dt);
       if (st.s) { S.hintSay = st.perintah; S.hintSiapa = 'moko'; }
       const s = st.s, q = st.robot;
       if (!s) return;
       if (s.beres) { st.sudah += dt; return; }
       if (mag > .2 && !st.antar) st.pernahBantu = false;
-      st.t += dt; st.tSalah += dt; st.keluh -= dt;
+      // waktu bantuan baru berjalan sesudah perintah selesai diucapkan (paling lama ditunggu 20 detik)
+      st.dengar = bising ? st.dengar - dt : 0;
+      if (st.dengar <= 0) st.t += dt;
+      st.tSalah += dt; st.keluh -= dt;
       const perlu = PERLU[q.jenis], T = TEKS[q.jenis];
       // ambil alat di pos (yang baru ditolak harus ditinggalkan dulu)
       for (const a of ALAT) {
@@ -146,8 +151,9 @@ export function buatMisiSuhu(kendali) {
         // datang tanpa alat: robot menjelaskan, panah berpindah ke pos alat
         if (st.keluh <= 0 && !bising) { st.keluh = 9; st.tanya = true; say(T.keluh + ' Ambil alat di tengah.', '🧰 Ambil alat', 2); }
       }
-      if (st.t >= 12 && st.bantu < 1) { st.bantu = 1; st.perintah = T.ciri; bicara(T.ciri, T.balon); }
-      if (st.t >= 20 && st.bantu < 2) { st.bantu = 2; st.dibantu = true; st.perintah = T.tunjuk; kendali.sorot(perlu); bicara(T.tunjuk, '✨ ' + T.balon); }
+      // petunjuk tidak memotong kalimat yang masih berbunyi, kecuali sudah jauh terlambat (balon diketuk terus)
+      if (st.t >= 12 && st.bantu < 1 && (!bising || st.t >= 20)) { st.bantu = 1; st.perintah = T.ciri; bicara(T.ciri, T.balon); }
+      if (st.t >= 20 && st.bantu < 2 && (!bising || st.t >= 28)) { st.bantu = 2; st.dibantu = true; st.perintah = T.tunjuk; kendali.sorot(perlu); bicara(T.tunjuk, '✨ ' + T.balon); }
       if (st.t >= 40 && !st.antar) { st.antar = true; st.dibantu = true; st.pernahBantu = true; bicara('Moko bantu antar, pelan-pelan.', '✨ Dibantu Moko'); }
       const alatnya = ALAT.find(a => a.id === perlu);
       // panah: ke robot; sudah bertanya tanpa alat atau bantuan 2: ke pos alat

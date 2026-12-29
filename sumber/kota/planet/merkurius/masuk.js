@@ -225,9 +225,11 @@ function termometer() {
       const tegak = R.el.clientHeight > R.el.clientWidth, kunci = panas + ':' + besar + rendah + tegak;
       if (kunci === isi) return;
       isi = kunci;
-      // layar tegak: di atas lingkaran stik supaya tidak menimpanya
-      el.style.top = tegak ? R.el.clientHeight >= 700 ? '21%' : '34%' : 'auto'; el.style.bottom = tegak ? 'auto' : '12px';
-      const t = besar ? 190 : rendah ? 84 : 112;
+      // layar tegak: kecil di tepi kanan, di bawah balon ucapan, supaya tidak menutupi benda di kiri maupun lingkaran stik
+      const pendek = tegak && R.el.clientHeight < 700;
+      el.style.left = tegak ? 'auto' : '8px'; el.style.right = tegak ? '8px' : 'auto';
+      el.style.top = tegak ? pendek ? '160px' : '200px' : 'auto'; el.style.bottom = tegak ? 'auto' : '12px';
+      const t = pendek ? 60 : besar ? tegak ? 130 : 190 : rendah || tegak ? 84 : 112;
       const atas = panas ? 10 : 46, warna = panas ? '#e8364f' : '#35b4ff';
       gambar.innerHTML = '<svg viewBox="0 0 40 80" width="' + t / 2 + '" height="' + t + '" aria-hidden="true"><rect x="13" y="3" width="14" height="58" rx="7" fill="#fff" stroke="#1d2557" stroke-width="3"/><circle cx="20" cy="64" r="13" fill="' + warna + '" stroke="#1d2557" stroke-width="3"/><rect x="17" y="' + atas + '" width="6" height="' + (62 - atas) + '" rx="3" fill="' + warna + '"/>' +
         (panas ? '<circle cx="35" cy="12" r="4.5" fill="#ffd21f"/>' : '<path d="M35 6v13M29 9l12 7M29 16l12-7" stroke="#fff" stroke-width="2.4"/>') + '</svg>';

@@ -208,17 +208,27 @@ function* rakit(lembut, lambert) {
   return {globe, tirai, tepi, langit, lampu, sat, rongsok, tanya: tanya(), pesawat: kapal(lambert), pos: stasiun(lambert)};
 }
 
-// tombol tak kasatmata di atas satelit pilihan, supaya bisa diketuk langsung
+// jarak antarpusat satelit pilihan di layar (px); di layar kecil lajurnya direnggangkan sampai sejauh ini
+const SELA_PX = 64, DALAM = 25.1, RAGU_PX = 10;
+// tombol tak kasatmata di atas satelit pilihan, supaya bisa diketuk langsung. Lingkarannya boleh bertumpuk:
+// yang terpilih selalu satelit yang pusatnya paling dekat dengan jari; di tengah-tengah dua satelit diabaikan.
 function tombolPilih(n, ketik) {
-  return Array.from({length: n}, (_, i) => {
+  const semua = [];
+  function terdekat(e) {
+    const k = R.el.getBoundingClientRect(), x = e.clientX - k.left, y = e.clientY - k.top;
+    const d = semua.map((b, i) => ({i, d: b.hidden ? Infinity : Math.hypot(x - parseFloat(b.style.left), y - parseFloat(b.style.top))})).sort((a, c) => a.d - c.d);
+    if (d[1].d - d[0].d >= RAGU_PX) ketik(d[0].i);
+  }
+  for (let i = 0; i < n; i++) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'bumiPilih'; b.hidden = true;
     b.style.cssText = 'position:absolute;z-index:2;width:76px;height:76px;margin:-38px 0 0 -38px;padding:0;border:3px dashed rgba(255,255,255,.85);border-radius:50%;background:transparent;cursor:pointer;box-sizing:border-box;touch-action:none';
-    b.addEventListener('pointerdown', e => { e.preventDefault(); ketik(i); });
+    b.addEventListener('pointerdown', e => { e.preventDefault(); terdekat(e); });
     b.addEventListener('click', e => { if (!e.detail) ketik(i); });
     R.el.appendChild(b);
-    return b;
-  });
+    semua.push(b);
+  }
+  return semua;
 }
 
 window.KOTA.daftar({
@@ -344,11 +354,12 @@ window.KOTA.daftar({
         if (misi.st.tahap === 'terpasang' && !R.reduced && Math.random() < .03) R.parts.emit('#fff27a', x, TINGGI_DERET + 1.3 + lompat, 20, 0, 1.5, 0, .25, .6);
       }
       if (pilihan.length) kTanya.taruh(tTanya, ((n - 1) / 2 - deret.length) * jarak + camGeser, TINGGI_DERET, 20, 0, sk * 1.05);
+      const fokus = R.el.clientHeight / 2 / Math.tan(R.camera.fov * PI / 360), renggang = clamp(SELA_PX * DALAM / (3 * fokus), 1, 1.8);
       for (let i = 0; i < 3; i++) {
         const p = pilihan[i], btn = tombolUI[i];
         if (!p || misi.st.tahap !== 'pola') { if (!btn.hidden) btn.hidden = true; if (p) kSat[p.jenis].taruh(p.i, 0, -60, 0, 0, 0); continue; }
         const denyut = p.jenis === sorot && !R.reduced ? Math.sin(t * 8) * .25 + .2 : p.jenis === sorot ? .3 : 0;
-        const x = LAJUR[p.lajur], y = .5 + (R.reduced ? 0 : Math.sin(t * 2 + i * 2) * .15), masuk = R.reduced ? 0 : Math.max(0, 1 - muncul * 1.6) * 16;
+        const x = LAJUR[p.lajur] * renggang, y = .5 + (R.reduced ? 0 : Math.sin(t * 2 + i * 2) * .15), masuk = R.reduced ? 0 : Math.max(0, 1 - muncul * 1.6) * 16;
         kSat[p.jenis].taruh(p.i, x, y, 11 + masuk, R.reduced ? 0 : Math.sin(t + i) * .25, p.salah ? .5 : .82 + denyut);
         if (p.jenis === sorot && Math.random() < .3) R.parts.emit('#ffe34d', x + (Math.random() - .5) * 2.4, y - 1, 11, 0, 3, 0, .2, .7);
         titik.set(x, y, 11).project(R.camera);

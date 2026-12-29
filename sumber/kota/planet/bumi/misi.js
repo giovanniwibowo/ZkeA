@@ -13,9 +13,10 @@ const besar = t => t[0].toUpperCase() + t.slice(1);
 export function buatPola(acak, lanjut) {
   const kocok = a => { for (let i = a.length - 1; i > 0; i--) { const j = acak(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
   const unit = lanjut ? kocok([[0, 0, 1], [0, 1, 2], [0, 1, 1]]) : [[0, 1], [0, 1], [0, 1]];
-  const panjang = lanjut ? [] : kocok([3, 4, 5]);
+  // deret yang tampak cukup panjang supaya tidak bisa dibaca lain: A-B-A-B minimal; tingkat lanjut selalu lima
+  const panjang = lanjut ? [] : kocok([4, 4, 5]);
   return unit.map((u, r) => {
-    const jenis = kocok([0, 1, 2]), n = lanjut ? 4 + acak(2) : panjang[r];
+    const jenis = kocok([0, 1, 2]), n = lanjut ? 5 : panjang[r];
     const deret = Array.from({length: n}, (_, i) => jenis[u[i % u.length]]), jawab = jenis[u[n % u.length]];
     // tiga lajur; tingkat awal hanya dua yang berisi
     const isi = lanjut ? [0, 1, 2] : [jawab, jenis[0] === jawab ? jenis[1] : jenis[0]];
@@ -91,7 +92,8 @@ export function buatMisiPola(kendali) {
     pilih(p) {
       if (st.tahap !== 'pola' || !jaga.boleh()) return;
       jaga.mulai();
-      if (!p) { bicara('Geser dulu ke depan satelit yang kamu pilih.', '↔️ Geser dulu'); return; }
+      // lajur kosong: diingatkan, tetapi kalimat yang sedang berbunyi tidak dipotong
+      if (!p) { if (!suara.sibuk()) bicara('Geser dulu ke depan satelit yang kamu pilih.', '↔️ Geser dulu'); return; }
       // waktu bantuan (st.t) tidak diulang oleh ketukan: menekan asal tidak boleh menunda bantuan selamanya
       if (p.jenis === st.q.jawab) return benar();
       if (p.salah) { bicara('Yang itu belum cocok. Coba yang lain.', '🤔 Coba yang lain'); return; }
